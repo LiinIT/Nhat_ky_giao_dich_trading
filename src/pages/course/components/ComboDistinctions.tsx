@@ -3,6 +3,7 @@ import { COMBOS } from '../../../constants/course';
 import { COMBO_DISTINCTIONS } from '../../../constants/course/comboDistinctions';
 import { log } from '../../../lib/logger';
 import { comboAnchorId } from '../../../utils/courseAnchors';
+import { i18n } from '../../../i18n';
 
 export function ComboDistinctions({ comboId }: { comboId: string }) {
   const distinctions = COMBO_DISTINCTIONS[comboId] ?? [];
@@ -16,7 +17,7 @@ export function ComboDistinctions({ comboId }: { comboId: string }) {
   return (
     <section className="mt-4 rounded-2xl bg-tertiary/10 p-3 ring-1 ring-tertiary/25">
       <h4 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-tertiary">
-        <GitCompareArrows className="h-3.5 w-3.5" /> Phân biệt với mô hình tương đồng
+        <GitCompareArrows className="h-3.5 w-3.5" /> {i18n.t('guide.howDiffersFromSimilar')}
       </h4>
       <ul className="space-y-2 text-sm leading-relaxed">
         {distinctions.map((item) => (

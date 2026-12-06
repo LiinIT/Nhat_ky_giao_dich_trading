@@ -1,12 +1,13 @@
 import { Route } from 'lucide-react';
 import { Card } from '../../../components/Card';
 import { TRADING_PROCESS } from '../../../constants/course';
+import { i18n } from '../../../i18n';
 
 export function ProcessSteps() {
   return (
-    <Card title="Quy trình 8 bước cho mỗi lệnh">
+    <Card title={i18n.t('guide.n8StepProcessEvery')}>
       <p className="mb-3 flex items-center gap-1.5 text-sm text-muted">
-        <Route className="h-4 w-4 text-accent" /> Làm đúng thứ tự này trước mỗi lệnh — kỷ luật quan trọng hơn setup.
+        <Route className="h-4 w-4 text-accent" /> {i18n.t('guide.followOrderBeforeEvery')}
       </p>
       <ol className="space-y-2">
         {TRADING_PROCESS.map((step, index) => (

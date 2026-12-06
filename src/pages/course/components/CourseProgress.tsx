@@ -1,4 +1,5 @@
 import { GraduationCap } from 'lucide-react';
+import { i18n } from '../../../i18n';
 
 export function CourseProgress({ learned, total }: { learned: number; total: number }) {
   const percent = total ? Math.round((learned / total) * 100) : 0;
@@ -7,7 +8,7 @@ export function CourseProgress({ learned, total }: { learned: number; total: num
       <GraduationCap className="h-5 w-5 shrink-0 text-accent" />
       <div className="min-w-0 flex-1">
         <div className="flex justify-between text-xs">
-          <span className="text-muted">Tiến độ</span>
+          <span className="text-muted">{i18n.t('guide.progress')}</span>
           <span className="font-semibold tabular-nums">
             {learned}/{total} · {percent}%
           </span>

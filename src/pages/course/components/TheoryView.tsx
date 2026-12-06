@@ -2,6 +2,7 @@ import type { CourseModule } from '../../../types/course';
 import type { ConceptMatch } from '../../../utils/courseSearch';
 import { ConceptCard } from './ConceptCard';
 import { ModulePicker } from './ModulePicker';
+import { i18n } from '../../../i18n';
 
 interface TheoryViewProps {
   modules: CourseModule[];
@@ -27,9 +28,9 @@ export function TheoryView({ modules, activeModuleId, searchMatches, openConcept
           <p className="text-sm text-muted">{activeModule.description}</p>
         </>
       )}
-      {searchMatches && searchMatches.length > 0 && <p className="text-sm text-muted">{searchMatches.length} bài học phù hợp</p>}
+      {searchMatches && searchMatches.length > 0 && <p className="text-sm text-muted">{i18n.t('guide.matchingLessons', { count: searchMatches.length })}</p>}
       {searchMatches?.length === 0 && (
-        <p className="rounded-2xl bg-surface-2/50 p-6 text-center text-sm text-muted">Không tìm thấy bài học. Thử từ khác hoặc xem tab Thuật ngữ.</p>
+        <p className="rounded-2xl bg-surface-2/50 p-6 text-center text-sm text-muted">{i18n.t('guide.noLessonsFoundTry')}</p>
       )}
       {items.map(({ concept, moduleTitle }) => (
         <ConceptCard

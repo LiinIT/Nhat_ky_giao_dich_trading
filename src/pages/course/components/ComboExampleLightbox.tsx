@@ -4,6 +4,7 @@ import { Modal } from '../../../components/Modal';
 import type { ComboExample } from '../../../types/course';
 import { lessonImageUrl } from '../../../utils/lessonImage';
 import { ComboExampleInfo } from './ComboExampleInfo';
+import { i18n } from '../../../i18n';
 
 interface ComboExampleLightboxProps {
   examples: ComboExample[];
@@ -39,7 +40,7 @@ export function ComboExampleLightbox({ examples, index, onNavigate, onClose }: C
         <div className={`rounded-2xl bg-black/30 ${isZoomed ? 'max-h-[74vh] overflow-auto' : ''}`}>
           <img
             src={imageUrl}
-            alt={`Chart ${example.title} — nguồn ${example.source}`}
+            alt={i18n.t('guide.chartSource', { title: example.title, source: example.source })}
             onClick={() => setIsZoomed(!isZoomed)}
             className={isZoomed ? 'w-[180%] max-w-none cursor-zoom-out' : 'mx-auto max-h-[74vh] w-auto cursor-zoom-in'}
           />
@@ -49,17 +50,17 @@ export function ComboExampleLightbox({ examples, index, onNavigate, onClose }: C
           <div className="flex flex-wrap gap-2 text-xs">
             <button type="button" className="btn-ghost inline-flex items-center gap-1" onClick={() => setIsZoomed(!isZoomed)}>
               {isZoomed ? <ZoomOut className="h-3.5 w-3.5" /> : <ZoomIn className="h-3.5 w-3.5" />}
-              {isZoomed ? 'Thu nhỏ' : 'Phóng to'}
+              {isZoomed ? i18n.t('guide.zoomOut') : i18n.t('guide.zoom')}
             </button>
             <a href={imageUrl} target="_blank" rel="noreferrer" className="btn-ghost inline-flex items-center gap-1">
-              <ExternalLink className="h-3.5 w-3.5" /> Ảnh gốc
+              <ExternalLink className="h-3.5 w-3.5" /> {i18n.t('guide.originalImage')}
             </a>
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-3">
             <button type="button" className="btn-ghost inline-flex items-center gap-1 text-xs" disabled={!hasPrevious} onClick={() => navigate(index - 1)}>
-              <ChevronLeft className="h-4 w-4" /> Trước
+              <ChevronLeft className="h-4 w-4" /> {i18n.t('guide.previous')}
             </button>
-            <span className="text-[11px] text-muted">← → để chuyển</span>
+            <span className="text-[11px] text-muted">{i18n.t('guide.navigate')}</span>
             <button type="button" className="btn-ghost inline-flex items-center gap-1 text-xs" disabled={!hasNext} onClick={() => navigate(index + 1)}>
               Sau <ChevronRight className="h-4 w-4" />
             </button>

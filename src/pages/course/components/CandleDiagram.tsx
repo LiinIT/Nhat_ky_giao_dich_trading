@@ -2,6 +2,7 @@ import type { Annotation, Diagram, Tone } from '../../../types/course';
 import { useChartTermTooltip } from '../../../hooks/useChartTermTooltip';
 import { priceRange } from '../../../utils/candleBuilder';
 import { ChartTermTooltip } from './ChartTermTooltip';
+import { i18n } from '../../../i18n';
 
 interface DiagramLayout {
   viewWidth: number;
@@ -55,7 +56,7 @@ export function CandleDiagram({ diagram, wide = false }: { diagram: Diagram; wid
   return (
     <figure className="rounded-2xl bg-surface-2/60 p-2 ring-1 ring-border/50">
       <div className={wide ? 'overflow-x-auto' : undefined}>
-      <svg viewBox={`0 0 ${width} ${height}`} className={layout.svgClass} role="img" aria-label={caption ?? 'Biểu đồ minh hoạ'}>
+      <svg viewBox={`0 0 ${width} ${height}`} className={layout.svgClass} role="img" aria-label={caption ?? i18n.t('guide.illustrationChart')}>
         {annotations.map((annotation, index) => {
           if (annotation.kind !== 'divider') return null;
           const dividerX = x(annotation.at) - step / 2;

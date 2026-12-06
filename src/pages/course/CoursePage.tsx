@@ -12,15 +12,16 @@ import { CourseSearchBox } from './components/CourseSearchBox';
 import { GlossaryList } from './components/GlossaryList';
 import { ProcessSteps } from './components/ProcessSteps';
 import { TheoryView } from './components/TheoryView';
+import { i18n } from '../../i18n';
 
 type Tab = 'theory' | 'combos' | 'process' | 'glossary';
 
 const TOTAL_CONCEPTS = COURSE_MODULES.reduce((sum, module) => sum + module.concepts.length, 0);
 const TABS: PillTab<Tab>[] = [
-  { value: 'theory', label: 'Lý thuyết' },
-  { value: 'combos', label: 'Mô hình kết hợp' },
-  { value: 'process', label: 'Quy trình' },
-  { value: 'glossary', label: 'Thuật ngữ' },
+  { value: 'theory', label: i18n.t('guide.theory') },
+  { value: 'combos', label: i18n.t('guide.combinedSetups') },
+  { value: 'process', label: i18n.t('guide.process') },
+  { value: 'glossary', label: i18n.t('guide.glossary') },
 ];
 
 export function CoursePage() {
@@ -51,14 +52,14 @@ export function CoursePage() {
 
   return (
     <>
-      <PageHeader title="Khóa học" subtitle="Price Action · SMC · ICT · Wyckoff — giải thích bằng lời đơn giản, có hình minh hoạ và ví dụ" />
+      <PageHeader title={i18n.t('guide.course')} subtitle={i18n.t('guide.priceActionSmcIct2')} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <PillTabs tabs={TABS} value={tab} onChange={changeTab} layoutId="course-tab" />
         <CourseProgress learned={learnedCount} total={TOTAL_CONCEPTS} />
       </div>
       {(tab === 'theory' || tab === 'glossary') && (
         <div className="mb-4">
-          <CourseSearchBox value={query} onChange={setQuery} placeholder={tab === 'theory' ? 'Tìm bài học: OB, FVG, thanh khoản…' : 'Tìm thuật ngữ: BOS, SSL, CE…'} />
+          <CourseSearchBox value={query} onChange={setQuery} placeholder={tab === 'theory' ? i18n.t('guide.searchLessonsObFvg') : i18n.t('guide.searchTermsBosSsl')} />
         </div>
       )}
       {tab === 'theory' && (
@@ -79,7 +80,7 @@ export function CoursePage() {
       {tab === 'combos' && (
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_16rem]">
           <div className="min-w-0 space-y-4">
-            <p className="text-sm text-muted">Ghép nhiều khái niệm thành một kế hoạch vào lệnh hoàn chỉnh. Nên hiểu phần Lý thuyết trước. Rê chuột (hoặc chạm) vào nhãn trên chart để xem giải thích thuật ngữ.</p>
+            <p className="text-sm text-muted">{i18n.t('guide.combineSeveralConceptsInto')}</p>
             {COMBOS.map((combo) => (
               <ComboCard key={combo.id} combo={combo} />
             ))}
@@ -89,7 +90,7 @@ export function CoursePage() {
       )}
       {tab === 'process' && <ProcessSteps />}
       {tab === 'glossary' && <GlossaryList terms={glossaryTerms} onOpenConcept={openConcept} />}
-      <p className="mt-6 text-center text-xs text-muted">Kiến thức để học tập, không phải lời khuyên đầu tư. Hãy luyện trên tài khoản demo trước khi dùng tiền thật.</p>
+      <p className="mt-6 text-center text-xs text-muted">{i18n.t('guide.educationalMaterialNotInvestment')}</p>
     </>
   );
 }

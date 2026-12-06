@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ChartSlide } from '../../../types/course';
 import { CandleDiagram } from './CandleDiagram';
+import { i18n } from '../../../i18n';
 
 export function ChartSlides({ slides }: { slides: ChartSlide[] }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -12,7 +13,7 @@ export function ChartSlides({ slides }: { slides: ChartSlide[] }) {
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         {hasMany ? (
-          <div className="flex flex-wrap gap-1" role="tablist" aria-label="Các khung thời gian">
+          <div className="flex flex-wrap gap-1" role="tablist" aria-label={i18n.t('guide.timeframes')}>
             {slides.map((item, index) => (
               <button
                 key={item.title}
@@ -31,7 +32,7 @@ export function ChartSlides({ slides }: { slides: ChartSlide[] }) {
         )}
         {hasMany && (
           <div className="ml-auto flex items-center gap-1">
-            <button type="button" className="btn-ghost p-1.5" disabled={activeIndex === 0} onClick={() => setActiveIndex(activeIndex - 1)} aria-label="Slide trước">
+            <button type="button" className="btn-ghost p-1.5" disabled={activeIndex === 0} onClick={() => setActiveIndex(activeIndex - 1)} aria-label={i18n.t('guide.previousSlide')}>
               <ChevronLeft className="h-4 w-4" />
             </button>
             <span className="text-[11px] tabular-nums text-muted">

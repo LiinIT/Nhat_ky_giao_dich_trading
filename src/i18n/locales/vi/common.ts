@@ -1,3 +1,4 @@
+import { guide } from './guide';
 import { social } from './social';
 import { news } from './news';
 import { accounts } from './accounts';
@@ -268,5 +269,6 @@ export const common = {
   accounts,
   news,
   social,
+  guide,
   captchaLoadFailed: 'Không tải được captcha',
 };

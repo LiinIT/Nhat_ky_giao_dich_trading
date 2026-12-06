@@ -1,3 +1,4 @@
+import { guide } from './guide';
 import { social } from './social';
 import { news } from './news';
 import { accounts } from './accounts';
@@ -92,7 +93,7 @@ export const common: Translation<typeof vi> = {
   entryReasons: {
     empty: 'No entry reasons recorded',
     title: 'Entry reasons',
-    standardSetup: 'By the setup',
+    standardSetup: 'Standard setup',
     pattern: 'Pattern:',
     largeTf: 'Higher TF',
     smallTf: 'Lower TF',
@@ -271,5 +272,6 @@ export const common: Translation<typeof vi> = {
   accounts,
   news,
   social,
+  guide,
   captchaLoadFailed: 'Could not load the captcha',
 };

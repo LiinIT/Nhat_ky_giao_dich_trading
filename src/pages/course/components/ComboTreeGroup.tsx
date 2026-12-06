@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { Combo } from '../../../types/course';
 import { comboAnchorId } from '../../../utils/courseAnchors';
+import { displayValue } from '../../../i18n/valueLabels';
 
 interface ComboTreeGroupProps {
   level: Combo['level'];
@@ -23,7 +24,7 @@ export function ComboTreeGroup({ level, combos, activeAnchorId, onSelect }: Comb
         className="flex w-full items-center gap-1 rounded-lg px-1 py-1 text-left text-xs font-semibold text-muted hover:text-text"
       >
         <ChevronRight className={`h-3.5 w-3.5 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
-        {level} <span className="font-normal">({combos.length})</span>
+        {displayValue(level)} <span className="font-normal">({combos.length})</span>
       </button>
       {isOpen && (
         <ul className="ml-2.5 border-l border-border/60 pl-1.5">

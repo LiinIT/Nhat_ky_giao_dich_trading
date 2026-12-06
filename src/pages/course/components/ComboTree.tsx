@@ -5,6 +5,7 @@ import { log } from '../../../lib/logger';
 import type { Combo } from '../../../types/course';
 import { comboAnchorId } from '../../../utils/courseAnchors';
 import { ComboTreeGroup } from './ComboTreeGroup';
+import { i18n } from '../../../i18n';
 
 const LEVELS: Combo['level'][] = ['Trung bình', 'Nâng cao'];
 
@@ -19,9 +20,9 @@ export function ComboTree({ combos }: { combos: Combo[] }) {
 
   return (
     <aside className="hidden xl:block">
-      <nav aria-label="Mục lục mô hình" className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl bg-surface/80 p-3 ring-1 ring-border/50">
+      <nav aria-label={i18n.t('guide.setupIndex')} className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl bg-surface/80 p-3 ring-1 ring-border/50">
         <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent">
-          <ListTree className="h-3.5 w-3.5" /> Mục lục ({combos.length})
+          <ListTree className="h-3.5 w-3.5" /> {i18n.t('guide.contents', { count: combos.length })}
         </p>
         {LEVELS.map((level) => (
           <ComboTreeGroup

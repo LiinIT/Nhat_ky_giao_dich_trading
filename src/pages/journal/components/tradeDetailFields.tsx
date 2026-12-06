@@ -53,7 +53,7 @@ export function buildTradeDetailFields(trade: Trade, accountName: string | undef
     { label: i18n.t('journal.slEntry15r2'), content: <CheckMark value />, isEmpty: !trade.moved_entry_at_1_5r },
     { label: 'MAE / MFE', content: `${formatR(trade.mae_r)} / ${formatR(trade.mfe_r)}`, isEmpty: isBlank(trade.mae_r) && isBlank(trade.mfe_r) },
     { label: i18n.t('journal.rulesFollowed3'), content: `${trade.rules_followed.length}/${trade.rules_total}`, isEmpty: !trade.rules_total },
-    { label: 'Theo tin', content: <CheckMark value />, isEmpty: !trade.is_news_trade },
+    { label: i18n.t('journal.newsTrade'), content: <CheckMark value />, isEmpty: !trade.is_news_trade },
     { label: i18n.t('journal.entryFactors2', { count: trade.entry_factors.length }), content: entryFactorList(trade.entry_factors), isEmpty: trade.entry_factors.length === 0, isWide: true },
   ];
   return candidates.filter((field) => !field.isEmpty).map(({ label, content, isWide }) => ({ label, content, isWide }));

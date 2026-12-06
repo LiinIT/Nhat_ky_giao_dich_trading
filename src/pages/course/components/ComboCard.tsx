@@ -7,6 +7,8 @@ import { ComboDistinctions } from './ComboDistinctions';
 import { ComboExamples } from './ComboExamples';
 import { ConceptSection } from './ConceptSection';
 import { TradePlanRow } from './TradePlanRow';
+import { i18n } from '../../../i18n';
+import { displayValue } from '../../../i18n/valueLabels';
 
 const LEVEL_STYLES: Record<Combo['level'], string> = {
   'Trung bình': 'bg-warn/15 text-warn',
@@ -19,7 +21,7 @@ export function ComboCard({ combo }: { combo: Combo }) {
       <Card>
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <h3 className="font-semibold">{combo.name}</h3>
-          <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${LEVEL_STYLES[combo.level]}`}>{combo.level}</span>
+          <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${LEVEL_STYLES[combo.level]}`}>{displayValue(combo.level)}</span>
         </div>
         <p className="mb-3 text-sm text-muted">{combo.summary}</p>
         <div className="mb-3 flex flex-wrap gap-1.5">
@@ -32,7 +34,7 @@ export function ComboCard({ combo }: { combo: Combo }) {
           <div className="space-y-3">
             <ol className="space-y-1.5">
               <li className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent">
-                <ListOrdered className="h-3.5 w-3.5" /> Các bước
+                <ListOrdered className="h-3.5 w-3.5" /> {i18n.t('guide.steps')}
               </li>
               {combo.steps.map((step, index) => (
                 <li key={step} className="flex gap-2 text-sm">
@@ -44,14 +46,14 @@ export function ComboCard({ combo }: { combo: Combo }) {
           </div>
           <div className="space-y-3">
             <div className="space-y-1.5 rounded-2xl bg-surface-2/60 p-3">
-              <TradePlanRow Icon={Crosshair} label="Vào lệnh" value={combo.entry} tone="text-accent" />
-              <TradePlanRow Icon={ShieldAlert} label="Cắt lỗ" value={combo.stopLoss} tone="text-loss" />
-              <TradePlanRow Icon={Flag} label="Chốt lời" value={combo.target} tone="text-profit" />
+              <TradePlanRow Icon={Crosshair} label={i18n.t('guide.entry')} value={combo.entry} tone="text-accent" />
+              <TradePlanRow Icon={ShieldAlert} label={i18n.t('guide.stopLoss')} value={combo.stopLoss} tone="text-loss" />
+              <TradePlanRow Icon={Flag} label={i18n.t('guide.takeProfit')} value={combo.target} tone="text-profit" />
             </div>
             <div className="rounded-2xl bg-accent/10 p-3 ring-1 ring-accent/25">
-              <ConceptSection title="Ví dụ" Icon={ListOrdered} text={combo.example} />
+              <ConceptSection title={i18n.t('guide.example')} Icon={ListOrdered} text={combo.example} />
             </div>
-            <ConceptSection title="Không vào khi" Icon={Ban} items={combo.avoid} tone="text-loss" />
+            <ConceptSection title={i18n.t('guide.doNotEnterWhen')} Icon={Ban} items={combo.avoid} tone="text-loss" />
           </div>
         </div>
         <ComboDistinctions comboId={combo.id} />

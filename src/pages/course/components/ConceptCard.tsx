@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, ChevronDown, Circle } from 'lucide-react';
 import type { Concept } from '../../../types/course';
 import { ConceptBody } from './ConceptBody';
+import { i18n } from '../../../i18n';
 
 interface ConceptCardProps {
   concept: Concept;
@@ -46,8 +47,8 @@ export function ConceptCard({ concept, isOpen, isLearned, moduleLabel, onToggle,
           type="button"
           onClick={onToggleLearned}
           className={`shrink-0 rounded-full p-1 transition-colors ${isLearned ? 'text-profit' : 'text-muted hover:text-text'}`}
-          title={isLearned ? 'Đã hiểu — bấm để bỏ đánh dấu' : 'Đánh dấu đã hiểu'}
-          aria-label="Đánh dấu đã hiểu"
+          title={isLearned ? i18n.t('guide.understoodClickUnmark') : i18n.t('guide.markAsUnderstood')}
+          aria-label={i18n.t('guide.markAsUnderstood')}
           aria-pressed={isLearned}
         >
           <LearnedIcon className="h-5 w-5" />

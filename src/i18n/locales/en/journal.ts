@@ -176,4 +176,5 @@ export const journal: Translation<typeof viJournal> = {
   slEntry15r2: 'SL to entry at 1.5R',
   rulesFollowed3: 'Rules followed',
   entryFactors2: 'Entry factors ({{count}})',
+  newsTrade: 'News trade',
 };

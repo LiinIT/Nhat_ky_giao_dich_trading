@@ -55,7 +55,7 @@ const COLUMN_DEFINITIONS: Omit<TradeColumn, 'defaultVisible'>[] = [
   { id: 'mae_r', label: 'MAE', align: 'right', render: (t) => (t.mae_r === null ? '—' : `${formatNumber(t.mae_r)}R`) },
   { id: 'mfe_r', label: 'MFE', align: 'right', render: (t) => (t.mfe_r === null ? '—' : `${formatNumber(t.mfe_r)}R`) },
   { id: 'rules', label: i18n.t('journal.rules'), align: 'center', render: (t) => (t.rules_total ? `${t.rules_followed.length}/${t.rules_total}` : '—') },
-  { id: 'is_news_trade', label: 'Theo tin', align: 'center', render: (t) => <CheckMark value={t.is_news_trade} /> },
+  { id: 'is_news_trade', label: i18n.t('journal.newsTrade'), align: 'center', render: (t) => <CheckMark value={t.is_news_trade} /> },
   { id: 'note', label: i18n.t('journal.note'), render: (t) => <span className="block max-w-[200px] truncate text-muted">{t.note || '—'}</span> },
 ];
 

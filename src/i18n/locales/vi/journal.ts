@@ -173,4 +173,5 @@ export const journal = {
   slEntry15r2: '1,5R kéo entry',
   rulesFollowed3: 'Quy tắc tuân thủ',
   entryFactors2: 'Yếu tố vào lệnh ({{count}})',
+  newsTrade: 'Theo tin',
 };
