@@ -2,10 +2,10 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { log } from '../lib/logger';
 import { APP_ICON_BACKGROUND_ACCENT_RATIO, buildAppIconSvg, mixHex } from '../utils/appIcon';
 
-export type ThemeName = 'dark' | 'light' | 'green';
+export type ThemeName = 'dark' | 'light' | 'green' | 'black';
 
 const STORAGE_KEY = 'theme';
-export const THEMES: ThemeName[] = ['dark', 'light', 'green'];
+export const THEMES: ThemeName[] = ['dark', 'light', 'green', 'black'];
 export const DEFAULT_THEME: ThemeName = 'light';
 
 interface ThemeState {

@@ -1,26 +1,43 @@
 @import 'tailwindcss';
 
-/* Caelestia-inspired dark theme: Material 3 tonal surfaces, pastel accents, soft glass */
+/* Mỗi vai trò một tông riêng (nhấn / phụ / lời / lỗ / cảnh báo) để không lẫn nhau trên nền tối */
 @theme {
   --color-bg: #0e0c12;
   --color-surface: #17141d;
   --color-surface-2: #211d28;
   --color-surface-3: #2b2633;
   --color-border: #362f40;
-  --color-text: #e9e1ef;
-  --color-muted: #a39aae;
-  --color-accent: #cdb8ff;
-  --color-on-accent: #2a1858;
-  --color-tertiary: #f2b8d4;
-  --color-profit: #9fdcb0;
-  --color-loss: #ffb4ab;
-  --color-warn: #f6cb8f;
+  --color-text: #ece6f2;
+  --color-muted: #a69db2;
+  --color-accent: #b79dff;
+  --color-on-accent: #1f0f4d;
+  --color-tertiary: #6cc6f2;
+  --color-profit: #4fd48a;
+  --color-loss: #ff6b6b;
+  --color-warn: #f5b83d;
   --font-sans: 'Rubik', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Theme: light (Material 3 light, lavender) */
-:root[data-theme='light'] {
+/* Selector không gắn :root để ô xem trước trong dropdown chọn theme dùng được bảng màu thật */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0e0c12;
+  --color-surface: #17141d;
+  --color-surface-2: #211d28;
+  --color-surface-3: #2b2633;
+  --color-border: #362f40;
+  --color-text: #ece6f2;
+  --color-muted: #a69db2;
+  --color-accent: #b79dff;
+  --color-on-accent: #1f0f4d;
+  --color-tertiary: #6cc6f2;
+  --color-profit: #4fd48a;
+  --color-loss: #ff6b6b;
+  --color-warn: #f5b83d;
+}
+
+[data-theme='light'] {
   color-scheme: light;
   --color-bg: #fbf7fe;
   --color-surface: #ffffff;
@@ -37,22 +54,39 @@
   --color-warn: #9a5b00;
 }
 
-/* Theme: green dark */
-:root[data-theme='green'] {
+[data-theme='green'] {
   color-scheme: dark;
   --color-bg: #0a110d;
   --color-surface: #111a15;
   --color-surface-2: #18241d;
   --color-surface-3: #213027;
   --color-border: #2b3c32;
-  --color-text: #dfece4;
-  --color-muted: #92a69a;
-  --color-accent: #7fdba6;
-  --color-on-accent: #00391f;
-  --color-tertiary: #9ccfe0;
-  --color-profit: #8be3a8;
-  --color-loss: #ffb4ab;
-  --color-warn: #f0c674;
+  --color-text: #e2eee6;
+  --color-muted: #97ab9f;
+  --color-accent: #4fd1e3;
+  --color-on-accent: #00343b;
+  --color-tertiary: #c3a3ff;
+  --color-profit: #5fe08f;
+  --color-loss: #ff6b6b;
+  --color-warn: #f5b83d;
+}
+
+/* AMOLED: nền đen tuyệt đối, bề mặt xám trung tính */
+[data-theme='black'] {
+  color-scheme: dark;
+  --color-bg: #000000;
+  --color-surface: #0b0b0c;
+  --color-surface-2: #151517;
+  --color-surface-3: #202023;
+  --color-border: #2c2c30;
+  --color-text: #f2f2f3;
+  --color-muted: #a1a1a8;
+  --color-accent: #5ea8ff;
+  --color-on-accent: #001a3d;
+  --color-tertiary: #e48cf5;
+  --color-profit: #3ddc84;
+  --color-loss: #ff5c5c;
+  --color-warn: #ffb020;
 }
 
 :root {
