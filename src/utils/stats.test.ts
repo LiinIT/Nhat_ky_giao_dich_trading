@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeTrade } from '../test/tradeFactory';
-import { breakdownBy, buildDailyEquityCurve, buildEquityCurve, complianceKey, dailyResults, computeStats, excursionSummary, rDistribution, tradesInMonth } from './stats';
+import { breakdownBy, buildDailyEquityCurve, buildEquityCurve, complianceKey, dailyResults, dayDisplay, computeStats, excursionSummary, rDistribution, tradesInMonth } from './stats';
 
 const at = (day: number) => `2026-03-${String(day).padStart(2, '0')}T10:00:00.000Z`;
 
@@ -130,5 +130,28 @@ describe('dailyResults', () => {
       makeTrade({ traded_at: at(11), rr_achieved: null, pnl: -50, result: 'loss', needs_review: true }),
     ]).values()];
     expect(day).toMatchObject({ totalR: 2, pnl: 150, trades: 2, missingR: 1 });
+  });
+});
+
+describe('dayDisplay', () => {
+  const day = (overrides: Partial<{ totalR: number; pnl: number; trades: number; missingR: number }>) => ({
+    date: '2026-12-03', totalR: 0, pnl: 0, trades: 1, missingR: 0, ...overrides,
+  });
+
+  it('follows R when R and PnL agree', () => {
+    expect(dayDisplay(day({ totalR: 2, pnl: 200 }))).toMatchObject({ tone: 'profit', isRDetermined: true });
+  });
+
+  it('marks R undetermined and follows PnL when they disagree', () => {
+    expect(dayDisplay(day({ totalR: -1, pnl: 150, trades: 2, missingR: 1 }))).toMatchObject({ tone: 'profit', isRDetermined: false });
+    expect(dayDisplay(day({ totalR: 1, pnl: -80 }))).toMatchObject({ tone: 'loss', isRDetermined: false });
+  });
+
+  it('follows PnL when no trade has R', () => {
+    expect(dayDisplay(day({ pnl: -50, missingR: 1 }))).toMatchObject({ tone: 'loss', isRDetermined: false });
+  });
+
+  it('flags partial R when some trades lack R but signs agree', () => {
+    expect(dayDisplay(day({ totalR: 2, pnl: 300, trades: 3, missingR: 1 }))).toMatchObject({ tone: 'profit', isRPartial: true });
   });
 });

@@ -71,6 +71,24 @@ Workflow `AI market analysis` chạy **Claude Code** trong GitHub Actions, đăn
 5. Workflow theo lịch chỉ chạy từ nhánh mặc định (`main`). Chạy thử: Actions → *AI market analysis* → Run workflow.
 6. Nếu bước Claude báo lỗi quyền GitHub App: trong Claude Code chạy `/install-github-app` để cài Claude GitHub App cho repo.
 
+## Nút "Cập nhật tin"
+Ở Tổng quan, Tin tức và Cá cược có nút **Cập nhật tin**: tải lại ngay dữ liệu trong DB, đồng thời gửi yêu cầu chạy job lấy tin mới từ nguồn (qua Supabase → GitHub `repository_dispatch`, giới hạn 1 lần / 2 phút). Cần token GitHub trong Supabase Vault (`github_dispatch_token`, `github_repo` — xem mục Phân tích AI, bước 2–3). Chưa cấu hình thì nút chỉ tải lại dữ liệu đã có và báo thiếu cấu hình.
+
+## Lịch lấy tin dự phòng (nếu GitHub không tự chạy theo lịch)
+Lịch `schedule` của GitHub Actions đôi khi không chạy hoặc trễ rất lâu. Có thể để Supabase kích hoạt job mỗi 5 phút (dùng lại token GitHub trong Vault ở mục Phân tích AI):
+```sql
+create extension if not exists pg_cron;
+select cron.schedule('fetch-news', '*/5 * * * *', $$
+  select net.http_post(
+    url := format('https://api.github.com/repos/%s/dispatches', (select decrypted_secret from vault.decrypted_secrets where name = 'github_repo')),
+    headers := jsonb_build_object(
+      'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'github_dispatch_token'),
+      'Accept', 'application/vnd.github+json', 'User-Agent', 'trading-journal'),
+    body := '{"event_type":"fetch-news"}'::jsonb)
+$$);
+```
+Tắt: `select cron.unschedule('fetch-news');`
+
 ## Bảo mật
 - Publishable key công khai là bình thường — mọi bảng bật **Row Level Security**, mỗi user chỉ đọc/ghi dữ liệu của mình (kể cả realtime).
 - `news_items` chỉ cho đọc; chỉ secret key (GitHub Action) được ghi.

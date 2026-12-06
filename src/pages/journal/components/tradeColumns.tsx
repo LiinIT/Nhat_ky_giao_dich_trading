@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { Trade } from '../../../types/trade';
 import { TradeOutcome } from '../../../components/TradeOutcome';
 import { CheckMark, ExitTypeBadge, ResultBadge, SideBadge, TrendCell } from '../../../components/Badges';
-import { formatDate, formatNumber, formatPercent, formatPrice } from '../../../utils/format';
+import { formatDate, formatNumber, formatPrice } from '../../../utils/format';
 
 export interface TradeColumn {
   id: string;
@@ -41,7 +41,6 @@ const COLUMN_DEFINITIONS: Omit<TradeColumn, 'defaultVisible'>[] = [
     label: 'Yếu tố vào lệnh',
     render: (t) => <span className="block max-w-[180px] truncate">{t.entry_factors.join(', ') || '—'}</span>,
   },
-  { id: 'probability', label: 'Xác suất', align: 'right', render: (t) => formatPercent(t.probability) },
   { id: 'hit_2r', label: '2R', align: 'center', render: (t) => <CheckMark value={t.hit_2r} /> },
   { id: 'hit_3r', label: '3R', align: 'center', render: (t) => <CheckMark value={t.hit_3r} /> },
   { id: 'moved_entry_at_1_5r', label: '1,5R kéo entry', align: 'center', render: (t) => <CheckMark value={t.moved_entry_at_1_5r} /> },

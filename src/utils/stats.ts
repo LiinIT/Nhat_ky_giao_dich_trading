@@ -271,3 +271,33 @@ export function buildDailyEquityCurve(trades: Trade[]): DailyEquityPoint[] {
       };
     });
 }
+
+export type DayTone = 'profit' | 'loss' | 'flat';
+
+export interface DayDisplay {
+  tone: DayTone;
+  isRDetermined: boolean;
+  isRPartial: boolean;
+  intensity: number;
+}
+
+const MAX_DAY_INTENSITY_R = 3;
+const UNDETERMINED_INTENSITY = 0.5;
+
+function toneOf(value: number): DayTone {
+  if (value > 0) return 'profit';
+  return value < 0 ? 'loss' : 'flat';
+}
+
+export function dayDisplay(day: DailyResult): DayDisplay {
+  const hasAnyR = day.missingR < day.trades;
+  const isConflicting = day.pnl !== 0 && day.totalR !== 0 && Math.sign(day.pnl) !== Math.sign(day.totalR);
+  const isRDetermined = hasAnyR && !isConflicting;
+  const tone = isRDetermined && day.totalR !== 0 ? toneOf(day.totalR) : toneOf(day.pnl);
+  return {
+    tone,
+    isRDetermined,
+    isRPartial: isRDetermined && day.missingR > 0,
+    intensity: isRDetermined ? Math.min(Math.abs(day.totalR) / MAX_DAY_INTENSITY_R, 1) : UNDETERMINED_INTENSITY,
+  };
+}

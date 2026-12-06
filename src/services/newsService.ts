@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { log } from '../lib/logger';
-import type { NewsItem, NewsReview, NewsReviewInput } from '../types/news';
+import type { NewsItem, NewsRefreshRequest, NewsReview, NewsReviewInput } from '../types/news';
 
 const NEWS_LIMIT = 800;
 
@@ -29,3 +29,20 @@ export async function saveNewsReview(input: NewsReviewInput): Promise<void> {
   if (error) throw error;
 }
 
+
+export async function fetchLatestNewsRefresh(): Promise<NewsRefreshRequest | null> {
+  const { data, error } = await supabase
+    .from('news_refresh_requests')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data as NewsRefreshRequest | null;
+}
+
+export async function requestNewsRefresh(): Promise<void> {
+  log.i('[newsService] requestNewsRefresh');
+  const { error } = await supabase.from('news_refresh_requests').insert({});
+  if (error) throw error;
+}

@@ -43,7 +43,7 @@ export const DATA_SOURCES: GuideSection = {
   items: [
     'Lịch kinh tế: ForexFactory (tuần này; tuần sau khi được công bố). Số liệu thực tế: Myfxbook — thường có sau giờ ra tin 5–15 phút.',
     'Xác suất cược: Polymarket. Tin bài: RSS công khai.',
-    'Dữ liệu được làm mới mỗi 5 phút qua GitHub Actions; lịch chạy có thể trễ vài phút.',
+    'Dữ liệu được làm mới mỗi 5 phút qua GitHub Actions; lịch chạy có thể trễ. Bấm “Cập nhật tin” để lấy tin mới ngay (giới hạn 1 lần / 2 phút).',
     'Nhãn tăng/giảm “theo tiêu đề” dựa trên từ khoá, có thể sai. Nhãn AI chính xác hơn nhưng vẫn có thể sai.',
   ],
 };

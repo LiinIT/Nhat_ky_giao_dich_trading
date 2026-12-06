@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { blurActiveElement, useOutsideClick } from '../../hooks/useOutsideClick';
 import { Check, ChevronDown, Plus, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 export interface ComboOption {
   value: string;
   label: string;
+  group?: string;
 }
 
 interface ComboboxProps {
@@ -200,8 +201,13 @@ export function Combobox({
                 />
                 <ul className="overflow-y-auto p-1" style={{ maxHeight: DROPDOWN_MAX_HEIGHT - 44 }}>
                   {filtered.map((option, index) => (
+                    <Fragment key={option.value}>
+                    {option.group && option.group !== filtered[index - 1]?.group && (
+                      <li role="presentation" className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wide text-muted">
+                        {option.group}
+                      </li>
+                    )}
                     <li
-                      key={option.value}
                       role="option"
                       aria-selected={option.value === value}
                       onMouseEnter={() => setActiveIndex(index)}
@@ -214,6 +220,7 @@ export function Combobox({
                       {option.label}
                       {option.value === value && <Check className="h-3.5 w-3.5" />}
                     </li>
+                    </Fragment>
                   ))}
                   {canCreate && (
                     <li

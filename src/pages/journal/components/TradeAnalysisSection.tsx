@@ -1,5 +1,6 @@
 import { Controller, type UseFormReturn } from 'react-hook-form';
-import { isValidDecimal, type TradeFormValues } from './tradeFormValues';
+import type { TradeFormValues } from './tradeFormValues';
+import { volatilityPatternOptions } from '../../../constants/volatilityPatterns';
 import type { OptionLists } from '../../../types/profile';
 import { FormField } from '../../../components/form/FormField';
 import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
@@ -12,10 +13,8 @@ interface SectionProps {
   options: OptionLists;
 }
 
-const MAX_PROBABILITY = 100;
-
 export function TradeAnalysisSection({ form, options }: SectionProps) {
-  const { register, control, formState: { errors } } = form;
+  const { register, control, watch } = form;
   const addOption = useAddOption();
 
   return (
@@ -23,28 +22,14 @@ export function TradeAnalysisSection({ form, options }: SectionProps) {
       <legend className="col-span-full mb-2 text-sm font-semibold text-accent">Phân tích</legend>
       <TrendInput form={form} options={options} label="Xu hướng khung nhỏ" timeframeName="trend_small_tf" trendName="trend_small" />
       <TrendInput form={form} options={options} label="Xu hướng khung lớn" timeframeName="trend_large_tf" trendName="trend_large" />
-      <FormField label="Mô hình biến động" htmlFor="volatility_pattern" className="col-span-2">
+      <FormField label="Mô hình biến động" htmlFor="volatility_pattern" className="col-span-full md:col-span-4">
         <ControlledCombobox
           control={control}
           name="volatility_pattern"
           id="volatility_pattern"
-          options={options.volatilityPatterns}
+          options={volatilityPatternOptions(options.volatilityPatterns, watch('volatility_pattern'))}
           allowCreate
           onCreate={(value) => addOption('volatilityPatterns', value)}
-        />
-      </FormField>
-      <FormField label="Xác suất (%)" htmlFor="probability" error={errors.probability?.message} className="col-span-2">
-        <ControlledCombobox
-          control={control}
-          name="probability"
-          id="probability"
-          options={options.probabilities.map((value) => ({ value, label: `${value}%` }))}
-          allowCreate
-          onCreate={(value) => addOption('probabilities', value)}
-          rules={{
-            validate: (v: string) =>
-              !v || (isValidDecimal(v) && Number(v) >= 0 && Number(v) <= MAX_PROBABILITY) || 'Từ 0 đến 100',
-          }}
         />
       </FormField>
       <div className="col-span-full">

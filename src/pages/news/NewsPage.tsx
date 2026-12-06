@@ -6,6 +6,7 @@ import { PageHeader } from '../../components/PageHeader';
 import { Card } from '../../components/Card';
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews';
 import { formatDateTime } from '../../utils/format';
+import { RefreshNewsButton } from '../../components/RefreshNewsButton';
 import { EconomicCalendar } from './components/EconomicCalendar';
 import { ArticleList } from './components/ArticleList';
 import { NewsReviewModal } from './components/NewsReviewModal';
@@ -35,6 +36,7 @@ export function NewsPage() {
       <PageHeader
         title="Tin tức & Đánh giá"
         subtitle={`Tự động cập nhật mỗi 5 phút · Lần cuối: ${formatDateTime(lastFetchedAt)}`}
+        actions={<RefreshNewsButton compact />}
       />
       <Card className="min-w-0">
         <div className="mb-4 inline-flex gap-1 rounded-full bg-surface-2 p-1">

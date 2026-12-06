@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import { AUTO_R_BY_RESULT, computeRiskReward, isValidDecimal, suggestExitType, type TradeFormValues } from './tradeFormValues';
 import type { OptionLists } from '../../../types/profile';
+import type { Trade } from '../../../types/trade';
+import { ResultFacts } from './ResultFacts';
 import { EXIT_TYPE_LABELS, RESULT_LABELS } from '../../../constants/options';
 import { FormField } from '../../../components/form/FormField';
 import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
@@ -15,9 +17,13 @@ const EXIT_TYPE_OPTIONS = Object.entries(EXIT_TYPE_LABELS).map(([value, label]) 
 interface SectionProps {
   form: UseFormReturn<TradeFormValues>;
   options: OptionLists;
+  importedTrade: Trade | null;
 }
 
-export function TradeResultSection({ form, options }: SectionProps) {
+export function TradeResultSection({ form, options, importedTrade }: SectionProps) {
+  const [isFactsUnlocked, setIsFactsUnlocked] = useState(false);
+  const isLocked = importedTrade !== null && !isFactsUnlocked;
+  const needsR = !isLocked || importedTrade?.rr_achieved === null;
   const { register, control, watch, setValue, getValues, formState: { errors } } = form;
   const result = watch('result');
   const addOption = useAddOption();
@@ -49,9 +55,12 @@ export function TradeResultSection({ form, options }: SectionProps) {
   return (
     <fieldset className="grid grid-cols-2 gap-3 md:grid-cols-4">
       <legend className="col-span-full mb-2 text-sm font-semibold text-accent">Kết quả</legend>
-      <FormField label="Kết quả" htmlFor="result">
-        <ControlledCombobox control={control} name="result" id="result" options={RESULT_OPTIONS} allowClear={false} />
-      </FormField>
+      {isLocked && importedTrade && <ResultFacts trade={importedTrade} onEdit={() => setIsFactsUnlocked(true)} />}
+      {!isLocked && (
+        <FormField label="Kết quả" htmlFor="result">
+          <ControlledCombobox control={control} name="result" id="result" options={RESULT_OPTIONS} allowClear={false} />
+        </FormField>
+      )}
       <FormField label="Risk/Reward dự kiến" htmlFor="risk_reward" error={errors.risk_reward?.message}>
         <ControlledCombobox
           control={control}
@@ -72,17 +81,21 @@ export function TradeResultSection({ form, options }: SectionProps) {
           </button>
         )}
       </FormField>
-      <FormField label="R:R đạt được" htmlFor="rr_achieved" error={errors.rr_achieved?.message}>
-        <ControlledCombobox
-          control={control}
-          name="rr_achieved"
-          id="rr_achieved"
-          options={options.rrResults.map((value) => ({ value, label: formatSigned(Number(value), 'R') }))}
-          allowCreate
-          onCreate={(value) => addOption('rrResults', value)}
-          rules={requiredWhenClosed}
-        />
-      </FormField>
+      {needsR && (
+        <FormField label={isLocked ? 'R:R đạt được (cần bổ sung)' : 'R:R đạt được'} htmlFor="rr_achieved" error={errors.rr_achieved?.message}>
+          <ControlledCombobox
+            control={control}
+            name="rr_achieved"
+            id="rr_achieved"
+            options={options.rrResults.map((value) => ({ value, label: formatSigned(Number(value), 'R') }))}
+            allowCreate
+            onCreate={(value) => addOption('rrResults', value)}
+            rules={requiredWhenClosed}
+          />
+        </FormField>
+      )}
+      {!isLocked && (
+        <>
       <FormField label="PnL (tiền)" htmlFor="pnl" error={errors.pnl?.message}>
         <input id="pnl" inputMode="decimal" className="input" {...register('pnl', decimal)} />
       </FormField>
@@ -101,17 +114,21 @@ export function TradeResultSection({ form, options }: SectionProps) {
           placeholder={suggestedExit ? `Tự động: ${EXIT_TYPE_LABELS[suggestedExit]}` : 'Tự xác định khi có giá thoát'}
         />
       </FormField>
+        </>
+      )}
       <FormField label="MAE (R) — giá đi ngược tối đa" htmlFor="mae_r" error={errors.mae_r?.message} className="col-span-2">
         <input id="mae_r" inputMode="decimal" placeholder="vd 0.6" className="input" {...register('mae_r', nonNegative)} />
       </FormField>
       <FormField label="MFE (R) — giá đi thuận tối đa" htmlFor="mfe_r" error={errors.mfe_r?.message} className="col-span-2">
         <input id="mfe_r" inputMode="decimal" placeholder="vd 2.4" className="input" {...register('mfe_r', nonNegative)} />
       </FormField>
-      <div className="col-span-full flex flex-wrap gap-5 text-sm">
-        <label className="flex items-center gap-2"><input type="checkbox" className="checkbox" {...register('hit_2r')} /> Chạm 2R</label>
-        <label className="flex items-center gap-2"><input type="checkbox" className="checkbox" {...register('hit_3r')} /> Chạm 3R</label>
-        <label className="flex items-center gap-2"><input type="checkbox" className="checkbox" {...register('moved_entry_at_1_5r')} /> 1,5R kéo SL về entry</label>
-      </div>
+      {!isLocked && (
+        <div className="col-span-full flex flex-wrap gap-5 text-sm">
+          <label className="flex items-center gap-2"><input type="checkbox" className="checkbox" {...register('hit_2r')} /> Chạm 2R</label>
+          <label className="flex items-center gap-2"><input type="checkbox" className="checkbox" {...register('hit_3r')} /> Chạm 3R</label>
+          <label className="flex items-center gap-2"><input type="checkbox" className="checkbox" {...register('moved_entry_at_1_5r')} /> 1,5R kéo SL về entry</label>
+        </div>
+      )}
     </fieldset>
   );
 }

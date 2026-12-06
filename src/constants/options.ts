@@ -6,10 +6,9 @@ export const DEFAULT_OPTIONS: OptionLists = {
   assets: ['XAUUSD', 'EURUSD', 'GBPUSD', 'USDJPY', 'BTCUSDT', 'ETHUSDT', 'US30', 'NAS100', 'VN30F1M'],
   timeframes: ['M1', 'M5', 'M15', 'M30', 'H1', 'H4', 'D1', 'W1'],
   trends: ['Tăng', 'Giảm', 'Sideway'],
-  volatilityPatterns: ['Breakout', 'Pullback', 'Reversal', 'Range', 'Fake breakout'],
+  volatilityPatterns: [],
   psychology: ['Bình tĩnh', 'Tự tin', 'FOMO', 'Sợ hãi', 'Tham lam', 'Revenge trade'],
   entryFactors: [],
-  probabilities: ['50', '60', '70', '80', '90'],
   riskRewards: ['1', '1.5', '2', '2.5', '3', '4', '5'],
   rrResults: ['-1', '-0.5', '0', '0.5', '1', '1.5', '2', '2.5', '3', '4', '5'],
 };
@@ -18,10 +17,9 @@ export const OPTION_LIST_LABELS: Record<keyof OptionLists, string> = {
   assets: 'Tài sản',
   timeframes: 'Khung thời gian',
   trends: 'Xu hướng',
-  volatilityPatterns: 'Mô hình biến động',
+  volatilityPatterns: 'Mô hình biến động (tự thêm)',
   psychology: 'Tâm lý',
   entryFactors: 'Yếu tố vào lệnh (tự thêm)',
-  probabilities: 'Xác suất (%)',
   riskRewards: 'Risk/Reward (1:x)',
   rrResults: 'R:R đạt được',
 };

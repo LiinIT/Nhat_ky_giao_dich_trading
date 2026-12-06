@@ -6,7 +6,7 @@ import { formatHolding, holdingMinutes } from '../../../utils/exitAnalysis';
 import { TradeOutcome } from '../../../components/TradeOutcome';
 import { useAccounts } from '../../../hooks/useAccounts';
 import { useDeleteTrade } from '../../../hooks/useTrades';
-import { formatDateTime, formatNumber, formatPercent, formatPrice, formatSigned, valueTone } from '../../../utils/format';
+import { formatDateTime, formatNumber, formatPrice, formatSigned, valueTone } from '../../../utils/format';
 import { TradeScreenshot } from './TradeScreenshot';
 
 interface TradeDetailModalProps {
@@ -80,7 +80,6 @@ export function TradeDetailModal({ trade, onClose, onEdit, onDuplicate }: TradeD
         <DetailItem label="Mô hình biến động">{trade.volatility_pattern}</DetailItem>
         <DetailItem label="Tâm lý">{trade.psychology}</DetailItem>
         <DetailItem label="Setup tiêu chuẩn"><CheckMark value={trade.is_standard_setup} /></DetailItem>
-        <DetailItem label="Xác suất">{formatPercent(trade.probability)}</DetailItem>
         <DetailItem label="Risk/Reward">{trade.risk_reward === null ? '—' : `1:${formatNumber(trade.risk_reward)}`}</DetailItem>
         <DetailItem label="R:R đạt">{trade.rr_achieved === null ? <span className="text-warn">Chưa tính được</span> : formatSigned(trade.rr_achieved, 'R')}</DetailItem>
         <DetailItem label="2R"><CheckMark value={trade.hit_2r} /></DetailItem>

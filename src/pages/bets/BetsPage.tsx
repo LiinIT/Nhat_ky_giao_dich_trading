@@ -4,6 +4,7 @@ import type { NewsItem } from '../../types/news';
 import { useNews } from '../../hooks/useNews';
 import { useNow } from '../../hooks/useNow';
 import { PageHeader } from '../../components/PageHeader';
+import { RefreshNewsButton } from '../../components/RefreshNewsButton';
 import { Card } from '../../components/Card';
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews';
 import { ReleaseMarketCard } from './components/ReleaseMarketCard';
@@ -68,6 +69,7 @@ export function BetsPage() {
       <PageHeader
         title="Cá cược theo tin"
         subtitle={`Xác suất từ Polymarket (tiền thật đặt cược) cho các lần ra tin kinh tế · ${linkedCount} kèo đã khớp với lịch`}
+        actions={<RefreshNewsButton compact />}
       />
       <Card>
         <div className="mb-5 inline-flex gap-1 rounded-full bg-surface-2 p-1">

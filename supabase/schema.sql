@@ -275,6 +275,68 @@ create trigger analysis_requests_dispatch
   after insert on public.analysis_requests
   for each row execute function public.dispatch_analysis_workflow();
 
+-- Yêu cầu lấy tin ngay (nút "Cập nhật tin" trên web) — gọi GitHub Actions qua repository_dispatch.
+create table if not exists public.news_refresh_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending', 'running', 'done', 'failed')),
+  error text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists news_refresh_requests_created_idx on public.news_refresh_requests (created_at desc);
+
+create or replace function public.enforce_news_refresh_cooldown()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if exists (
+    select 1 from public.news_refresh_requests
+    where created_at > now() - interval '2 minutes' and status in ('pending', 'running', 'done')
+  ) then
+    raise exception 'Tin vừa được cập nhật trong 2 phút qua. Vui lòng chờ.' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists news_refresh_cooldown on public.news_refresh_requests;
+create trigger news_refresh_cooldown
+  before insert on public.news_refresh_requests
+  for each row execute function public.enforce_news_refresh_cooldown();
+
+create or replace function public.dispatch_news_refresh()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  github_token text;
+  github_repo text;
+begin
+  select decrypted_secret into github_token from vault.decrypted_secrets where name = 'github_dispatch_token';
+  select decrypted_secret into github_repo from vault.decrypted_secrets where name = 'github_repo';
+  if github_token is null or github_repo is null then
+    update public.news_refresh_requests set status = 'failed', error = 'Chưa cấu hình github_dispatch_token / github_repo trong Supabase Vault'
+    where id = new.id;
+    return new;
+  end if;
+  perform net.http_post(
+    url := format('https://api.github.com/repos/%s/dispatches', github_repo),
+    headers := jsonb_build_object(
+      'Authorization', 'Bearer ' || github_token,
+      'Accept', 'application/vnd.github+json',
+      'User-Agent', 'trading-journal',
+      'X-GitHub-Api-Version', '2022-11-28'
+    ),
+    body := jsonb_build_object('event_type', 'fetch-news', 'client_payload', jsonb_build_object('request_id', new.id))
+  );
+  return new;
+end;
+$$;
+
+drop trigger if exists news_refresh_dispatch on public.news_refresh_requests;
+create trigger news_refresh_dispatch
+  after insert on public.news_refresh_requests
+  for each row execute function public.dispatch_news_refresh();
+
 -- =============================================================
 -- ROW LEVEL SECURITY — mỗi user chỉ thấy dữ liệu của chính mình
 -- =============================================================
@@ -289,6 +351,7 @@ alter table public.news_reviews enable row level security;
 alter table public.ai_operators enable row level security;
 alter table public.market_analyses enable row level security;
 alter table public.analysis_requests enable row level security;
+alter table public.news_refresh_requests enable row level security;
 
 drop policy if exists "own profile" on public.profiles;
 create policy "own profile" on public.profiles
@@ -325,6 +388,14 @@ create policy "operators request analysis" on public.analysis_requests
   for insert to authenticated
   with check (user_id = auth.uid() and exists (select 1 from public.ai_operators where user_id = auth.uid()));
 
+drop policy if exists "read refresh requests" on public.news_refresh_requests;
+create policy "read refresh requests" on public.news_refresh_requests
+  for select to authenticated using (true);
+
+drop policy if exists "request news refresh" on public.news_refresh_requests;
+create policy "request news refresh" on public.news_refresh_requests
+  for insert to authenticated with check (user_id = auth.uid());
+
 -- Tin tức: user đăng nhập chỉ được đọc; chỉ service_role (GitHub Action) được ghi.
 drop policy if exists "read news" on public.news_items;
 create policy "read news" on public.news_items
@@ -349,7 +420,7 @@ create policy "own screenshots" on storage.objects
 do $$
 declare t text;
 begin
-  foreach t in array array['trades', 'trading_accounts', 'account_transactions', 'trading_rules', 'trading_reviews', 'profiles', 'analysis_requests', 'market_analyses', 'news_items']
+  foreach t in array array['trades', 'trading_accounts', 'account_transactions', 'trading_rules', 'trading_reviews', 'profiles', 'analysis_requests', 'market_analyses', 'news_items', 'news_refresh_requests']
   loop
     if not exists (
       select 1 from pg_publication_tables

@@ -49,14 +49,25 @@ export function NewsImpact({ item, isAiUnlocked, compact = false }: NewsImpactPr
   }
 
   const subjects = item.data.subjects ?? [];
-  if (!subjects.length || !item.auto_bias || item.auto_bias === 'neutral') return null;
+  if (!subjects.length) return null;
   const bias = item.auto_bias;
+  const hasDirection = bias === 'bullish' || bias === 'bearish';
   return (
     <div className="flex flex-wrap items-center gap-1">
-      {subjects.map((subject) => (
-        <ImpactChip key={subject.asset} label={subject.label} bias={bias} />
-      ))}
-      <span className="text-[10px] text-muted">theo tiêu đề</span>
+      {subjects.map((subject) =>
+        hasDirection ? (
+          <ImpactChip key={subject.asset} label={subject.label} bias={bias} />
+        ) : (
+          <span
+            key={subject.asset}
+            className="inline-flex items-center rounded-full bg-surface-3 px-2 py-0.5 text-[11px] font-medium text-muted"
+            title={`Tin liên quan ${subject.label} — tiêu đề chưa cho biết tăng hay giảm`}
+          >
+            {subject.label}
+          </span>
+        ),
+      )}
+      <span className="text-[10px] text-muted">{hasDirection ? 'theo tiêu đề' : 'liên quan'}</span>
     </div>
   );
 }

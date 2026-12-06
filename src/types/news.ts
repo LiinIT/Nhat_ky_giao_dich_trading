@@ -54,3 +54,13 @@ export interface NewsReview {
 
 export type NewsReviewInput = Omit<NewsReview, 'id'>;
 
+
+export type NewsRefreshStatus = 'pending' | 'running' | 'done' | 'failed';
+
+export interface NewsRefreshRequest {
+  id: string;
+  status: NewsRefreshStatus;
+  error: string | null;
+  created_at: string;
+  updated_at: string;
+}

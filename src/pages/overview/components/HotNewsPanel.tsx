@@ -7,6 +7,7 @@ import { useNow } from '../../../hooks/useNow';
 import { useAiUnlock } from '../../../hooks/aiUnlock';
 import { Card } from '../../../components/Card';
 import { NewsImpact } from '../../../components/NewsImpact';
+import { RefreshNewsButton } from '../../../components/RefreshNewsButton';
 import { ErrorState, LoadingState } from '../../../components/StateViews';
 import { countdownUrgency, formatCountdown, formatTimeAgo, hotArticles, upcomingEvents } from '../../../utils/newsRanking';
 import { formatDateTime } from '../../../utils/format';
@@ -35,9 +36,12 @@ export function HotNewsPanel() {
     <Card
       title="Tin nóng & sự kiện sắp diễn ra"
       actions={
-        <Link to="/news" className="inline-flex items-center gap-1 text-xs text-accent hover:underline">
-          Tất cả <ArrowRight className="h-3 w-3" />
-        </Link>
+        <div className="flex items-start gap-3">
+          <RefreshNewsButton compact />
+          <Link to="/news" className="mt-1.5 inline-flex items-center gap-1 text-xs text-accent hover:underline">
+            Tất cả <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
       }
     >
       {isLoading && <LoadingState />}

@@ -5,7 +5,6 @@ export interface OptionLists {
   volatilityPatterns: string[];
   psychology: string[];
   entryFactors: string[];
-  probabilities: string[];
   riskRewards: string[];
   rrResults: string[];
 }

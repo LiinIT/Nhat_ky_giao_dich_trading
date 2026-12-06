@@ -100,7 +100,7 @@ export function TradeFormModal({ mode, onClose }: TradeFormModalProps) {
       <form onSubmit={onSubmit} className="space-y-6">
         <TradeInfoSection form={form} options={options} accounts={accounts} />
         <TradeAnalysisSection form={form} options={options} />
-        <TradeResultSection form={form} options={options} />
+        <TradeResultSection form={form} options={options} importedTrade={editingTrade?.external_ticket ? editingTrade : null} />
         <TradeDisciplineSection form={form} rules={rules} news={news} />
         <TradeNoteSection
           form={form}

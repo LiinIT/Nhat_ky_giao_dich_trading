@@ -1,27 +1,28 @@
 import { useMemo, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
 import type { Trade } from '../../../types/trade';
-import { dailyResults, localDateKey, type DailyResult } from '../../../utils/stats';
+import { dailyResults, dayDisplay, localDateKey, type DailyResult, type DayDisplay, type DayTone } from '../../../utils/stats';
 import { formatCompactMoney, formatSigned, formatSignedMoney } from '../../../utils/format';
 
 const WEEKDAY_HEADERS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-const MAX_INTENSITY_R = 3;
 
-function dayTone(day: DailyResult): number {
-  return day.missingR === day.trades ? day.pnl : day.totalR;
+const TONE_COLOR: Record<DayTone, string> = {
+  profit: 'var(--color-profit)',
+  loss: 'var(--color-loss)',
+  flat: 'var(--color-muted)',
+};
+const MIN_FILL_PERCENT = 18;
+const FILL_RANGE_PERCENT = 55;
+const FLAT_FILL_PERCENT = 20;
+
+function rLabel(day: DailyResult, display: DayDisplay): string {
+  if (!display.isRDetermined) return '-R';
+  return `${formatSigned(day.totalR, 'R')}${display.isRPartial ? '*' : ''}`;
 }
 
-function rLabel(day: DailyResult): string {
-  if (day.missingR === day.trades) return '-R';
-  return `${formatSigned(day.totalR, 'R')}${day.missingR ? '*' : ''}`;
-}
-
-function cellStyle(totalR: number | undefined): CSSProperties {
-  if (totalR === undefined) return {};
-  const percent = Math.round((0.18 + Math.min(Math.abs(totalR) / MAX_INTENSITY_R, 1) * 0.55) * 100);
-  if (totalR > 0) return { background: `color-mix(in srgb, var(--color-profit) ${percent}%, transparent)` };
-  if (totalR < 0) return { background: `color-mix(in srgb, var(--color-loss) ${percent}%, transparent)` };
-  return { background: 'color-mix(in srgb, var(--color-muted) 20%, transparent)' };
+function cellStyle(display: DayDisplay): CSSProperties {
+  const percent = display.tone === 'flat' ? FLAT_FILL_PERCENT : Math.round(MIN_FILL_PERCENT + display.intensity * FILL_RANGE_PERCENT);
+  return { background: `color-mix(in srgb, ${TONE_COLOR[display.tone]} ${percent}%, transparent)` };
 }
 
 function buildMonthCells(year: number, month: number): (Date | null)[] {
@@ -55,22 +56,23 @@ export function PnlCalendar({ trades, year, month, currency, onSelectDay }: PnlC
         if (!date) return <span key={`empty-${index}`} />;
         const key = localDateKey(date.toISOString());
         const day = days.get(key);
+        const display = day ? dayDisplay(day) : null;
         return (
           <button
             type="button"
             key={key}
             disabled={!day}
             onClick={() => onSelectDay(key)}
-            title={day ? `${day.trades} lệnh · ${rLabel(day)} · ${formatSignedMoney(day.pnl, currency)}${day.missingR ? ` · ${day.missingR} lệnh chưa có R` : ''}` : undefined}
-            style={cellStyle(day ? dayTone(day) : undefined)}
+            title={day && display ? `${day.trades} lệnh · ${rLabel(day, display)} · ${formatSignedMoney(day.pnl, currency)}${day.missingR ? ` · ${day.missingR} lệnh chưa có R` : ''}` : undefined}
+            style={display ? cellStyle(display) : undefined}
             className={`flex min-h-14 min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl bg-surface-2/60 px-0.5 py-1 text-[11px] leading-tight transition-transform enabled:cursor-pointer enabled:hover:scale-105 enabled:hover:ring-1 enabled:hover:ring-accent/60 ${
               key === todayKey ? 'ring-1 ring-accent' : ''
             }`}
           >
             <span className="text-muted">{date.getDate()}</span>
-            {day && (
+            {day && display && (
               <>
-                <span className={`max-w-full truncate font-semibold ${day.missingR === day.trades ? 'text-warn' : 'text-text'}`}>{rLabel(day)}</span>
+                <span className={`max-w-full truncate font-semibold ${display.isRDetermined ? 'text-text' : 'text-warn'}`}>{rLabel(day, display)}</span>
                 <span className="max-w-full truncate text-[10px] text-text/80">{formatCompactMoney(day.pnl, currency)}</span>
               </>
             )}

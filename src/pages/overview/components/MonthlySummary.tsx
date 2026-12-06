@@ -72,7 +72,7 @@ export function MonthlySummary({ trades }: { trades: Trade[] }) {
       </div>
       </div>
       <PnlCalendar trades={trades} year={year} month={month} currency={currency} onSelectDay={setSelectedDay} />
-      <p className="mt-2 text-[10px] text-muted">Mỗi ô: R trong ngày (dòng trên) · lãi/lỗ theo tiền (dòng dưới). -R = chưa xác định được R:R; * = có lệnh chưa có R. Bấm vào ngày để xem các lệnh.</p>
+      <p className="mt-2 text-[10px] text-muted">Mỗi ô: R trong ngày (dòng trên) · lãi/lỗ theo tiền (dòng dưới). -R = chưa xác định được R:R (hoặc R ngược dấu với PnL — khi đó ngày tính theo PnL); * = có lệnh chưa có R. Bấm vào ngày để xem các lệnh.</p>
       <AnimatePresence>
         {selectedDay && (
           <DayTradesModal key={selectedDay} dateKey={selectedDay} trades={trades} currency={currency} onClose={() => setSelectedDay(null)} />

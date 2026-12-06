@@ -13,6 +13,7 @@ const TABLE_QUERY_KEYS: Record<string, string[]> = {
   analysis_requests: ['analysis-request'],
   market_analyses: ['market-analyses'],
   news_items: ['news'],
+  news_refresh_requests: ['news-refresh-request'],
 };
 
 export function useRealtimeSync(userId: string) {

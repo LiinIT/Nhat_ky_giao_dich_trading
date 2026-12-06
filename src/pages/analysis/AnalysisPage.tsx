@@ -10,7 +10,7 @@ import { ResultPieChart } from './components/ResultPieChart';
 import { PageHeader } from '../../components/PageHeader';
 import { ErrorState, LoadingState } from '../../components/StateViews';
 import { BreakdownCard } from './components/BreakdownCard';
-import { InsightList } from './components/InsightList';
+import { DiagnosticsCard } from './components/DiagnosticsCard';
 import { RulesCard } from './components/RulesCard';
 import { ReviewsCard } from './components/ReviewsCard';
 import { RDistributionCard } from './components/RDistributionCard';
@@ -31,6 +31,9 @@ export function AnalysisPage() {
   return (
     <>
       <PageHeader title="Phân tích & Kiểm kê" subtitle="Tìm điểm mạnh, điểm yếu và rà soát kỷ luật giao dịch" />
+      <div className="mb-4">
+        <DiagnosticsCard trades={trades} />
+      </div>
       <section className="mb-4 space-y-4">
         <OverviewStats stats={stats} />
         <div className="grid gap-4 xl:grid-cols-3">
@@ -60,7 +63,6 @@ export function AnalysisPage() {
           <ReviewsCard trades={trades} />
         </div>
         <div className="space-y-4">
-          <InsightList trades={trades} />
           <RulesCard />
           <PositionSizeCard />
         </div>

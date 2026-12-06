@@ -134,6 +134,16 @@ async function pruneOldItems(supabase) {
   if (error) throw error;
 }
 
+async function setRefreshStatus(supabase, status, error = null) {
+  const requestId = process.env.REQUEST_ID;
+  if (!requestId) return;
+  const { error: updateError } = await supabase
+    .from('news_refresh_requests')
+    .update({ status, error, updated_at: new Date().toISOString() })
+    .eq('id', requestId);
+  if (updateError) log.w('[fetch-news] refresh status update failed', updateError);
+}
+
 async function main() {
   if (process.env.DRY_RUN) {
     const items = dedupe(await collectAll());
@@ -144,6 +154,17 @@ async function main() {
     throw new Error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY');
   }
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+  await setRefreshStatus(supabase, 'running');
+  try {
+    await syncNews(supabase);
+    await setRefreshStatus(supabase, 'done');
+  } catch (error) {
+    await setRefreshStatus(supabase, 'failed', error instanceof Error ? error.message : String(error));
+    throw error;
+  }
+}
+
+async function syncNews(supabase) {
 
   const collected = dedupe(await collectAll());
   const storedActuals = await loadStoredActuals(supabase).catch((error) => {
