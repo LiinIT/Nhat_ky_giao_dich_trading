@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import type { TradingAccount } from '../../../types/account';
 import { useAccounts, useTransactions } from '../../../hooks/useAccounts';
 import { useAllTrades } from '../../../hooks/useTrades';
@@ -53,7 +54,9 @@ export function AccountsCard() {
           </table>
         </div>
       )}
-      {form.isOpen && <AccountFormModal account={form.account} onClose={() => setForm({ isOpen: false })} />}
+      <AnimatePresence>
+        {form.isOpen && <AccountFormModal account={form.account} onClose={() => setForm({ isOpen: false })} />}
+      </AnimatePresence>
     </Card>
   );
 }

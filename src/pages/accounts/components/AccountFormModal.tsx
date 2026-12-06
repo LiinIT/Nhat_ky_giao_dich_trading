@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import type { TradingAccount } from '../../../types/account';
 import { Modal } from '../../../components/Modal';
 import { FormField } from '../../../components/form/FormField';
+import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
 import { useDeleteAccount, useSaveAccount } from '../../../hooks/useAccounts';
 import { MARKET_TYPES, MARKET_TYPE_LABELS } from '../../../constants/options';
 import { parseDecimal } from '../../../utils/number';
@@ -25,7 +26,7 @@ export function AccountFormModal({ account, onClose }: AccountFormModalProps) {
   const saveAccount = useSaveAccount();
   const deleteAccount = useDeleteAccount();
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
-  const { register, handleSubmit, formState: { errors } } = useForm<FormValues>({
+  const { register, control, handleSubmit, formState: { errors } } = useForm<FormValues>({
     defaultValues: {
       name: account?.name ?? '',
       broker: account?.broker ?? '',
@@ -83,9 +84,13 @@ export function AccountFormModal({ account, onClose }: AccountFormModalProps) {
           <input id="acc-broker" className="input" {...register('broker')} />
         </FormField>
         <FormField label="Thị trường" htmlFor="acc-market">
-          <select id="acc-market" className="input" {...register('market_type')}>
-            {MARKET_TYPES.map((type) => <option key={type} value={type}>{MARKET_TYPE_LABELS[type]}</option>)}
-          </select>
+          <ControlledCombobox
+            control={control}
+            name="market_type"
+            id="acc-market"
+            options={MARKET_TYPES.map((type) => ({ value: type, label: MARKET_TYPE_LABELS[type] }))}
+            allowClear={false}
+          />
         </FormField>
         <FormField label="Đơn vị tiền" htmlFor="acc-currency">
           <input id="acc-currency" className="input uppercase" {...register('currency', { required: true })} />
@@ -94,7 +99,7 @@ export function AccountFormModal({ account, onClose }: AccountFormModalProps) {
           <input id="acc-balance" inputMode="decimal" className="input" {...register('initial_balance')} />
         </FormField>
         <label className="col-span-2 flex items-center gap-2 text-sm">
-          <input type="checkbox" {...register('is_active')} /> Đang hoạt động
+          <input type="checkbox" className="checkbox" {...register('is_active')} /> Đang hoạt động
         </label>
         {mutationError && <p className="col-span-2 text-sm text-loss">{mutationError.message}</p>}
       </form>

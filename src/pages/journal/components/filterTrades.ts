@@ -1,10 +1,6 @@
 import type { Trade } from '../../../types/trade';
 import type { TradeFilterValues } from './TradeFilters';
-
-function localDateKey(iso: string): string {
-  const date = new Date(iso);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
+import { localDateKey } from '../../../utils/stats';
 
 export function filterTrades(trades: Trade[], filters: TradeFilterValues): Trade[] {
   const search = filters.search.trim().toLowerCase();

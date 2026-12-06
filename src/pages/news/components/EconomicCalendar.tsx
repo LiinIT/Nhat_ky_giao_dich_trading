@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { NewsListProps } from './newsListProps';
-import { BiasBadge } from '../../../components/Badges';
+import { BiasSuggestion } from './BiasSuggestion';
 import { ReviewCell } from './ReviewCell';
 import { formatDateTime } from '../../../utils/format';
 
@@ -32,7 +32,7 @@ export function EconomicCalendar({ items, reviewsByNewsId, onReview }: NewsListP
               <th className="py-2 pr-3 font-medium">Sự kiện</th>
               <th className="py-2 pr-3 text-right font-medium">Dự báo</th>
               <th className="py-2 pr-3 text-right font-medium">Kỳ trước</th>
-              <th className="py-2 pr-3 font-medium">Gợi ý tự động</th>
+              <th className="py-2 pr-3 font-medium">Đánh giá AI / tự động</th>
               <th className="py-2 font-medium">Đánh giá của bạn</th>
             </tr>
           </thead>
@@ -49,7 +49,7 @@ export function EconomicCalendar({ items, reviewsByNewsId, onReview }: NewsListP
                 <td className="py-2 pr-3">{event.title}</td>
                 <td className="py-2 pr-3 text-right">{event.data.forecast || '—'}</td>
                 <td className="py-2 pr-3 text-right text-muted">{event.data.previous || '—'}</td>
-                <td className="py-2 pr-3">{event.auto_bias ? <BiasBadge bias={event.auto_bias} /> : '—'}</td>
+                <td className="py-2 pr-3"><BiasSuggestion item={event} /></td>
                 <td className="py-2"><ReviewCell item={event} review={reviewsByNewsId.get(event.id)} onReview={onReview} /></td>
               </tr>
             ))}

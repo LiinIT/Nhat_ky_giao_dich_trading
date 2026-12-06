@@ -58,14 +58,16 @@ create table if not exists public.trades (
   account_id uuid references public.trading_accounts (id) on delete set null,
   asset text not null,
   traded_at timestamptz not null default now(),
-  trend_m15 text,
+  trend_small_tf text,
+  trend_small text,
   timeframe text,
   result text not null default 'open' check (result in ('win', 'loss', 'breakeven', 'open')),
   side text not null check (side in ('buy', 'sell')),
   entry numeric(20, 8),
   stop_loss numeric(20, 8),
   take_profit numeric(20, 8),
-  trend text,
+  trend_large_tf text,
+  trend_large text,
   volatility_pattern text,
   psychology text,
   is_standard_setup boolean not null default false,
@@ -76,11 +78,17 @@ create table if not exists public.trades (
   moved_entry_at_1_5r boolean not null default false,
   risk_reward numeric(8, 2),
   rr_achieved numeric(8, 2),
+  mae_r numeric(8, 2) check (mae_r >= 0),
+  mfe_r numeric(8, 2) check (mfe_r >= 0),
+  rules_followed text[] not null default '{}',
+  rules_total smallint not null default 0 check (rules_total >= 0),
+  is_news_trade boolean not null default false,
   pnl numeric(18, 2),
   note text,
   screenshot_path text,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint closed_trade_has_r check (result = 'open' or rr_achieved is not null)
 );
 
 create index if not exists trades_user_traded_at_idx on public.trades (user_id, traded_at desc);
@@ -132,6 +140,9 @@ create table if not exists public.news_items (
   currency text,
   impact text,
   auto_bias text check (auto_bias in ('bullish', 'bearish', 'neutral')),
+  ai_bias text check (ai_bias in ('bullish', 'bearish', 'neutral')),
+  ai_summary text,
+  ai_assets text[],
   data jsonb not null default '{}'::jsonb,
   fetched_at timestamptz not null default now(),
   unique (source, external_id)
@@ -196,3 +207,20 @@ create policy "own screenshots" on storage.objects
   for all to authenticated
   using (bucket_id = 'trade-screenshots' and (storage.foldername(name))[1] = auth.uid()::text)
   with check (bucket_id = 'trade-screenshots' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- =============================================================
+-- REALTIME — đồng bộ dữ liệu giữa nhiều thiết bị (vẫn tuân theo RLS)
+-- =============================================================
+do $$
+declare t text;
+begin
+  foreach t in array array['trades', 'trading_accounts', 'account_transactions', 'trading_rules', 'trading_reviews', 'profiles']
+  loop
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;

@@ -1,4 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { FOCUS_SEARCH_EVENT } from '../../hooks/useKeyboardShortcuts';
+import { AnimatePresence } from 'framer-motion';
 import type { Trade } from '../../types/trade';
 import { useFilteredTrades } from '../../hooks/useTrades';
 import { useColumnVisibility } from '../../hooks/useColumnVisibility';
@@ -13,15 +16,21 @@ import { filterTrades } from './components/filterTrades';
 import { ColumnPicker } from './components/ColumnPicker';
 import { DrawdownStrip } from './components/DrawdownStrip';
 import { Pagination } from './components/Pagination';
-import { TradeFormModal } from './components/TradeFormModal';
+import { TradeFormModal, type TradeFormMode } from './components/TradeFormModal';
 import { TradeDetailModal } from './components/TradeDetailModal';
 import { exportTradesCsv } from './components/exportTradesCsv';
+import { RiskAlert } from '../../components/RiskAlert';
+import { ImportTradesModal } from './components/ImportTradesModal';
 
 const PAGE_SIZE = 50;
 const COLUMN_STORAGE_KEY = 'journal-columns';
 const DEFAULT_COLUMN_IDS = TRADE_COLUMNS.filter((column) => column.defaultVisible).map((column) => column.id);
 
-type ModalState = { kind: 'none' } | { kind: 'detail'; trade: Trade } | { kind: 'form'; trade: Trade | null };
+type ModalState =
+  | { kind: 'none' }
+  | { kind: 'import' }
+  | { kind: 'detail'; trade: Trade }
+  | { kind: 'form'; mode: TradeFormMode };
 
 export function JournalPage() {
   const { trades, isLoading, error, refetch } = useFilteredTrades();
@@ -29,6 +38,20 @@ export function JournalPage() {
   const [page, setPage] = useState(1);
   const [modal, setModal] = useState<ModalState>({ kind: 'none' });
   const columns = useColumnVisibility(COLUMN_STORAGE_KEY, DEFAULT_COLUMN_IDS);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (searchParams.get('new') !== '1') return;
+    setModal({ kind: 'form', mode: { kind: 'create' } });
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
+    const focusSearch = () => searchInputRef.current?.focus();
+    window.addEventListener(FOCUS_SEARCH_EVENT, focusSearch);
+    return () => window.removeEventListener(FOCUS_SEARCH_EVENT, focusSearch);
+  }, []);
 
   const stats = useMemo(() => computeStats(trades), [trades]);
   const numberedRows = useMemo(() => {
@@ -55,14 +78,16 @@ export function JournalPage() {
         subtitle="Click vào một dòng để xem chi tiết lệnh"
         actions={
           <>
+            <button className="btn-ghost" onClick={() => setModal({ kind: 'import' })}>Nhập CSV</button>
             <button className="btn-ghost" onClick={() => exportTradesCsv(numberedRows.map((row) => row.trade))} disabled={!numberedRows.length}>
               Xuất CSV
             </button>
-            <button className="btn-primary" onClick={() => setModal({ kind: 'form', trade: null })}>+ Ghi lệnh</button>
+            <button className="btn-primary" onClick={() => setModal({ kind: 'form', mode: { kind: 'create' } })}>+ Ghi lệnh</button>
           </>
         }
       />
 
+      <RiskAlert />
       {isLoading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {!isLoading && !error && (
@@ -70,7 +95,7 @@ export function JournalPage() {
           <DrawdownStrip stats={stats} />
           <Card>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <TradeFilters value={filters} onChange={handleFiltersChange} />
+              <TradeFilters value={filters} onChange={handleFiltersChange} searchInputRef={searchInputRef} />
               <ColumnPicker columns={TRADE_COLUMNS} visibleIds={columns.visibleIds} onToggle={columns.toggle} onReset={columns.reset} />
             </div>
             {pageRows.length ? (
@@ -85,10 +110,19 @@ export function JournalPage() {
         </>
       )}
 
-      {modal.kind === 'detail' && (
-        <TradeDetailModal trade={modal.trade} onClose={closeModal} onEdit={() => setModal({ kind: 'form', trade: modal.trade })} />
-      )}
-      {modal.kind === 'form' && <TradeFormModal trade={modal.trade} onClose={closeModal} />}
+      <AnimatePresence mode="wait">
+        {modal.kind === 'detail' && (
+          <TradeDetailModal
+            key={`detail-${modal.trade.id}`}
+            trade={modal.trade}
+            onClose={closeModal}
+            onEdit={() => setModal({ kind: 'form', mode: { kind: 'edit', trade: modal.trade } })}
+            onDuplicate={() => setModal({ kind: 'form', mode: { kind: 'duplicate', trade: modal.trade } })}
+          />
+        )}
+        {modal.kind === 'import' && <ImportTradesModal key="import" onClose={closeModal} />}
+        {modal.kind === 'form' && <TradeFormModal key={`form-${modal.mode.kind}`} mode={modal.mode} onClose={closeModal} />}
+      </AnimatePresence>
     </>
   );
 }

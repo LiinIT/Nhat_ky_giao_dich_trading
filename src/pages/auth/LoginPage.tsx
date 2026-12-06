@@ -1,9 +1,13 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
+import { motion } from 'framer-motion';
+import { TurnstileWidget } from '../../components/TurnstileWidget';
 import { signInWithPassword, signUp } from '../../services/authService';
 import { log } from '../../lib/logger';
 
 type Mode = 'signin' | 'signup';
 const MIN_PASSWORD_LENGTH = 8;
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined;
+const IS_SIGNUP_ALLOWED = import.meta.env.VITE_ALLOW_SIGNUP !== 'false';
 const SUBMIT_LABELS: Record<Mode, string> = { signin: 'Đăng nhập', signup: 'Đăng ký' };
 
 export function LoginPage() {
@@ -12,17 +16,25 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
+  const handleCaptchaToken = useCallback((token: string | null) => setCaptchaToken(token), []);
   const [message, setMessage] = useState<{ tone: 'error' | 'info'; text: string } | null>(null);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      setMessage({ tone: 'error', text: 'Vui lòng xác minh captcha' });
+      return;
+    }
     setIsSubmitting(true);
     setMessage(null);
+    const token = captchaToken ?? undefined;
     try {
       if (mode === 'signin') {
-        await signInWithPassword(email, password);
+        await signInWithPassword(email, password, token);
       } else {
-        await signUp(email, password, displayName);
+        await signUp(email, password, displayName, token);
         setMessage({ tone: 'info', text: 'Đăng ký thành công. Kiểm tra email để xác nhận tài khoản.' });
       }
     } catch (error) {
@@ -30,12 +42,19 @@ export function LoginPage() {
       setMessage({ tone: 'error', text: error instanceof Error ? error.message : 'Đăng nhập thất bại' });
     } finally {
       setIsSubmitting(false);
+      setCaptchaToken(null);
+      setCaptchaKey((key) => key + 1);
     }
   };
 
   return (
     <div className="flex min-h-full items-center justify-center p-4">
-      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-xl border border-border bg-surface p-6">
+      <motion.form
+        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 28 }}
+        onSubmit={handleSubmit}
+        className="w-full max-w-sm space-y-4 glass rounded-[28px] p-7 ring-1 ring-white/[0.05]">
         <div>
           <h1 className="text-xl font-semibold">📈 Nhật ký giao dịch</h1>
           <p className="mt-1 text-sm text-muted">{mode === 'signin' ? 'Đăng nhập để tiếp tục' : 'Tạo tài khoản mới'}</p>
@@ -68,17 +87,19 @@ export function LoginPage() {
           <p className={`text-sm ${message.tone === 'error' ? 'text-loss' : 'text-profit'}`}>{message.text}</p>
         )}
 
+        {TURNSTILE_SITE_KEY && <TurnstileWidget key={captchaKey} siteKey={TURNSTILE_SITE_KEY} onToken={handleCaptchaToken} />}
+
         <button type="submit" className="btn-primary w-full" disabled={isSubmitting}>
           {isSubmitting ? 'Đang xử lý...' : SUBMIT_LABELS[mode]}
         </button>
-        <button
+        {IS_SIGNUP_ALLOWED && <button
           type="button"
           className="w-full text-center text-sm text-accent hover:underline"
           onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
         >
           {mode === 'signin' ? 'Chưa có tài khoản? Đăng ký' : 'Đã có tài khoản? Đăng nhập'}
-        </button>
-      </form>
+        </button>}
+      </motion.form>
     </div>
   );
 }

@@ -1,10 +1,12 @@
 import { supabase } from '../lib/supabase';
 import { log } from '../lib/logger';
 import { SCREENSHOT_BUCKET } from '../constants/options';
+import { compressImage } from '../utils/image';
 
 const SIGNED_URL_TTL_SECONDS = 60 * 60;
 
-export async function uploadScreenshot(userId: string, file: File): Promise<string> {
+export async function uploadScreenshot(userId: string, original: File): Promise<string> {
+  const file = await compressImage(original);
   const extension = file.name.split('.').pop() ?? 'png';
   const path = `${userId}/${crypto.randomUUID()}.${extension}`;
   log.d(`[storageService] uploadScreenshot path=${path}`);

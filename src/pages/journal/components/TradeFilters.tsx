@@ -1,5 +1,13 @@
+import type { RefObject } from 'react';
 import type { TradeResult, TradeSide } from '../../../types/trade';
 import { RESULT_LABELS } from '../../../constants/options';
+import { Combobox } from '../../../components/form/Combobox';
+
+const RESULT_OPTIONS = Object.entries(RESULT_LABELS).map(([value, label]) => ({ value, label }));
+const SIDE_OPTIONS = [
+  { value: 'buy', label: 'BUY' },
+  { value: 'sell', label: 'SELL' },
+];
 
 export interface TradeFilterValues {
   search: string;
@@ -14,30 +22,27 @@ export const EMPTY_FILTERS: TradeFilterValues = { search: '', result: '', side: 
 interface TradeFiltersProps {
   value: TradeFilterValues;
   onChange: (value: TradeFilterValues) => void;
+  searchInputRef?: RefObject<HTMLInputElement>;
 }
 
-export function TradeFilters({ value, onChange }: TradeFiltersProps) {
+export function TradeFilters({ value, onChange, searchInputRef }: TradeFiltersProps) {
   const set = <K extends keyof TradeFilterValues>(key: K, next: TradeFilterValues[K]) => onChange({ ...value, [key]: next });
 
   return (
     <div className="flex flex-wrap items-center gap-2">
       <input
+        ref={searchInputRef}
         className="input w-44"
         placeholder="Tìm tài sản, ghi chú..."
         value={value.search}
         onChange={(e) => set('search', e.target.value)}
       />
-      <select className="input w-32" value={value.result} onChange={(e) => set('result', e.target.value as TradeResult | '')}>
-        <option value="">Mọi kết quả</option>
-        {Object.entries(RESULT_LABELS).map(([key, label]) => (
-          <option key={key} value={key}>{label}</option>
-        ))}
-      </select>
-      <select className="input w-28" value={value.side} onChange={(e) => set('side', e.target.value as TradeSide | '')}>
-        <option value="">BUY + SELL</option>
-        <option value="buy">BUY</option>
-        <option value="sell">SELL</option>
-      </select>
+      <div className="w-36">
+        <Combobox value={value.result} onChange={(next) => set('result', next as TradeResult | '')} options={RESULT_OPTIONS} placeholder="Mọi kết quả" />
+      </div>
+      <div className="w-32">
+        <Combobox value={value.side} onChange={(next) => set('side', next as TradeSide | '')} options={SIDE_OPTIONS} placeholder="BUY + SELL" />
+      </div>
       <input type="date" className="input w-40" value={value.fromDate} onChange={(e) => set('fromDate', e.target.value)} aria-label="Từ ngày" />
       <input type="date" className="input w-40" value={value.toDate} onChange={(e) => set('toDate', e.target.value)} aria-label="Đến ngày" />
       <button className="text-xs text-muted hover:text-text" onClick={() => onChange(EMPTY_FILTERS)}>

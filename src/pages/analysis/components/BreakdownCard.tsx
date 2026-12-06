@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import type { Trade } from '../../../types/trade';
 import { breakdownBy } from '../../../utils/stats';
 import { Card } from '../../../components/Card';
@@ -17,11 +18,14 @@ export function BreakdownCard({ trades }: { trades: Trade[] }) {
           <button
             key={item.id}
             onClick={() => setDimensionId(item.id)}
-            className={`rounded-md px-3 py-1 text-xs transition ${
-              item.id === dimensionId ? 'bg-accent/15 text-accent' : 'text-muted hover:bg-surface-2 hover:text-text'
+            className={`relative rounded-full px-3 py-1 text-xs transition-colors ${
+              item.id === dimensionId ? 'text-accent' : 'text-muted hover:bg-surface-2 hover:text-text'
             }`}
           >
-            {item.label}
+            {item.id === dimensionId && (
+              <motion.span layoutId="breakdown-tab" className="absolute inset-0 rounded-full bg-accent/15" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />
+            )}
+            <span className="relative">{item.label}</span>
           </button>
         ))}
       </div>

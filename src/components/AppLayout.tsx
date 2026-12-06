@@ -1,14 +1,29 @@
-import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Suspense, useState } from 'react';
+import { useLocation, useOutlet } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Sidebar } from './Sidebar';
 import { AccountSelect } from './AccountSelect';
 import { signOut } from '../services/authService';
 import { useCurrentUser } from '../hooks/authContext';
 import { log } from '../lib/logger';
+import { LoadingState } from './StateViews';
+import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
+import { useRealtimeSync } from '../hooks/useRealtimeSync';
+
+function FrozenOutlet() {
+  const outlet = useOutlet();
+  const [frozenOutlet] = useState(outlet);
+  return frozenOutlet;
+}
+
+const PAGE_TRANSITION = { duration: 0.32, ease: [0.2, 0, 0, 1] } as const;
 
 export function AppLayout() {
   const user = useCurrentUser();
+  const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  useKeyboardShortcuts();
+  useRealtimeSync(user.id);
 
   const handleSignOut = () => {
     signOut().catch((error) => log.e('[AppLayout] signOut failed', error));
@@ -17,30 +32,68 @@ export function AppLayout() {
   return (
     <div className="flex min-h-full">
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-60 border-r border-border bg-surface p-4 transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 p-3 transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           isMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <p className="mb-6 px-3 text-lg font-bold">📈 Trading Journal</p>
-        <Sidebar onNavigate={() => setIsMenuOpen(false)} />
-      </aside>
-      {isMenuOpen && <div className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={() => setIsMenuOpen(false)} />}
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-border bg-bg/90 px-4 py-3 backdrop-blur">
-          <button className="btn-ghost lg:hidden" onClick={() => setIsMenuOpen(true)} aria-label="Mở menu">
-            ☰
-          </button>
-          <AccountSelect />
-          <div className="ml-auto flex items-center gap-3">
-            <span className="hidden text-sm text-muted sm:inline">{user.email}</span>
-            <button className="btn-ghost" onClick={handleSignOut}>
+        <div className="glass flex h-full flex-col rounded-[28px] p-4 ring-1 ring-white/[0.05]">
+          <div className="mb-8 flex items-center gap-3 px-2 pt-1">
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-accent/20 text-lg">📈</span>
+            <div>
+              <p className="text-sm font-semibold leading-tight">Trading Journal</p>
+              <p className="text-xs text-muted">Nhật ký giao dịch</p>
+            </div>
+          </div>
+          <Sidebar onNavigate={() => setIsMenuOpen(false)} />
+          <div className="mt-auto mb-3 px-2 text-[11px] leading-5 text-muted">
+            <p><kbd className="rounded bg-surface-3 px-1">N</kbd> lệnh mới · <kbd className="rounded bg-surface-3 px-1">/</kbd> tìm</p>
+            <p><kbd className="rounded bg-surface-3 px-1">1</kbd>–<kbd className="rounded bg-surface-3 px-1">5</kbd> chuyển trang</p>
+          </div>
+          <div className="rounded-2xl bg-surface-2/70 p-3">
+            <p className="truncate text-xs text-muted">{user.email}</p>
+            <button className="mt-2 text-xs font-medium text-tertiary hover:underline" onClick={handleSignOut}>
               Đăng xuất
             </button>
           </div>
+        </div>
+      </aside>
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.div
+            className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm lg:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsMenuOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex items-center gap-3 px-4 pt-3 lg:px-6">
+          <div className="glass flex w-full items-center gap-3 rounded-full px-3 py-2 ring-1 ring-white/[0.05]">
+            <button className="btn-ghost h-9 w-9 p-0 lg:hidden" onClick={() => setIsMenuOpen(true)} aria-label="Mở menu">
+              ☰
+            </button>
+            <div className="w-56">
+              <AccountSelect />
+            </div>
+          </div>
         </header>
         <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 lg:p-6">
-          <Outlet />
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -6, filter: 'blur(2px)', transition: { duration: 0.15 } }}
+              transition={PAGE_TRANSITION}
+            >
+              <Suspense fallback={<LoadingState />}>
+                <FrozenOutlet />
+              </Suspense>
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
     </div>

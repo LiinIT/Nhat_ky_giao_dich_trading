@@ -13,19 +13,20 @@ export function onAuthChange(callback: (session: Session | null) => void): () =>
   return () => data.subscription.unsubscribe();
 }
 
-export async function signInWithPassword(email: string, password: string): Promise<void> {
+export async function signInWithPassword(email: string, password: string, captchaToken?: string): Promise<void> {
   log.d(`[authService] signIn email=${email}`);
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
   if (error) throw error;
 }
 
-export async function signUp(email: string, password: string, displayName: string): Promise<void> {
+export async function signUp(email: string, password: string, displayName: string, captchaToken?: string): Promise<void> {
   log.d(`[authService] signUp email=${email}`);
   const { error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: { display_name: displayName },
+      captchaToken,
       emailRedirectTo: window.location.origin + window.location.pathname,
     },
   });

@@ -11,8 +11,10 @@ export interface TradeFormValues {
   entry: string;
   stop_loss: string;
   take_profit: string;
-  trend_m15: string;
-  trend: string;
+  trend_small_tf: string;
+  trend_small: string;
+  trend_large_tf: string;
+  trend_large: string;
   volatility_pattern: string;
   psychology: string;
   is_standard_setup: boolean;
@@ -21,6 +23,10 @@ export interface TradeFormValues {
   result: TradeResult;
   risk_reward: string;
   rr_achieved: string;
+  mae_r: string;
+  mfe_r: string;
+  rules_followed: string[];
+  is_news_trade: boolean;
   hit_2r: boolean;
   hit_3r: boolean;
   moved_entry_at_1_5r: boolean;
@@ -52,8 +58,10 @@ export function toFormValues(trade: Trade | null, defaultAccountId: string): Tra
     entry: numberToText(trade?.entry ?? null),
     stop_loss: numberToText(trade?.stop_loss ?? null),
     take_profit: numberToText(trade?.take_profit ?? null),
-    trend_m15: trade?.trend_m15 ?? '',
-    trend: trade?.trend ?? '',
+    trend_small_tf: trade?.trend_small_tf ?? '',
+    trend_small: trade?.trend_small ?? '',
+    trend_large_tf: trade?.trend_large_tf ?? '',
+    trend_large: trade?.trend_large ?? '',
     volatility_pattern: trade?.volatility_pattern ?? '',
     psychology: trade?.psychology ?? '',
     is_standard_setup: trade?.is_standard_setup ?? false,
@@ -62,6 +70,10 @@ export function toFormValues(trade: Trade | null, defaultAccountId: string): Tra
     result: trade?.result ?? 'open',
     risk_reward: numberToText(trade?.risk_reward ?? null),
     rr_achieved: numberToText(trade?.rr_achieved ?? null),
+    mae_r: numberToText(trade?.mae_r ?? null),
+    mfe_r: numberToText(trade?.mfe_r ?? null),
+    rules_followed: trade?.rules_followed ?? [],
+    is_news_trade: trade?.is_news_trade ?? false,
     hit_2r: trade?.hit_2r ?? false,
     hit_3r: trade?.hit_3r ?? false,
     moved_entry_at_1_5r: trade?.moved_entry_at_1_5r ?? false,
@@ -72,7 +84,7 @@ export function toFormValues(trade: Trade | null, defaultAccountId: string): Tra
 
 const emptyToNull = (text: string) => text.trim() || null;
 
-export function toTradeInput(values: TradeFormValues, screenshotPath: string | null): TradeInput {
+export function toTradeInput(values: TradeFormValues, screenshotPath: string | null, rulesTotal: number): TradeInput {
   const probability = parseDecimal(values.probability);
   return {
     account_id: values.account_id || null,
@@ -83,8 +95,10 @@ export function toTradeInput(values: TradeFormValues, screenshotPath: string | n
     entry: parseDecimal(values.entry),
     stop_loss: parseDecimal(values.stop_loss),
     take_profit: parseDecimal(values.take_profit),
-    trend_m15: emptyToNull(values.trend_m15),
-    trend: emptyToNull(values.trend),
+    trend_small_tf: emptyToNull(values.trend_small_tf),
+    trend_small: emptyToNull(values.trend_small),
+    trend_large_tf: emptyToNull(values.trend_large_tf),
+    trend_large: emptyToNull(values.trend_large),
     volatility_pattern: emptyToNull(values.volatility_pattern),
     psychology: emptyToNull(values.psychology),
     is_standard_setup: values.is_standard_setup,
@@ -93,6 +107,11 @@ export function toTradeInput(values: TradeFormValues, screenshotPath: string | n
     result: values.result,
     risk_reward: parseDecimal(values.risk_reward),
     rr_achieved: parseDecimal(values.rr_achieved),
+    mae_r: parseDecimal(values.mae_r),
+    mfe_r: parseDecimal(values.mfe_r),
+    rules_followed: values.rules_followed,
+    rules_total: Math.max(rulesTotal, values.rules_followed.length),
+    is_news_trade: values.is_news_trade,
     hit_2r: values.hit_2r,
     hit_3r: values.hit_3r,
     moved_entry_at_1_5r: values.moved_entry_at_1_5r,
@@ -101,3 +120,25 @@ export function toTradeInput(values: TradeFormValues, screenshotPath: string | n
     screenshot_path: screenshotPath,
   };
 }
+
+export function toDuplicateFormValues(trade: Trade): TradeFormValues {
+  return {
+    ...toFormValues(trade, trade.account_id ?? ''),
+    traded_at: toDateTimeLocal(new Date().toISOString()),
+    entry: '',
+    stop_loss: '',
+    take_profit: '',
+    result: 'open',
+    rr_achieved: '',
+    mae_r: '',
+    mfe_r: '',
+    hit_2r: false,
+    hit_3r: false,
+    moved_entry_at_1_5r: false,
+    pnl: '',
+    note: '',
+    rules_followed: [],
+  };
+}
+
+export const AUTO_R_BY_RESULT: Partial<Record<TradeResult, string>> = { loss: '-1', breakeven: '0' };

@@ -9,7 +9,7 @@ export function TradeScreenshot({ path }: { path: string }) {
 
   return (
     <a href={url} target="_blank" rel="noreferrer" className="mt-4 block">
-      <img src={url} alt="Ảnh chart" className="max-h-[420px] w-full rounded-lg border border-border object-contain" />
+      <img src={url} alt="Ảnh chart" className="max-h-[420px] w-full rounded-2xl border border-border object-contain" />
     </a>
   );
 }

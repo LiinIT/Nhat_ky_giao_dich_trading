@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { motion } from 'framer-motion';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Tổng quan', icon: '◧' },
@@ -18,13 +19,24 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           end={item.to === '/'}
           onClick={onNavigate}
           className={({ isActive }) =>
-            `flex items-center gap-3 rounded-md px-3 py-2 text-sm transition ${
-              isActive ? 'bg-accent/15 text-accent' : 'text-muted hover:bg-surface-2 hover:text-text'
+            `relative flex items-center gap-3 rounded-full px-4 py-2.5 text-sm transition-colors ${
+              isActive ? 'text-on-accent' : 'text-muted hover:bg-surface-2 hover:text-text'
             }`
           }
         >
-          <span className="w-4 text-center">{item.icon}</span>
-          {item.label}
+          {({ isActive }) => (
+            <>
+              {isActive && (
+                <motion.span
+                  layoutId="sidebar-active"
+                  className="absolute inset-0 rounded-full bg-accent"
+                  transition={{ type: 'spring', stiffness: 480, damping: 36 }}
+                />
+              )}
+              <span className="relative w-4 text-center">{item.icon}</span>
+              <span className="relative font-medium">{item.label}</span>
+            </>
+          )}
         </NavLink>
       ))}
     </nav>

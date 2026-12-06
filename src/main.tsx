@@ -5,6 +5,7 @@ import { queryClient } from './lib/queryClient';
 import { AuthProvider } from './hooks/AuthProvider';
 import { App } from './App';
 import './index.css';
+import { registerServiceWorker } from './lib/registerServiceWorker';
 
 const rootElement = document.getElementById('root');
 if (rootElement) {
@@ -18,3 +19,5 @@ if (rootElement) {
     </StrictMode>,
   );
 }
+
+registerServiceWorker();

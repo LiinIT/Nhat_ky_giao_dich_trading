@@ -135,3 +135,97 @@ export function monthlyR(trades: Trade[]): { month: string; totalR: number }[] {
 function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
+
+export interface DailyResult {
+  date: string;
+  totalR: number;
+  trades: number;
+}
+
+export function localDateKey(iso: string): string {
+  const date = new Date(iso);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+export function dailyResults(trades: Trade[]): Map<string, DailyResult> {
+  const days = new Map<string, DailyResult>();
+  for (const trade of closedTradesOf(trades)) {
+    const date = localDateKey(trade.traded_at);
+    const day = days.get(date) ?? { date, totalR: 0, trades: 0 };
+    day.totalR = round(day.totalR + rOf(trade));
+    day.trades += 1;
+    days.set(date, day);
+  }
+  return days;
+}
+
+export interface HistogramBucket {
+  label: string;
+  from: number;
+  count: number;
+}
+
+const HISTOGRAM_STEP = 0.5;
+const HISTOGRAM_MIN = -2;
+const HISTOGRAM_MAX = 5;
+
+export function rDistribution(trades: Trade[]): HistogramBucket[] {
+  const buckets: HistogramBucket[] = [];
+  for (let from = HISTOGRAM_MIN; from < HISTOGRAM_MAX; from += HISTOGRAM_STEP) {
+    buckets.push({ label: `${from}R`, from, count: 0 });
+  }
+  for (const trade of closedTradesOf(trades)) {
+    const r = Math.min(Math.max(rOf(trade), HISTOGRAM_MIN), HISTOGRAM_MAX - HISTOGRAM_STEP);
+    const index = Math.floor((r - HISTOGRAM_MIN) / HISTOGRAM_STEP);
+    buckets[index].count += 1;
+  }
+  return buckets;
+}
+
+export interface ExcursionSummary {
+  sampleSize: number;
+  avgMaeWinners: number | null;
+  avgMfeWinners: number | null;
+  avgRWinners: number | null;
+  avgMfeLosers: number | null;
+}
+
+function average(values: number[]): number | null {
+  return values.length ? round(values.reduce((sum, value) => sum + value, 0) / values.length) : null;
+}
+
+export function excursionSummary(trades: Trade[]): ExcursionSummary {
+  const withData = closedTradesOf(trades).filter((trade) => trade.mae_r !== null || trade.mfe_r !== null);
+  const winners = withData.filter((trade) => trade.result === 'win');
+  const losers = withData.filter((trade) => trade.result === 'loss');
+  return {
+    sampleSize: withData.length,
+    avgMaeWinners: average(winners.flatMap((trade) => (trade.mae_r === null ? [] : [trade.mae_r]))),
+    avgMfeWinners: average(winners.flatMap((trade) => (trade.mfe_r === null ? [] : [trade.mfe_r]))),
+    avgRWinners: average(winners.map(rOf)),
+    avgMfeLosers: average(losers.flatMap((trade) => (trade.mfe_r === null ? [] : [trade.mfe_r]))),
+  };
+}
+
+export function complianceKey(trade: Trade): string {
+  if (!trade.rules_total) return '(Không có checklist)';
+  return trade.rules_followed.length >= trade.rules_total ? 'Tuân thủ 100%' : 'Có vi phạm quy tắc';
+}
+
+const SESSIONS: { label: string; fromHourUtc: number; toHourUtc: number }[] = [
+  { label: 'Phiên Á (0–7h UTC)', fromHourUtc: 0, toHourUtc: 7 },
+  { label: 'Phiên Âu (7–12h UTC)', fromHourUtc: 7, toHourUtc: 12 },
+  { label: 'Giao phiên Âu–Mỹ (12–16h UTC)', fromHourUtc: 12, toHourUtc: 16 },
+  { label: 'Phiên Mỹ (16–21h UTC)', fromHourUtc: 16, toHourUtc: 21 },
+  { label: 'Ngoài phiên (21–24h UTC)', fromHourUtc: 21, toHourUtc: 24 },
+];
+
+export function sessionOf(iso: string): string {
+  const hour = new Date(iso).getUTCHours();
+  return SESSIONS.find((session) => hour >= session.fromHourUtc && hour < session.toHourUtc)?.label ?? SESSIONS[0].label;
+}
+
+export function hourOf(iso: string): string {
+  const hour = new Date(iso).getHours();
+  return `${String(hour).padStart(2, '0')}:00–${String(hour + 1).padStart(2, '0')}:00`;
+}

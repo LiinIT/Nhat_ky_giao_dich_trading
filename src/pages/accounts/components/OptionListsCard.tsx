@@ -3,6 +3,7 @@ import type { OptionLists } from '../../../types/profile';
 import { useOptionLists, useProfile, useUpdateProfile } from '../../../hooks/useProfile';
 import { OPTION_LIST_LABELS } from '../../../constants/options';
 import { Card } from '../../../components/Card';
+import { Combobox } from '../../../components/form/Combobox';
 
 const LIST_KEYS = Object.keys(OPTION_LIST_LABELS) as (keyof OptionLists)[];
 
@@ -28,9 +29,14 @@ export function OptionListsCard() {
   return (
     <Card title="Danh mục tuỳ chọn">
       <p className="mb-3 text-xs text-muted">Các lựa chọn hiển thị trong form ghi lệnh.</p>
-      <select className="input mb-3" value={activeKey} onChange={(e) => setActiveKey(e.target.value as keyof OptionLists)}>
-        {LIST_KEYS.map((key) => <option key={key} value={key}>{OPTION_LIST_LABELS[key]}</option>)}
-      </select>
+      <div className="mb-3">
+        <Combobox
+          value={activeKey}
+          onChange={(next) => next && setActiveKey(next as keyof OptionLists)}
+          options={LIST_KEYS.map((key) => ({ value: key, label: OPTION_LIST_LABELS[key] }))}
+          allowClear={false}
+        />
+      </div>
       <div className="mb-3 flex flex-wrap gap-2">
         {options[activeKey].map((item) => (
           <span key={item} className="flex items-center gap-1 rounded-full border border-border px-3 py-1 text-xs">

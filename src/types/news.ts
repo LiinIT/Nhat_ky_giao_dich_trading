@@ -18,6 +18,9 @@ export interface NewsItem {
   impact: string | null;
   auto_bias: Bias | null;
   fetched_at: string;
+  ai_bias: Bias | null;
+  ai_summary: string | null;
+  ai_assets: string[] | null;
   data: {
     forecast?: string;
     previous?: string;

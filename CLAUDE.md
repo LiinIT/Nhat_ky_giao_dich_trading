@@ -14,4 +14,4 @@ Dự án web (không phải Flutter). Áp dụng tinh thần MVC của rule chun
 - Mọi bảng mới phải bật RLS trong `supabase/schema.sql`.
 - Thống kê tính theo cột `rr_achieved` (R), logic ở `src/utils/stats.ts`.
 
-Kiểm tra trước commit: `npx tsc -b && npm run build`.
+Kiểm tra trước commit: `npx tsc -b && npm test && npm run build`.

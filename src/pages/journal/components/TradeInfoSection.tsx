@@ -1,10 +1,10 @@
 import type { UseFormReturn } from 'react-hook-form';
-import type { TradeFormValues } from './tradeFormValues';
-import { isValidDecimal } from './tradeFormValues';
+import { isValidDecimal, type TradeFormValues } from './tradeFormValues';
 import type { OptionLists } from '../../../types/profile';
 import type { TradingAccount } from '../../../types/account';
 import { FormField } from '../../../components/form/FormField';
-import { OptionSelect } from '../../../components/form/OptionSelect';
+import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
+import { useAddOption } from '../../../hooks/useProfile';
 
 interface SectionProps {
   form: UseFormReturn<TradeFormValues>;
@@ -13,39 +13,52 @@ interface SectionProps {
 }
 
 const INVALID_NUMBER = 'Số không hợp lệ';
+const SIDE_OPTIONS = [
+  { value: 'buy', label: 'BUY' },
+  { value: 'sell', label: 'SELL' },
+];
+const toUpper = (text: string) => text.toUpperCase();
 
 export function TradeInfoSection({ form, options, accounts }: SectionProps) {
-  const { register, formState: { errors } } = form;
+  const { register, control, formState: { errors } } = form;
+  const addOption = useAddOption();
   const decimal = { validate: (v: string) => isValidDecimal(v) || INVALID_NUMBER };
+  const accountOptions = accounts.map((account) => ({ value: account.id, label: account.name }));
 
   return (
     <fieldset className="grid grid-cols-2 gap-3 md:grid-cols-4">
       <legend className="col-span-full mb-2 text-sm font-semibold text-accent">Thông tin lệnh</legend>
       <FormField label="Tài khoản" htmlFor="account_id">
-        <select id="account_id" className="input" {...register('account_id')}>
-          <option value="">— Không gán —</option>
-          {accounts.map((account) => (
-            <option key={account.id} value={account.id}>{account.name}</option>
-          ))}
-        </select>
+        <ControlledCombobox control={control} name="account_id" id="account_id" options={accountOptions} placeholder="— Không gán —" />
       </FormField>
       <FormField label="Tài sản *" htmlFor="asset" error={errors.asset?.message}>
-        <input id="asset" className="input uppercase" list="asset-options" {...register('asset', { required: 'Bắt buộc' })} />
-        <datalist id="asset-options">
-          {options.assets.map((asset) => <option key={asset} value={asset} />)}
-        </datalist>
+        <ControlledCombobox
+          control={control}
+          name="asset"
+          id="asset"
+          options={options.assets}
+          allowCreate
+          transform={toUpper}
+          onCreate={(value) => addOption('assets', value)}
+          rules={{ required: 'Bắt buộc' }}
+        />
       </FormField>
       <FormField label="Ngày giờ *" htmlFor="traded_at">
         <input id="traded_at" type="datetime-local" className="input" {...register('traded_at', { required: true })} />
       </FormField>
       <FormField label="BUY/SELL *" htmlFor="side">
-        <select id="side" className="input" {...register('side')}>
-          <option value="buy">BUY</option>
-          <option value="sell">SELL</option>
-        </select>
+        <ControlledCombobox control={control} name="side" id="side" options={SIDE_OPTIONS} allowClear={false} />
       </FormField>
-      <FormField label="TF" htmlFor="timeframe">
-        <OptionSelect id="timeframe" options={options.timeframes} {...register('timeframe')} />
+      <FormField label="TF vào lệnh" htmlFor="timeframe">
+        <ControlledCombobox
+          control={control}
+          name="timeframe"
+          id="timeframe"
+          options={options.timeframes}
+          allowCreate
+          transform={toUpper}
+          onCreate={(value) => addOption('timeframes', value)}
+        />
       </FormField>
       <FormField label="Entry" htmlFor="entry" error={errors.entry?.message}>
         <input id="entry" inputMode="decimal" className="input" {...register('entry', decimal)} />

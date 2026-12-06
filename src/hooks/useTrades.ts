@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createTrade, deleteTrade, fetchTrades, updateTrade } from '../services/tradeService';
+import { createTrade, createTrades, deleteTrade, fetchTrades, updateTrade } from '../services/tradeService';
 import { deleteScreenshot } from '../services/storageService';
 import { useAccountFilter } from './accountFilter';
 import { ALL_ACCOUNTS } from '../constants/options';
@@ -50,5 +50,17 @@ export function useDeleteTrade() {
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: TRADES_KEY }),
     onError: (error) => log.e('[useDeleteTrade] failed', error),
+  });
+}
+
+export function useImportTrades() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (inputs: TradeInput[]) => createTrades(inputs),
+    onSuccess: (count) => {
+      log.i(`[useImportTrades] imported ${count} trades`);
+      queryClient.invalidateQueries({ queryKey: TRADES_KEY });
+    },
+    onError: (error) => log.e('[useImportTrades] failed', error),
   });
 }

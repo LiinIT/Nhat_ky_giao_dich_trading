@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import type { NewsListProps } from './newsListProps';
-import { BiasBadge } from '../../../components/Badges';
+import { BiasSuggestion } from './BiasSuggestion';
 import { ReviewCell } from './ReviewCell';
+import { Combobox } from '../../../components/form/Combobox';
 import { formatDateTime } from '../../../utils/format';
 
 export function ArticleList({ items, reviewsByNewsId, onReview }: NewsListProps) {
@@ -11,10 +12,9 @@ export function ArticleList({ items, reviewsByNewsId, onReview }: NewsListProps)
 
   return (
     <>
-      <select className="input mb-3 w-auto" value={source} onChange={(e) => setSource(e.target.value)}>
-        <option value="">Tất cả nguồn</option>
-        {sources.map((name) => <option key={name} value={name}>{name}</option>)}
-      </select>
+      <div className="mb-3 w-56">
+        <Combobox value={source} onChange={setSource} options={sources} placeholder="Tất cả nguồn" />
+      </div>
       <ul className="divide-y divide-border/60">
         {articles.map((article) => (
           <li key={article.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-start sm:gap-4">
@@ -26,7 +26,7 @@ export function ArticleList({ items, reviewsByNewsId, onReview }: NewsListProps)
               <p className="mt-1 text-xs text-muted">{article.source} · {formatDateTime(article.published_at)}</p>
             </div>
             <div className="flex shrink-0 items-center gap-3">
-              {article.auto_bias && article.auto_bias !== 'neutral' && <BiasBadge bias={article.auto_bias} />}
+              <BiasSuggestion item={article} />
               <ReviewCell item={article} review={reviewsByNewsId.get(article.id)} onReview={onReview} />
             </div>
           </li>

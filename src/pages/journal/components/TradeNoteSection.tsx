@@ -2,7 +2,8 @@ import type { UseFormReturn } from 'react-hook-form';
 import type { TradeFormValues } from './tradeFormValues';
 import type { OptionLists } from '../../../types/profile';
 import { FormField } from '../../../components/form/FormField';
-import { OptionSelect } from '../../../components/form/OptionSelect';
+import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
+import { useAddOption } from '../../../hooks/useProfile';
 import { MAX_SCREENSHOT_BYTES } from '../../../constants/options';
 
 interface SectionProps {
@@ -14,13 +15,21 @@ interface SectionProps {
 }
 
 export function TradeNoteSection({ form, options, hasExistingScreenshot, onFileChange, fileError }: SectionProps) {
-  const { register } = form;
+  const { register, control } = form;
+  const addOption = useAddOption();
 
   return (
     <fieldset className="grid grid-cols-2 gap-3 md:grid-cols-4">
       <legend className="col-span-full mb-2 text-sm font-semibold text-accent">Tâm lý & ghi chú</legend>
       <FormField label="Tâm lý" htmlFor="psychology">
-        <OptionSelect id="psychology" options={options.psychology} {...register('psychology')} />
+        <ControlledCombobox
+          control={control}
+          name="psychology"
+          id="psychology"
+          options={options.psychology}
+          allowCreate
+          onCreate={(value) => addOption('psychology', value)}
+        />
       </FormField>
       <FormField
         label={`Ảnh chart (tối đa ${MAX_SCREENSHOT_BYTES / 1024 / 1024}MB)${hasExistingScreenshot ? ' — đã có ảnh' : ''}`}

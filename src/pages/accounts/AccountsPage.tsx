@@ -3,6 +3,7 @@ import { AccountsCard } from './components/AccountsCard';
 import { TransactionsCard } from './components/TransactionsCard';
 import { ProfileCard } from './components/ProfileCard';
 import { OptionListsCard } from './components/OptionListsCard';
+import { RiskLimitsCard } from './components/RiskLimitsCard';
 
 export function AccountsPage() {
   return (
@@ -15,6 +16,7 @@ export function AccountsPage() {
         </div>
         <div className="space-y-4">
           <ProfileCard />
+          <RiskLimitsCard />
           <OptionListsCard />
         </div>
       </div>

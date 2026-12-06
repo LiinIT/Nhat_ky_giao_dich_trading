@@ -19,6 +19,13 @@ export async function createTrade(input: TradeInput): Promise<Trade> {
   return data as Trade;
 }
 
+export async function createTrades(inputs: TradeInput[]): Promise<number> {
+  log.d(`[tradeService] createTrades count=${inputs.length}`);
+  const { error, count } = await supabase.from('trades').insert(inputs, { count: 'exact' });
+  if (error) throw error;
+  return count ?? inputs.length;
+}
+
 export async function updateTrade(id: string, input: TradeInput): Promise<Trade> {
   log.d(`[tradeService] updateTrade id=${id}`);
   const { data, error } = await supabase.from('trades').update(input).eq('id', id).select().single();

@@ -21,7 +21,7 @@ export function ReviewItem({ review, trades, onDelete }: ReviewItemProps) {
   }, [review, trades]);
 
   return (
-    <article className="rounded-lg border border-border p-3 text-sm">
+    <article className="rounded-2xl border border-border p-3 text-sm">
       <header className="mb-2 flex flex-wrap items-center gap-3">
         <span className="font-medium">{formatDate(review.period_start)} → {formatDate(review.period_end)}</span>
         <span className="text-xs text-muted">{periodStats.closedTrades} lệnh · WR {formatPercent(periodStats.winRate)}</span>

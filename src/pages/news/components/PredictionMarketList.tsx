@@ -8,7 +8,7 @@ export function PredictionMarketList({ items, reviewsByNewsId, onReview }: NewsL
   return (
     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
       {items.map((market) => (
-        <article key={market.id} className="flex flex-col rounded-lg border border-border p-3">
+        <article key={market.id} className="flex flex-col rounded-2xl border border-border p-3">
           <a href={market.url ?? '#'} target="_blank" rel="noreferrer" className="text-sm font-medium hover:text-accent">
             {market.title}
           </a>

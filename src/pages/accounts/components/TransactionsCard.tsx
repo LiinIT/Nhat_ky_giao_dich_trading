@@ -2,6 +2,7 @@ import { useForm } from 'react-hook-form';
 import type { TransactionType } from '../../../types/account';
 import { useAccounts, useCreateTransaction, useDeleteTransaction, useTransactions } from '../../../hooks/useAccounts';
 import { Card } from '../../../components/Card';
+import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
 import { EmptyState, ErrorState, LoadingState } from '../../../components/StateViews';
 import { formatDate, formatNumber } from '../../../utils/format';
 import { parseDecimal } from '../../../utils/number';
@@ -15,13 +16,17 @@ interface FormValues {
 }
 
 const VISIBLE_TRANSACTIONS = 20;
+const TYPE_OPTIONS = [
+  { value: 'deposit', label: 'Nạp' },
+  { value: 'withdraw', label: 'Rút' },
+];
 
 export function TransactionsCard() {
   const { data: accounts = [] } = useAccounts();
   const { data: transactions = [], isLoading, error, refetch } = useTransactions();
   const createTransaction = useCreateTransaction();
   const deleteTransaction = useDeleteTransaction();
-  const { register, handleSubmit, reset } = useForm<FormValues>({
+  const { register, control, handleSubmit, reset } = useForm<FormValues>({
     defaultValues: { account_id: '', type: 'deposit', amount: '', occurred_at: new Date().toLocaleDateString('en-CA'), note: '' },
   });
   const accountNameById = new Map(accounts.map((account) => [account.id, account.name]));
@@ -41,14 +46,16 @@ export function TransactionsCard() {
         <EmptyState message="Tạo tài khoản trước khi ghi nạp/rút." />
       ) : (
         <form onSubmit={onSubmit} className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-6">
-          <select className="input md:col-span-2" {...register('account_id', { required: true })}>
-            <option value="">— Tài khoản —</option>
-            {accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
-          </select>
-          <select className="input" {...register('type')}>
-            <option value="deposit">Nạp</option>
-            <option value="withdraw">Rút</option>
-          </select>
+          <div className="md:col-span-2">
+            <ControlledCombobox
+              control={control}
+              name="account_id"
+              options={accounts.map((account) => ({ value: account.id, label: account.name }))}
+              placeholder="— Tài khoản —"
+              rules={{ required: 'Chọn tài khoản' }}
+            />
+          </div>
+          <ControlledCombobox control={control} name="type" options={TYPE_OPTIONS} allowClear={false} />
           <input className="input" inputMode="decimal" placeholder="Số tiền" {...register('amount', { required: true })} />
           <input type="date" className="input" {...register('occurred_at', { required: true })} />
           <button className="btn-primary" disabled={createTransaction.isPending}>Ghi</button>

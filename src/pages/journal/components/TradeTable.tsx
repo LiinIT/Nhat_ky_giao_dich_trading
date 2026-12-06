@@ -11,7 +11,7 @@ interface TradeTableProps {
 
 export function TradeTable({ rows, columns, onSelect }: TradeTableProps) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
+    <div className="overflow-x-auto rounded-2xl border border-border">
       <table className="w-full text-sm">
         <thead className="sticky top-0 bg-surface-2 text-xs text-muted">
           <tr>

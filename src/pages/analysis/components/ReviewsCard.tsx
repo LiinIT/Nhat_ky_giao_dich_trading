@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import type { Trade } from '../../../types/trade';
 import { useDeleteReview, useReviews } from '../../../hooks/useJournal';
 import { Card } from '../../../components/Card';
@@ -24,7 +25,7 @@ export function ReviewsCard({ trades }: { trades: Trade[] }) {
           <ReviewItem key={review.id} review={review} trades={trades} onDelete={() => deleteReview.mutate(review.id)} />
         ))}
       </div>
-      {isFormOpen && <ReviewFormModal onClose={() => setIsFormOpen(false)} />}
+      <AnimatePresence>{isFormOpen && <ReviewFormModal onClose={() => setIsFormOpen(false)} />}</AnimatePresence>
     </Card>
   );
 }

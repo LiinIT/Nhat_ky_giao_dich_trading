@@ -11,6 +11,9 @@ import { EquityCurveChart } from './components/EquityCurveChart';
 import { MonthlyRChart } from './components/MonthlyRChart';
 import { ResultPieChart } from './components/ResultPieChart';
 import { RecentTrades } from './components/RecentTrades';
+import { PnlCalendar } from './components/PnlCalendar';
+import { UpcomingNews } from './components/UpcomingNews';
+import { RiskAlert } from '../../components/RiskAlert';
 
 const TOP_ASSETS = 6;
 const RECENT_TRADES = 8;
@@ -29,6 +32,7 @@ export function OverviewPage() {
   return (
     <>
       <PageHeader title="Tổng quan" subtitle="Hiệu suất giao dịch tính theo R (bội số rủi ro)" />
+      <RiskAlert />
       {trades.length === 0 ? (
         <Card>
           <EmptyState
@@ -47,14 +51,18 @@ export function OverviewPage() {
               <ResultPieChart stats={stats} />
             </Card>
           </div>
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid gap-4 xl:grid-cols-3">
+            <Card title="Lịch PnL">
+              <PnlCalendar trades={trades} />
+            </Card>
             <Card title="R theo tháng">
               <MonthlyRChart months={months} />
             </Card>
-            <Card title="Hiệu suất theo tài sản">
-              <BreakdownTable rows={assetRows} keyLabel="Tài sản" limit={TOP_ASSETS} />
-            </Card>
+            <UpcomingNews />
           </div>
+          <Card title="Hiệu suất theo tài sản">
+            <BreakdownTable rows={assetRows} keyLabel="Tài sản" limit={TOP_ASSETS} />
+          </Card>
           <Card title="Lệnh gần đây" actions={<Link to="/journal" className="text-xs text-accent hover:underline">Xem tất cả →</Link>}>
             <RecentTrades trades={trades.slice(0, RECENT_TRADES)} />
           </Card>

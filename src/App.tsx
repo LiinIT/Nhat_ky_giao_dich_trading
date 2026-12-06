@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './hooks/authContext';
 import { AccountFilterProvider } from './hooks/accountFilter';
@@ -24,7 +24,6 @@ export function App() {
   return (
     <AccountFilterProvider>
       <HashRouter>
-        <Suspense fallback={<LoadingState />}>
         <Routes>
           <Route element={<AppLayout />}>
             <Route index element={<OverviewPage />} />
@@ -35,7 +34,6 @@ export function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
-        </Suspense>
       </HashRouter>
     </AccountFilterProvider>
   );

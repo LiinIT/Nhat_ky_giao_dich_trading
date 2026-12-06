@@ -11,7 +11,7 @@ export function DrawdownStrip({ stats }: { stats: TradeStats }) {
   ];
 
   return (
-    <div className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-5">
+    <div className="mb-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-5">
       {items.map((item) => (
         <div key={item.label} className="bg-surface px-4 py-2">
           <p className="text-xs text-muted">{item.label}</p>

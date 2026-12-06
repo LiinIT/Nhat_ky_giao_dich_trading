@@ -1,17 +1,19 @@
 import type { Trade } from '../../../types/trade';
 import { log } from '../../../lib/logger';
 
-const CSV_COLUMNS: [string, (trade: Trade) => unknown][] = [
+export const CSV_COLUMNS: [string, (trade: Trade) => unknown][] = [
   ['Tài sản', (t) => t.asset],
   ['Ngày', (t) => t.traded_at],
-  ['Xu hướng M15', (t) => t.trend_m15],
+  ['TF khung nhỏ', (t) => t.trend_small_tf],
+  ['Xu hướng khung nhỏ', (t) => t.trend_small],
   ['TF', (t) => t.timeframe],
   ['Kết quả', (t) => t.result],
   ['BUY/SELL', (t) => t.side],
   ['Entry', (t) => t.entry],
   ['SL', (t) => t.stop_loss],
   ['TP', (t) => t.take_profit],
-  ['Xu hướng', (t) => t.trend],
+  ['TF khung lớn', (t) => t.trend_large_tf],
+  ['Xu hướng khung lớn', (t) => t.trend_large],
   ['Mô hình biến động', (t) => t.volatility_pattern],
   ['Tâm lý', (t) => t.psychology],
   ['Setup tiêu chuẩn', (t) => t.is_standard_setup],
@@ -22,6 +24,11 @@ const CSV_COLUMNS: [string, (trade: Trade) => unknown][] = [
   ['1,5R kéo entry', (t) => t.moved_entry_at_1_5r],
   ['Risk/Reward', (t) => t.risk_reward],
   ['R:R', (t) => t.rr_achieved],
+  ['MAE', (t) => t.mae_r],
+  ['MFE', (t) => t.mfe_r],
+  ['Quy tắc tuân thủ', (t) => t.rules_followed.join('; ')],
+  ['Tổng quy tắc', (t) => t.rules_total],
+  ['Theo tin', (t) => t.is_news_trade],
   ['PnL', (t) => t.pnl],
   ['Ghi chú', (t) => t.note],
 ];

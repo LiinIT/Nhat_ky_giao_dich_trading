@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import type { NewsItem, NewsKind, NewsReview } from '../../types/news';
 import { useNews, useNewsReviews } from '../../hooks/useNews';
 import { PageHeader } from '../../components/PageHeader';
@@ -38,16 +39,17 @@ export function NewsPage() {
         subtitle={`Tự động cập nhật mỗi 30 phút · Lần cuối: ${formatDateTime(lastFetchedAt)}`}
       />
       <Card>
-        <div className="mb-4 flex gap-1 border-b border-border">
+        <div className="mb-4 inline-flex gap-1 rounded-full bg-surface-2 p-1">
           {TABS.map((tab) => (
             <button
               key={tab.kind}
               onClick={() => setActiveKind(tab.kind)}
-              className={`-mb-px border-b-2 px-4 py-2 text-sm transition ${
-                tab.kind === activeKind ? 'border-accent text-accent' : 'border-transparent text-muted hover:text-text'
-              }`}
+              className={`relative rounded-full px-4 py-1.5 text-sm transition-colors ${tab.kind === activeKind ? 'text-on-accent' : 'text-muted hover:text-text'}`}
             >
-              {tab.label}
+              {tab.kind === activeKind && (
+                <motion.span layoutId="news-tab" className="absolute inset-0 rounded-full bg-accent" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />
+              )}
+              <span className="relative">{tab.label}</span>
             </button>
           ))}
         </div>
@@ -65,11 +67,13 @@ export function NewsPage() {
         )}
       </Card>
       <p className="mt-3 text-xs text-muted">
-        "Gợi ý tự động" là đánh giá thô dựa trên quy tắc đơn giản (forecast vs previous, từ khoá), chỉ mang tính tham khảo. Không phải lời khuyên đầu tư.
+        Nhãn <b>AI</b> do Claude đánh giá (khi đã cấu hình API key); nhãn còn lại là quy tắc đơn giản (forecast vs previous, từ khoá). Tất cả chỉ mang tính tham khảo, không phải lời khuyên đầu tư.
       </p>
-      {reviewingItem && (
-        <NewsReviewModal item={reviewingItem} review={reviewsByNewsId.get(reviewingItem.id) ?? null} onClose={() => setReviewingItem(null)} />
-      )}
+      <AnimatePresence>
+        {reviewingItem && (
+          <NewsReviewModal item={reviewingItem} review={reviewsByNewsId.get(reviewingItem.id) ?? null} onClose={() => setReviewingItem(null)} />
+        )}
+      </AnimatePresence>
     </>
   );
 }

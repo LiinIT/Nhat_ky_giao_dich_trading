@@ -5,30 +5,46 @@ import { Modal } from '../../../components/Modal';
 import { useSaveTrade } from '../../../hooks/useTrades';
 import { useAccounts } from '../../../hooks/useAccounts';
 import { useOptionLists } from '../../../hooks/useProfile';
+import { useRules } from '../../../hooks/useJournal';
+import { useNews } from '../../../hooks/useNews';
 import { useAccountFilter } from '../../../hooks/accountFilter';
 import { useCurrentUser } from '../../../hooks/authContext';
 import { deleteScreenshot, uploadScreenshot } from '../../../services/storageService';
 import { ALL_ACCOUNTS, MAX_SCREENSHOT_BYTES } from '../../../constants/options';
 import { log } from '../../../lib/logger';
-import { toFormValues, toTradeInput, type TradeFormValues } from './tradeFormValues';
+import { toDuplicateFormValues, toFormValues, toTradeInput, type TradeFormValues } from './tradeFormValues';
 import { TradeInfoSection } from './TradeInfoSection';
 import { TradeAnalysisSection } from './TradeAnalysisSection';
 import { TradeResultSection } from './TradeResultSection';
+import { TradeDisciplineSection } from './TradeDisciplineSection';
 import { TradeNoteSection } from './TradeNoteSection';
 
+export type TradeFormMode = { kind: 'create' } | { kind: 'edit'; trade: Trade } | { kind: 'duplicate'; trade: Trade };
+
 interface TradeFormModalProps {
-  trade: Trade | null;
+  mode: TradeFormMode;
   onClose: () => void;
 }
 
-export function TradeFormModal({ trade, onClose }: TradeFormModalProps) {
+const TITLES = { create: 'Ghi lệnh mới', edit: 'Sửa lệnh', duplicate: 'Nhân bản lệnh' } as const;
+
+function initialValues(mode: TradeFormMode, defaultAccountId: string): TradeFormValues {
+  if (mode.kind === 'edit') return toFormValues(mode.trade, defaultAccountId);
+  if (mode.kind === 'duplicate') return toDuplicateFormValues(mode.trade);
+  return toFormValues(null, defaultAccountId);
+}
+
+export function TradeFormModal({ mode, onClose }: TradeFormModalProps) {
   const user = useCurrentUser();
   const options = useOptionLists();
   const { data: accounts = [] } = useAccounts();
+  const { data: rules = [] } = useRules();
+  const { data: news = [] } = useNews();
   const { selectedAccountId } = useAccountFilter();
   const saveTrade = useSaveTrade();
+  const editingTrade = mode.kind === 'edit' ? mode.trade : null;
   const defaultAccountId = selectedAccountId === ALL_ACCOUNTS ? '' : selectedAccountId;
-  const form = useForm<TradeFormValues>({ defaultValues: toFormValues(trade, defaultAccountId) });
+  const form = useForm<TradeFormValues>({ defaultValues: initialValues(mode, defaultAccountId) });
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -42,14 +58,14 @@ export function TradeFormModal({ trade, onClose }: TradeFormModalProps) {
 
   const onSubmit = form.handleSubmit(async (values) => {
     setSubmitError(null);
-    const previousPath = trade?.screenshot_path ?? null;
+    const previousPath = editingTrade?.screenshot_path ?? null;
     let screenshotPath = previousPath;
     try {
       if (file) {
         setIsUploading(true);
         screenshotPath = await uploadScreenshot(user.id, file);
       }
-      await saveTrade.mutateAsync({ id: trade?.id, input: toTradeInput(values, screenshotPath) });
+      await saveTrade.mutateAsync({ id: editingTrade?.id, input: toTradeInput(values, screenshotPath, rules.length) });
       if (file && previousPath) {
         deleteScreenshot(previousPath).catch((error) => log.w('[TradeFormModal] old screenshot cleanup failed', error));
       }
@@ -63,11 +79,12 @@ export function TradeFormModal({ trade, onClose }: TradeFormModalProps) {
   });
 
   const isSaving = isUploading || saveTrade.isPending;
+  const title = mode.kind === 'create' ? TITLES.create : `${TITLES[mode.kind]} ${mode.trade.asset}`;
 
   return (
     <Modal
       wide
-      title={trade ? `Sửa lệnh ${trade.asset}` : 'Ghi lệnh mới'}
+      title={title}
       onClose={onClose}
       footer={
         <>
@@ -82,11 +99,12 @@ export function TradeFormModal({ trade, onClose }: TradeFormModalProps) {
       <form onSubmit={onSubmit} className="space-y-6">
         <TradeInfoSection form={form} options={options} accounts={accounts} />
         <TradeAnalysisSection form={form} options={options} />
-        <TradeResultSection form={form} />
+        <TradeResultSection form={form} options={options} />
+        <TradeDisciplineSection form={form} rules={rules} news={news} />
         <TradeNoteSection
           form={form}
           options={options}
-          hasExistingScreenshot={Boolean(trade?.screenshot_path)}
+          hasExistingScreenshot={Boolean(editingTrade?.screenshot_path)}
           onFileChange={handleFileChange}
           fileError={fileError}
         />

@@ -1,0 +1,24 @@
+name: Keepalive
+
+# GitHub tự tắt workflow chạy theo lịch khi repo 60 ngày không có commit.
+# Job này bật lại (enable) các workflow theo lịch mỗi tuần qua API, không tạo commit.
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-enable scheduled workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for workflow in fetch-news.yml keepalive.yml; do
+            gh api --method PUT "repos/${{ github.repository }}/actions/workflows/${workflow}/enable"
+            echo "enabled ${workflow}"
+          done

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { Trade } from '../../../types/trade';
 import { Modal } from '../../../components/Modal';
-import { CheckMark, ResultBadge, SideBadge } from '../../../components/Badges';
+import { CheckMark, ResultBadge, SideBadge, TrendCell } from '../../../components/Badges';
 import { useAccounts } from '../../../hooks/useAccounts';
 import { useDeleteTrade } from '../../../hooks/useTrades';
 import { formatDateTime, formatNumber, formatPercent, formatPrice, formatSigned, valueTone } from '../../../utils/format';
@@ -11,6 +11,7 @@ interface TradeDetailModalProps {
   trade: Trade;
   onClose: () => void;
   onEdit: () => void;
+  onDuplicate: () => void;
 }
 
 function DetailItem({ label, children }: { label: string; children: ReactNode }) {
@@ -22,7 +23,7 @@ function DetailItem({ label, children }: { label: string; children: ReactNode })
   );
 }
 
-export function TradeDetailModal({ trade, onClose, onEdit }: TradeDetailModalProps) {
+export function TradeDetailModal({ trade, onClose, onEdit, onDuplicate }: TradeDetailModalProps) {
   const { data: accounts = [] } = useAccounts();
   const deleteTrade = useDeleteTrade();
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
@@ -45,6 +46,7 @@ export function TradeDetailModal({ trade, onClose, onEdit }: TradeDetailModalPro
         ) : (
           <>
             <button className="btn-danger mr-auto" onClick={() => setIsConfirmingDelete(true)}>Xoá</button>
+            <button className="btn-ghost" onClick={onDuplicate}>Nhân bản</button>
             <button className="btn-primary" onClick={onEdit}>Sửa</button>
           </>
         )
@@ -62,8 +64,8 @@ export function TradeDetailModal({ trade, onClose, onEdit }: TradeDetailModalPro
         <DetailItem label="TF">{trade.timeframe}</DetailItem>
         <DetailItem label="Entry">{formatPrice(trade.entry)}</DetailItem>
         <DetailItem label="SL / TP">{`${formatPrice(trade.stop_loss)} / ${formatPrice(trade.take_profit)}`}</DetailItem>
-        <DetailItem label="Xu hướng M15">{trade.trend_m15}</DetailItem>
-        <DetailItem label="Xu hướng">{trade.trend}</DetailItem>
+        <DetailItem label="Xu hướng khung nhỏ"><TrendCell timeframe={trade.trend_small_tf} trend={trade.trend_small} /></DetailItem>
+        <DetailItem label="Xu hướng khung lớn"><TrendCell timeframe={trade.trend_large_tf} trend={trade.trend_large} /></DetailItem>
         <DetailItem label="Mô hình biến động">{trade.volatility_pattern}</DetailItem>
         <DetailItem label="Tâm lý">{trade.psychology}</DetailItem>
         <DetailItem label="Setup tiêu chuẩn"><CheckMark value={trade.is_standard_setup} /></DetailItem>
@@ -74,6 +76,9 @@ export function TradeDetailModal({ trade, onClose, onEdit }: TradeDetailModalPro
         <DetailItem label="3R"><CheckMark value={trade.hit_3r} /></DetailItem>
         <DetailItem label="1,5R kéo entry"><CheckMark value={trade.moved_entry_at_1_5r} /></DetailItem>
         <DetailItem label="Yếu tố vào lệnh">{trade.entry_factors.join(', ') || '—'}</DetailItem>
+        <DetailItem label="MAE / MFE">{`${formatNumber(trade.mae_r)}R / ${formatNumber(trade.mfe_r)}R`}</DetailItem>
+        <DetailItem label="Quy tắc tuân thủ">{trade.rules_total ? `${trade.rules_followed.length}/${trade.rules_total}` : '—'}</DetailItem>
+        <DetailItem label="Theo tin"><CheckMark value={trade.is_news_trade} /></DetailItem>
       </dl>
 
       {trade.note && (

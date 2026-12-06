@@ -15,7 +15,7 @@ const BIAS_STYLES: Record<Bias, string> = {
   neutral: 'bg-muted/15 text-muted',
 };
 
-const PILL = 'inline-block rounded px-2 py-0.5 text-xs font-medium whitespace-nowrap';
+const PILL = 'inline-block rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap';
 
 export function ResultBadge({ result }: { result: TradeResult }) {
   return <span className={`${PILL} ${RESULT_STYLES[result]}`}>{RESULT_LABELS[result]}</span>;
@@ -32,4 +32,21 @@ export function BiasBadge({ bias }: { bias: Bias }) {
 
 export function CheckMark({ value }: { value: boolean }) {
   return value ? <span className="text-profit">✓</span> : <span className="text-muted">—</span>;
+}
+
+const TREND_ARROWS: [RegExp, string, string][] = [
+  [/tăng|up|bull/i, '↑', 'text-profit'],
+  [/giảm|down|bear/i, '↓', 'text-loss'],
+];
+
+export function TrendCell({ timeframe, trend }: { timeframe: string | null; trend: string | null }) {
+  if (!trend) return <span className="text-muted">—</span>;
+  const [, arrow, tone] = TREND_ARROWS.find(([pattern]) => pattern.test(trend)) ?? [null, '→', 'text-muted'];
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {timeframe && <span className="rounded-md bg-surface-3 px-1.5 py-0.5 text-[11px] text-muted">{timeframe}</span>}
+      <span className={tone}>{arrow}</span>
+      {trend}
+    </span>
+  );
 }
