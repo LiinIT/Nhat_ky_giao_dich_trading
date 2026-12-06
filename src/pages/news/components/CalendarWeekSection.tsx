@@ -1,6 +1,7 @@
 import type { NewsItem, NewsReview } from '../../../types/news';
 import type { CalendarWeek } from '../../../utils/eventPriority';
 import { EconomicEventRow } from './EconomicEventRow';
+import { currentIntlLocale } from '../../../i18n';
 
 const DAY_MS = 86_400_000;
 const COLUMNS = ['Thời gian', 'Tiền tệ', 'Sự kiện', 'Kỳ trước', 'Kỳ vọng', 'Thực tế', 'Dự báo (AI)', 'Mạnh / Yếu', 'XAUUSD / NQ100', ''];
@@ -14,8 +15,8 @@ interface CalendarWeekSectionProps {
   onReview: (item: NewsItem) => void;
 }
 
-const dayLabel = (date: Date) => date.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit' });
-const shortDate = (date: Date) => date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+const dayLabel = (date: Date) => date.toLocaleDateString(currentIntlLocale(), { weekday: 'long', day: '2-digit', month: '2-digit' });
+const shortDate = (date: Date) => date.toLocaleDateString(currentIntlLocale(), { day: '2-digit', month: '2-digit' });
 
 export function CalendarWeekSection({ week, now, isAiUnlocked, reviewsByNewsId, onReview }: CalendarWeekSectionProps) {
   const weekEnd = new Date(week.start.getTime() + 6 * DAY_MS);

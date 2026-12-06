@@ -1,4 +1,5 @@
 import type { ExitType, TradeSide } from '../types/trade';
+import { i18n } from '../i18n';
 
 const RISK_TOLERANCE_RATIO = 0.1;
 const PRICE_TOLERANCE_RATIO = 0.0005;
@@ -48,8 +49,8 @@ export function holdingMinutes(openedAt: string, closedAt: string | null): numbe
 
 export function formatHolding(minutes: number | null): string {
   if (minutes === null) return '—';
-  if (minutes < 60) return `${minutes} phút`;
+  if (minutes < 60) return i18n.t('time.minutes', { n: minutes });
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours}h${String(minutes % 60).padStart(2, '0')}`;
-  return `${Math.floor(hours / 24)} ngày ${hours % 24}h`;
+  return i18n.t('time.daysHours', { days: Math.floor(hours / 24), hours: hours % 24 });
 }

@@ -1,6 +1,7 @@
 import { Check, Loader2 } from 'lucide-react';
 import type { NewsItem } from '../../../types/news';
 import { isAwaitingActual } from '../../../utils/eventPriority';
+import { currentIntlLocale } from '../../../i18n';
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -24,7 +25,7 @@ function urgencyClass(ms: number): string {
 
 export function EventCountdown({ event, now }: { event: NewsItem; now: number }) {
   const time = new Date(event.published_at ?? 0);
-  const clock = time.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  const clock = time.toLocaleTimeString(currentIntlLocale(), { hour: '2-digit', minute: '2-digit' });
   const remaining = time.getTime() - now;
 
   if (remaining > 0) {

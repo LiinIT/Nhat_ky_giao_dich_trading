@@ -1,4 +1,5 @@
-import { RESULT_LABELS, SIDE_LABELS } from '../../../constants/options';
+import { SIDE_LABELS } from '../../../constants/options';
+import { resultLabel } from '../../../i18n/labels';
 import { VENT_TRADE_CHOICES } from '../../../constants/vent';
 import type { Trade } from '../../../types/trade';
 import { formatDate } from '../../../utils/format';
@@ -28,7 +29,7 @@ export function TradeLinkPicker({ trades, value, onChange }: TradeLinkPickerProp
         <option value="">Không gắn lệnh</option>
         {recentTrades.map((trade) => (
           <option key={trade.id} value={trade.id}>
-            {formatDate(trade.traded_at)} · {trade.asset} {SIDE_LABELS[trade.side]} · {RESULT_LABELS[trade.result]}
+            {formatDate(trade.traded_at)} · {trade.asset} {SIDE_LABELS[trade.side]} · {resultLabel(trade.result)}
           </option>
         ))}
       </select>

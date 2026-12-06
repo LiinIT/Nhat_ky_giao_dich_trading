@@ -1,4 +1,5 @@
 import type { Trade } from '../types/trade';
+import { currentIntlLocale } from '../i18n';
 
 export interface TradeStats {
   totalTrades: number;
@@ -78,7 +79,7 @@ export function buildEquityCurve(trades: Trade[]): EquityPoint[] {
     cumulativePnl += pnlOf(trade);
     peakPnl = Math.max(peakPnl, cumulativePnl);
     return {
-      label: new Date(trade.traded_at).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }),
+      label: new Date(trade.traded_at).toLocaleDateString(currentIntlLocale(), { day: '2-digit', month: '2-digit' }),
       tradeNumber: index + 1,
       cumulativeR: round(cumulativeR),
       drawdownR: round(cumulativeR - peakR),

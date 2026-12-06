@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Plus } from 'lucide-react';
@@ -22,6 +23,7 @@ const RECENT_TRADES = 5;
 type ModalState = { kind: 'none' } | { kind: 'detail'; trade: Trade } | { kind: 'form'; mode: TradeFormMode };
 
 export function OverviewPage() {
+  const { t } = useTranslation();
   const [modal, setModal] = useState<ModalState>({ kind: 'none' });
   const { trades, isLoading, error, refetch } = useFilteredTrades();
   const closeModal = () => setModal({ kind: 'none' });
@@ -33,16 +35,16 @@ export function OverviewPage() {
 
   return (
     <>
-      <PageHeader title="Tổng quan" />
+      <PageHeader title={t('overview.title')} />
       <RiskAlert />
       <MarketSessionsClock />
 
       <section className="mb-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <h2 className="text-base font-semibold">Giao dịch của tôi</h2>
+            <h2 className="text-base font-semibold">{t('overview.myTrades')}</h2>
             <button type="button" className="btn-primary px-3 py-1.5 text-xs" onClick={openCreateForm}>
-              <Plus className="h-3.5 w-3.5" /> Ghi lệnh
+              <Plus className="h-3.5 w-3.5" /> {t('overview.logTrade')}
             </button>
           </div>
           <AccountTabs />
@@ -52,10 +54,10 @@ export function OverviewPage() {
         {!isLoading && !error && trades.length === 0 && (
           <Card>
             <EmptyState
-              message="Chưa có lệnh nào trong tài khoản này."
+              message={t('overview.noTrades')}
               action={
                 <button type="button" className="btn-primary" onClick={openCreateForm}>
-                  <Plus className="h-4 w-4" /> Ghi lệnh đầu tiên
+                  <Plus className="h-4 w-4" /> {t('overview.logFirstTrade')}
                 </button>
               }
             />

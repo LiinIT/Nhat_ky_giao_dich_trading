@@ -2,10 +2,9 @@ import { supabase } from '../lib/supabase';
 import { log } from '../lib/logger';
 import { VENT_PAGE_SIZE } from '../constants/vent';
 import type { VentBlockedTerm, VentBlockedTermInput, VentPost, VentPostInput } from '../types/vent';
+import { i18n } from '../i18n';
 
 const UNIQUE_VIOLATION = '23505';
-
-export const VENT_RATE_LIMIT_MESSAGE = 'Bạn đăng hơi nhanh. Nghỉ một chút rồi thử lại nhé.';
 
 export async function fetchVentFeed(before: string | null, emotion: string | null): Promise<VentPost[]> {
   log.d(`[ventService] fetchVentFeed before=${before ?? '-'} emotion=${emotion ?? '-'}`);
@@ -18,7 +17,7 @@ export async function createVentPost(input: VentPostInput): Promise<void> {
   log.i(`[ventService] createVentPost anonymous=${input.is_anonymous} mood=${input.mood}`);
   const { data, error } = await supabase.from('vent_posts').insert(input).select('id');
   if (error) throw error;
-  if (!data?.length) throw new Error(VENT_RATE_LIMIT_MESSAGE);
+  if (!data?.length) throw new Error(i18n.t('errors.ventRateLimit'));
 }
 
 export async function deleteVentPost(id: string): Promise<void> {
@@ -36,7 +35,7 @@ export async function fetchBlockedTerms(): Promise<VentBlockedTerm[]> {
 export async function addBlockedTerm(input: VentBlockedTermInput): Promise<void> {
   log.i(`[ventService] addBlockedTerm category=${input.category}`);
   const { error } = await supabase.from('vent_blocked_terms').insert(input);
-  if (error?.code === UNIQUE_VIOLATION) throw new Error('Từ khoá này đã có trong danh sách.');
+  if (error?.code === UNIQUE_VIOLATION) throw new Error(i18n.t('errors.keywordExists'));
   if (error) throw error;
 }
 

@@ -1,6 +1,7 @@
 import type { MarketOutcome } from '../types/news';
 import { parseIndicatorValue } from './eventPriority';
 import { topOutcome } from './polymarketMatch';
+import { i18n } from '../i18n';
 
 export type ReleaseCategory = 'inflation' | 'employment' | 'unemployment' | 'growth' | 'rates' | 'other';
 export type Move = 'up' | 'down' | 'flat';
@@ -38,13 +39,13 @@ const CURRENCY_PATTERNS: [string, RegExp][] = [
   ['USD', /us |u\.s\.|fed|fomc|united states|core cpi|pce|non-?farm|jobs added/i],
 ];
 
-const USD_IMPACT_WHEN_HIGHER: Record<ReleaseCategory, ScenarioImpact> = {
-  inflation: { gold: 'down', nasdaq: 'down', note: 'Lạm phát cao → kỳ vọng lãi suất cao hơn, USD và lợi suất tăng' },
-  employment: { gold: 'down', nasdaq: 'down', note: 'Thị trường lao động mạnh → Fed khó cắt lãi, USD tăng' },
-  unemployment: { gold: 'up', nasdaq: 'up', note: 'Thất nghiệp tăng → kỳ vọng Fed nới lỏng, USD yếu' },
-  growth: { gold: 'down', nasdaq: 'up', note: 'Kinh tế mạnh → USD tăng, cổ phiếu được hỗ trợ' },
-  rates: { gold: 'down', nasdaq: 'down', note: 'Lãi suất cao hơn dự kiến → USD tăng, tài sản rủi ro chịu áp lực' },
-  other: { gold: 'down', nasdaq: 'flat', note: 'Số liệu tốt → USD thường mạnh lên' },
+const USD_MOVES_WHEN_HIGHER: Record<ReleaseCategory, Omit<ScenarioImpact, 'note'>> = {
+  inflation: { gold: 'down', nasdaq: 'down' },
+  employment: { gold: 'down', nasdaq: 'down' },
+  unemployment: { gold: 'up', nasdaq: 'up' },
+  growth: { gold: 'down', nasdaq: 'up' },
+  rates: { gold: 'down', nasdaq: 'down' },
+  other: { gold: 'down', nasdaq: 'flat' },
 };
 
 const invert = (move: Move): Move => {
@@ -65,13 +66,13 @@ export function releaseScenarios(title: string, currency: string | null | undefi
   const category = classifyRelease(title);
   const resolvedCurrency = inferCurrency(title, currency);
   if (resolvedCurrency === 'USD') {
-    const higher = USD_IMPACT_WHEN_HIGHER[category];
+    const higher = { ...USD_MOVES_WHEN_HIGHER[category], note: i18n.t(`releaseNotes.${category}`) };
     return {
       category,
       currency: resolvedCurrency,
       isDirect: true,
       higher,
-      lower: { gold: invert(higher.gold), nasdaq: invert(higher.nasdaq), note: 'Ngược lại kịch bản cao hơn kỳ vọng' },
+      lower: { gold: invert(higher.gold), nasdaq: invert(higher.nasdaq), note: i18n.t('releaseNotes.inverse') },
     };
   }
   const strengthensWhenHigher = category !== 'unemployment';
@@ -80,8 +81,8 @@ export function releaseScenarios(title: string, currency: string | null | undefi
     category,
     currency: resolvedCurrency,
     isDirect: false,
-    higher: { gold: goldWhenHigher, nasdaq: 'flat', note: `${resolvedCurrency} ${strengthensWhenHigher ? 'mạnh' : 'yếu'} → USD tương đối ${strengthensWhenHigher ? 'yếu' : 'mạnh'} (tác động gián tiếp)` },
-    lower: { gold: invert(goldWhenHigher), nasdaq: 'flat', note: 'Ngược lại (tác động gián tiếp)' },
+    higher: { gold: goldWhenHigher, nasdaq: 'flat', note: i18n.t(strengthensWhenHigher ? 'releaseNotes.indirectStrong' : 'releaseNotes.indirectWeak', { currency: resolvedCurrency }) },
+    lower: { gold: invert(goldWhenHigher), nasdaq: 'flat', note: i18n.t('releaseNotes.indirectInverse') },
   };
 }
 

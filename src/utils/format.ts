@@ -1,32 +1,45 @@
-const numberFormatter = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
-const priceFormatter = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 8 });
+import { currentIntlLocale } from '../i18n';
+
+const NUMBER_OPTIONS: Intl.NumberFormatOptions = { maximumFractionDigits: 2 };
+const PRICE_OPTIONS: Intl.NumberFormatOptions = { maximumFractionDigits: 8 };
+const formatterCache = new Map<string, Intl.NumberFormat>();
+
+function localeFormatter(kind: 'number' | 'price'): Intl.NumberFormat {
+  const locale = currentIntlLocale();
+  const key = `${kind}:${locale}`;
+  const cached = formatterCache.get(key);
+  if (cached) return cached;
+  const formatter = new Intl.NumberFormat(locale, kind === 'number' ? NUMBER_OPTIONS : PRICE_OPTIONS);
+  formatterCache.set(key, formatter);
+  return formatter;
+}
 
 export function formatNumber(value: number | null | undefined): string {
-  return value === null || value === undefined ? '—' : numberFormatter.format(value);
+  return value === null || value === undefined ? '—' : localeFormatter('number').format(value);
 }
 
 export function formatPrice(value: number | null | undefined): string {
-  return value === null || value === undefined ? '—' : priceFormatter.format(value);
+  return value === null || value === undefined ? '—' : localeFormatter('price').format(value);
 }
 
 export function formatSigned(value: number | null | undefined, suffix = ''): string {
   if (value === null || value === undefined) return '—';
   const sign = value > 0 ? '+' : '';
-  return `${sign}${numberFormatter.format(value)}${suffix}`;
+  return `${sign}${localeFormatter('number').format(value)}${suffix}`;
 }
 
 export function formatPercent(value: number | null | undefined): string {
-  return value === null || value === undefined ? '—' : `${numberFormatter.format(value)}%`;
+  return value === null || value === undefined ? '—' : `${localeFormatter('number').format(value)}%`;
 }
 
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('vi-VN');
+  return new Date(iso).toLocaleDateString(currentIntlLocale());
 }
 
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '—';
-  return new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+  return new Date(iso).toLocaleString(currentIntlLocale(), { dateStyle: 'short', timeStyle: 'short' });
 }
 
 export function toDateTimeLocal(iso: string): string {

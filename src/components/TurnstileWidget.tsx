@@ -1,3 +1,4 @@
+import { i18n } from '../i18n';
 import { useEffect, useRef } from 'react';
 import { log } from '../lib/logger';
 
@@ -21,7 +22,7 @@ function loadScript(): Promise<void> {
     const existing = document.getElementById(SCRIPT_ID);
     const script = existing instanceof HTMLScriptElement ? existing : document.createElement('script');
     script.addEventListener('load', () => resolve());
-    script.addEventListener('error', () => reject(new Error('Không tải được captcha')));
+    script.addEventListener('error', () => reject(new Error(i18n.t('captchaLoadFailed'))));
     if (!existing) {
       script.id = SCRIPT_ID;
       script.src = SCRIPT_URL;

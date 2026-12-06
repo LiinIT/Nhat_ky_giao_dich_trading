@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight } from 'lucide-react';
 import type { Trade } from '../../../types/trade';
@@ -15,21 +16,22 @@ interface RecentTradesProps {
 }
 
 export function RecentTrades({ trades, onSelect, className = '' }: RecentTradesProps) {
+  const { t } = useTranslation();
   const { data: accounts = [] } = useAccounts();
   const accountNameById = new Map(accounts.map((account) => [account.id, account.name]));
 
   return (
     <Card
       className={className}
-      title="5 lệnh gần nhất"
+      title={t('overview.recentTitle')}
       actions={
         <Link to="/journal" className="inline-flex items-center gap-1 text-xs text-accent hover:underline">
-          Nhật ký <ArrowRight className="h-3 w-3" />
+          {t('overview.journalLink')} <ArrowRight className="h-3 w-3" />
         </Link>
       }
     >
       {trades.length === 0 ? (
-        <EmptyState message="Chưa có lệnh" />
+        <EmptyState message={t('overview.noRecent')} />
       ) : (
         <ul className="space-y-2">
           {trades.map((trade) => (

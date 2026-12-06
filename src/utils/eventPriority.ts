@@ -1,4 +1,5 @@
 import type { Bias, NewsItem } from '../types/news';
+import { i18n } from '../i18n';
 
 const INVERSE_INDICATORS = ['unemployment', 'jobless', 'claims'];
 const DAY_MS = 86_400_000;
@@ -68,16 +69,16 @@ export interface CalendarWeek {
   days: CalendarDay[];
 }
 
-const WEEK_LABELS = ['Tuần này', 'Tuần sau'];
+const WEEK_LABEL_KEYS = ['time.thisWeek', 'time.nextWeek'] as const;
 
 export function groupCalendarWeeks(events: NewsItem[], now: Date): CalendarWeek[] {
   const firstWeek = startOfWeek(now);
-  const weeks: CalendarWeek[] = WEEK_LABELS.map((label, index) => ({
-    label,
+  const weeks: CalendarWeek[] = WEEK_LABEL_KEYS.map((labelKey, index) => ({
+    label: i18n.t(labelKey),
     start: new Date(firstWeek.getTime() + index * WEEK_DAYS * DAY_MS),
     days: [],
   }));
-  const windowEnd = new Date(firstWeek.getTime() + WEEK_LABELS.length * WEEK_DAYS * DAY_MS);
+  const windowEnd = new Date(firstWeek.getTime() + WEEK_LABEL_KEYS.length * WEEK_DAYS * DAY_MS);
 
   const sorted = events
     .filter((event) => event.published_at && new Date(event.published_at) >= firstWeek && new Date(event.published_at) < windowEnd)

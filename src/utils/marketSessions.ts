@@ -1,3 +1,4 @@
+import { i18n } from '../i18n';
 export const VN_TIME_ZONE = 'Asia/Ho_Chi_Minh';
 const MINUTE_MS = 60_000;
 const DAY_MS = 86_400_000;
@@ -120,9 +121,9 @@ export function formatDuration(ms: number): string {
   const days = Math.floor(totalMinutes / 1440);
   const hours = Math.floor((totalMinutes % 1440) / 60);
   const minutes = totalMinutes % 60;
-  if (days > 0) return `${days}n ${hours}h`;
+  if (days > 0) return i18n.t('time.daysHoursShort', { days, hours });
   if (hours > 0) return `${hours}h${String(minutes).padStart(2, '0')}`;
-  return `${minutes} phút`;
+  return i18n.t('time.minutes', { n: minutes });
 }
 
 export function openSessionNames(windows: SessionWindow[]): string[] {

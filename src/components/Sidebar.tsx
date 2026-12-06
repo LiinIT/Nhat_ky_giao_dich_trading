@@ -1,25 +1,27 @@
+import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
 import { BookOpen, Dices, LayoutDashboard, Newspaper, NotebookPen, PieChart, ShieldCheck, Sparkles, Users, Wallet, GraduationCap, HeartHandshake } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export const NAV_ITEMS = [
-  { to: '/', label: 'Tổng quan', Icon: LayoutDashboard },
-  { to: '/news', label: 'Tin tức', Icon: Newspaper },
-  { to: '/journal', label: 'Nhật ký lệnh', Icon: NotebookPen },
-  { to: '/analysis', label: 'Phân tích & Kiểm kê', Icon: PieChart },
-  { to: '/bets', label: 'Cá cược theo tin', Icon: Dices },
-  { to: '/market', label: 'Phân tích thị trường', Icon: Sparkles },
-  { to: '/friends', label: 'Bạn bè', Icon: Users },
-  { to: '/accounts', label: 'Tài khoản', Icon: Wallet },
-  { to: '/course', label: 'Khóa học', Icon: GraduationCap },
-  { to: '/vent', label: 'Góc trải lòng', Icon: HeartHandshake },
-  { to: '/guide', label: 'Hướng dẫn & Miễn trừ', Icon: BookOpen },
-];
+  { to: '/', labelKey: 'nav.overview', Icon: LayoutDashboard },
+  { to: '/news', labelKey: 'nav.news', Icon: Newspaper },
+  { to: '/journal', labelKey: 'nav.journal', Icon: NotebookPen },
+  { to: '/analysis', labelKey: 'nav.analysis', Icon: PieChart },
+  { to: '/bets', labelKey: 'nav.bets', Icon: Dices },
+  { to: '/market', labelKey: 'nav.market', Icon: Sparkles },
+  { to: '/friends', labelKey: 'nav.friends', Icon: Users },
+  { to: '/accounts', labelKey: 'nav.accounts', Icon: Wallet },
+  { to: '/course', labelKey: 'nav.course', Icon: GraduationCap },
+  { to: '/vent', labelKey: 'nav.vent', Icon: HeartHandshake },
+  { to: '/guide', labelKey: 'nav.guide', Icon: BookOpen },
+] as const;
 
-const ADMIN_ITEM = { to: '/admin', label: 'Quản trị', Icon: ShieldCheck };
+const ADMIN_ITEM = { to: '/admin', labelKey: 'nav.admin', Icon: ShieldCheck } as const;
 
 export function Sidebar({ onNavigate, isAdmin = false }: { onNavigate?: () => void; isAdmin?: boolean }) {
   const items = isAdmin ? [...NAV_ITEMS, ADMIN_ITEM] : NAV_ITEMS;
+  const { t } = useTranslation();
   return (
     <nav className="flex flex-col gap-1">
       {items.map((item) => (
@@ -44,7 +46,7 @@ export function Sidebar({ onNavigate, isAdmin = false }: { onNavigate?: () => vo
                 />
               )}
               <item.Icon className="relative h-4 w-4" />
-              <span className="relative font-medium">{item.label}</span>
+              <span className="relative font-medium">{t(item.labelKey)}</span>
             </>
           )}
         </NavLink>

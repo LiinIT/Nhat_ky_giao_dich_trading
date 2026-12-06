@@ -4,15 +4,16 @@ import { AUTO_R_BY_RESULT, computeRiskReward, isValidDecimal, suggestExitType, t
 import type { OptionLists } from '../../../types/profile';
 import type { Trade } from '../../../types/trade';
 import { ResultFacts } from './ResultFacts';
-import { EXIT_TYPE_LABELS, RESULT_LABELS } from '../../../constants/options';
+import { EXIT_TYPES, TRADE_RESULTS } from '../../../constants/options';
+import { exitTypeLabel, resultLabel } from '../../../i18n/labels';
 import { FormField } from '../../../components/form/FormField';
 import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
 import { useAddOption } from '../../../hooks/useProfile';
 import { formatSigned } from '../../../utils/format';
 
 const INVALID_NUMBER = 'Số không hợp lệ';
-const RESULT_OPTIONS = Object.entries(RESULT_LABELS).map(([value, label]) => ({ value, label }));
-const EXIT_TYPE_OPTIONS = Object.entries(EXIT_TYPE_LABELS).map(([value, label]) => ({ value, label }));
+const resultOptions = () => TRADE_RESULTS.map((value) => ({ value, label: resultLabel(value) }));
+const exitTypeOptions = () => EXIT_TYPES.map((value) => ({ value, label: exitTypeLabel(value) }));
 
 interface SectionProps {
   form: UseFormReturn<TradeFormValues>;
@@ -58,7 +59,7 @@ export function TradeResultSection({ form, options, importedTrade }: SectionProp
       {isLocked && importedTrade && <ResultFacts trade={importedTrade} onEdit={() => setIsFactsUnlocked(true)} />}
       {!isLocked && (
         <FormField label="Kết quả" htmlFor="result">
-          <ControlledCombobox control={control} name="result" id="result" options={RESULT_OPTIONS} allowClear={false} />
+          <ControlledCombobox control={control} name="result" id="result" options={resultOptions()} allowClear={false} />
         </FormField>
       )}
       <FormField label="Risk/Reward dự kiến" htmlFor="risk_reward" error={errors.risk_reward?.message}>
@@ -110,8 +111,8 @@ export function TradeResultSection({ form, options, importedTrade }: SectionProp
           control={control}
           name="exit_type"
           id="exit_type"
-          options={EXIT_TYPE_OPTIONS}
-          placeholder={suggestedExit ? `Tự động: ${EXIT_TYPE_LABELS[suggestedExit]}` : 'Tự xác định khi có giá thoát'}
+          options={exitTypeOptions()}
+          placeholder={suggestedExit ? `Tự động: ${exitTypeLabel(suggestedExit)}` : 'Tự xác định khi có giá thoát'}
         />
       </FormField>
         </>

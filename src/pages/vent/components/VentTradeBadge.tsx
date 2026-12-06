@@ -1,5 +1,6 @@
 import { CalendarDays, CandlestickChart } from 'lucide-react';
-import { RESULT_LABELS, SIDE_LABELS } from '../../../constants/options';
+import { SIDE_LABELS } from '../../../constants/options';
+import { resultLabel } from '../../../i18n/labels';
 import type { VentPost } from '../../../types/vent';
 import { formatDate, formatSigned, valueTone } from '../../../utils/format';
 
@@ -11,7 +12,7 @@ export function VentTradeBadge({ post }: { post: VentPost }) {
         {post.trade_date && <span className="text-muted">{formatDate(post.trade_date)}</span>}
         <span className="font-semibold">{post.trade_asset}</span>
         <span>{SIDE_LABELS[post.trade_side]}</span>
-        <span className="text-muted">{RESULT_LABELS[post.trade_result]}</span>
+        <span className="text-muted">{resultLabel(post.trade_result)}</span>
         {post.trade_rr !== null && <span className={`font-semibold tabular-nums ${valueTone(post.trade_rr)}`}>{formatSigned(post.trade_rr, 'R')}</span>}
       </span>
     );

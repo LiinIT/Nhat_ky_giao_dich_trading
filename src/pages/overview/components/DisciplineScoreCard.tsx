@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -18,6 +19,7 @@ function barTone(value: number): string {
 }
 
 export function DisciplineScoreCard({ trades, className = '' }: { trades: Trade[]; className?: string }) {
+  const { t } = useTranslation();
   const limits = useRiskLimits();
   const result = useMemo(() => disciplineScore(trades, limits), [trades, limits]);
   const level = result ? disciplineLevel(result.score) : null;
@@ -25,15 +27,15 @@ export function DisciplineScoreCard({ trades, className = '' }: { trades: Trade[
   return (
     <Card
       className={className}
-      title="Điểm kỷ luật"
+      title={t('overview.disciplineTitle')}
       actions={
         <Link to="/analysis" className="inline-flex items-center gap-1 text-xs text-accent hover:underline">
-          Chẩn đoán <ArrowRight className="h-3 w-3" />
+          {t('overview.diagnose')} <ArrowRight className="h-3 w-3" />
         </Link>
       }
     >
       {!result || !level ? (
-        <p className="text-sm text-muted">Chưa có lệnh đã đóng để chấm điểm.</p>
+        <p className="text-sm text-muted">{t('overview.disciplineEmpty')}</p>
       ) : (
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="relative mx-auto h-28 w-28 shrink-0">
@@ -76,7 +78,7 @@ export function DisciplineScoreCard({ trades, className = '' }: { trades: Trade[
                 </div>
               </div>
             ))}
-            <p className="pt-1 text-[10px] text-muted">Tính trên {result.sample} lệnh gần nhất (tối đa {DISCIPLINE_SAMPLE}).</p>
+            <p className="pt-1 text-[10px] text-muted">{t('overview.disciplineSample', { sample: result.sample, max: DISCIPLINE_SAMPLE })}</p>
           </div>
         </div>
       )}

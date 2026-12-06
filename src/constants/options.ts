@@ -13,51 +13,17 @@ export const DEFAULT_OPTIONS: OptionLists = {
   rrResults: ['-1', '-0.5', '0', '0.5', '1', '1.5', '2', '2.5', '3', '4', '5'],
 };
 
-export const OPTION_LIST_LABELS: Record<keyof OptionLists, string> = {
-  assets: 'Tài sản',
-  timeframes: 'Khung thời gian',
-  trends: 'Xu hướng',
-  volatilityPatterns: 'Mô hình biến động (tự thêm)',
-  psychology: 'Tâm lý',
-  entryFactors: 'Yếu tố vào lệnh (tự thêm)',
-  riskRewards: 'Risk/Reward (1:x)',
-  rrResults: 'R:R đạt được',
-};
+export const OPTION_LIST_KEYS: (keyof OptionLists)[] = ['assets', 'timeframes', 'trends', 'volatilityPatterns', 'psychology', 'entryFactors', 'riskRewards', 'rrResults'];
 
-export const RESULT_LABELS: Record<TradeResult, string> = {
-  win: 'Thắng',
-  loss: 'Thua',
-  breakeven: 'Hoà',
-  open: 'Đang mở',
-};
+export const TRADE_RESULTS: TradeResult[] = ['win', 'loss', 'breakeven', 'open'];
 
-export const EXIT_TYPE_LABELS: Record<ExitType, string> = {
-  tp: 'Chạm TP',
-  sl: 'Chạm SL',
-  breakeven: 'Hoà vốn',
-  trailing_stop: 'SL dời – chốt lời',
-  early_profit: 'Chốt lời sớm',
-  early_cut: 'Cắt lỗ sớm',
-};
+export const EXIT_TYPES: ExitType[] = ['tp', 'sl', 'breakeven', 'trailing_stop', 'early_profit', 'early_cut'];
 
 export const SIDE_LABELS: Record<TradeSide, string> = { buy: 'BUY', sell: 'SELL' };
 
-export const BIAS_LABELS: Record<Bias, string> = {
-  bullish: 'Tăng',
-  bearish: 'Giảm',
-  neutral: 'Trung lập',
-};
+export const BIASES: Bias[] = ['bullish', 'bearish', 'neutral'];
 
 export const MARKET_TYPES = ['forex', 'crypto', 'stock_vn', 'derivative_vn', 'stock_us', 'commodity'] as const;
-
-export const MARKET_TYPE_LABELS: Record<(typeof MARKET_TYPES)[number], string> = {
-  forex: 'Forex',
-  crypto: 'Crypto',
-  stock_vn: 'Chứng khoán VN',
-  derivative_vn: 'Phái sinh VN',
-  stock_us: 'Chứng khoán Mỹ',
-  commodity: 'Hàng hoá',
-};
 
 export const ALL_ACCOUNTS = 'all';
 export const SCREENSHOT_BUCKET = 'trade-screenshots';

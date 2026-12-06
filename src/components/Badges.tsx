@@ -1,4 +1,6 @@
-import { BIAS_LABELS, EXIT_TYPE_LABELS, RESULT_LABELS, SIDE_LABELS } from '../constants/options';
+import { displayValue } from '../i18n/valueLabels';
+import { SIDE_LABELS } from '../constants/options';
+import { biasLabel, exitTypeLabel, resultLabel } from '../i18n/labels';
 import { Check, type LucideIcon, MoveRight, TrendingDown, TrendingUp } from 'lucide-react';
 import type { ExitType, TradeResult, TradeSide } from '../types/trade';
 import type { Bias } from '../types/news';
@@ -19,7 +21,7 @@ const BIAS_STYLES: Record<Bias, string> = {
 const PILL = 'inline-block rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap';
 
 export function ResultBadge({ result }: { result: TradeResult }) {
-  return <span className={`${PILL} ${RESULT_STYLES[result]}`}>{RESULT_LABELS[result]}</span>;
+  return <span className={`${PILL} ${RESULT_STYLES[result]}`}>{resultLabel(result)}</span>;
 }
 
 export function SideBadge({ side }: { side: TradeSide }) {
@@ -28,7 +30,7 @@ export function SideBadge({ side }: { side: TradeSide }) {
 }
 
 export function BiasBadge({ bias }: { bias: Bias }) {
-  return <span className={`${PILL} ${BIAS_STYLES[bias]}`}>{BIAS_LABELS[bias]}</span>;
+  return <span className={`${PILL} ${BIAS_STYLES[bias]}`}>{biasLabel(bias)}</span>;
 }
 
 export function CheckMark({ value }: { value: boolean }) {
@@ -47,7 +49,7 @@ export function TrendCell({ timeframe, trend }: { timeframe: string | null; tren
     <span className="inline-flex items-center gap-1.5">
       {timeframe && <span className="rounded-md bg-surface-3 px-1.5 py-0.5 text-[11px] text-muted">{timeframe}</span>}
       <TrendIcon className={`h-3.5 w-3.5 ${tone}`} />
-      {trend}
+      {displayValue(trend)}
     </span>
   );
 }
@@ -63,5 +65,5 @@ const EXIT_TYPE_STYLES: Record<ExitType, string> = {
 
 export function ExitTypeBadge({ exitType }: { exitType: ExitType | null }) {
   if (!exitType) return <span className="text-muted">—</span>;
-  return <span className={`${PILL} ${EXIT_TYPE_STYLES[exitType]}`}>{EXIT_TYPE_LABELS[exitType]}</span>;
+  return <span className={`${PILL} ${EXIT_TYPE_STYLES[exitType]}`}>{exitTypeLabel(exitType)}</span>;
 }

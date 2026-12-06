@@ -1,14 +1,17 @@
+import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import { Clock3 } from 'lucide-react';
 import { useNow } from '../../../hooks/useNow';
 import { FOREX_SESSIONS, VN_TIME_ZONE, openSessionNames, sessionWindow, vnMinutesOfDay } from '../../../utils/marketSessions';
 import { SessionTimelineRow } from './SessionTimelineRow';
+import { currentIntlLocale } from '../../../i18n';
 
 const TICK_MS = 1_000;
 const MINUTES_PER_DAY = 1440;
 const HOUR_TICKS = [0, 3, 6, 9, 12, 15, 18, 21, 24];
 
 export function MarketSessionsClock() {
+  const { t } = useTranslation();
   const now = useNow(TICK_MS);
   const minuteBucket = Math.floor(now / 60_000);
   const windows = useMemo(
@@ -16,8 +19,8 @@ export function MarketSessionsClock() {
     [minuteBucket],
   );
   const openNames = openSessionNames(windows);
-  const clock = new Date(now).toLocaleTimeString('vi-VN', { timeZone: VN_TIME_ZONE, hour12: false });
-  const dateLabel = new Date(now).toLocaleDateString('vi-VN', { timeZone: VN_TIME_ZONE, weekday: 'long', day: '2-digit', month: '2-digit' });
+  const clock = new Date(now).toLocaleTimeString(currentIntlLocale(), { timeZone: VN_TIME_ZONE, hour12: false });
+  const dateLabel = new Date(now).toLocaleDateString(currentIntlLocale(), { timeZone: VN_TIME_ZONE, weekday: 'long', day: '2-digit', month: '2-digit' });
   const nowPercent = (vnMinutesOfDay(now) / MINUTES_PER_DAY) * 100;
 
   return (
@@ -25,15 +28,15 @@ export function MarketSessionsClock() {
       <div className="grid items-center gap-4 md:grid-cols-[180px_1fr]">
         <div className="flex items-center gap-3 md:flex-col md:items-start md:gap-1">
           <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-muted">
-            <Clock3 className="h-3.5 w-3.5" /> Giờ Việt Nam
+            <Clock3 className="h-3.5 w-3.5" /> {t('overview.vnTime')}
           </p>
           <p className="font-mono text-2xl font-semibold tabular-nums">{clock}</p>
           <div className="text-[11px] text-muted md:mt-1">
             <p className="capitalize">{dateLabel} · UTC+7</p>
             <p className={openNames.length ? 'text-profit' : 'text-warn'}>
-              {openNames.length ? `Đang mở: ${openNames.join(', ')}` : 'Thị trường forex đang đóng'}
+              {openNames.length ? t('overview.openSessions', { names: openNames.join(', ') }) : t('overview.forexClosed')}
             </p>
-            {openNames.length >= 2 && <p className="text-accent">Giao phiên — thanh khoản cao</p>}
+            {openNames.length >= 2 && <p className="text-accent">{t('overview.overlap')}</p>}
           </div>
         </div>
 

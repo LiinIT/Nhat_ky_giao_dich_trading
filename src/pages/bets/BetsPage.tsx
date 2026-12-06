@@ -9,6 +9,7 @@ import { Card } from '../../components/Card';
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews';
 import { ReleaseMarketCard } from './components/ReleaseMarketCard';
 import { LongTermMarketCard } from './components/LongTermMarketCard';
+import { currentIntlLocale } from '../../i18n';
 
 const TICK_MS = 30_000;
 const RELEASE_CATEGORY = 'release';
@@ -26,7 +27,7 @@ function groupByDay(markets: NewsItem[]): { key: string; label: string; markets:
     const key = date.toDateString();
     const group = groups.get(key) ?? {
       key,
-      label: date.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit' }),
+      label: date.toLocaleDateString(currentIntlLocale(), { weekday: 'long', day: '2-digit', month: '2-digit' }),
       markets: [],
     };
     group.markets.push(market);

@@ -1,3 +1,5 @@
+import { displayValue } from '../../i18n/valueLabels';
+import { useTranslation } from 'react-i18next';
 import { useState, type KeyboardEvent } from 'react';
 import { Check } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -10,6 +12,7 @@ interface ChipMultiSelectProps {
 }
 
 export function ChipMultiSelect({ options, value, onChange, onCreate }: ChipMultiSelectProps) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState('');
   const allOptions = [...new Set([...options, ...value])];
 
@@ -47,7 +50,7 @@ export function ChipMultiSelect({ options, value, onChange, onCreate }: ChipMult
             >
               <span className="flex items-center gap-1">
                 {isSelected && <Check className="h-3 w-3" />}
-                {option}
+                {displayValue(option)}
               </span>
             </motion.button>
           );
@@ -58,7 +61,7 @@ export function ChipMultiSelect({ options, value, onChange, onCreate }: ChipMult
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="+ Thêm (Enter)"
+          placeholder={t('combobox.addChip')}
           className="w-32 rounded-full border border-dashed border-border bg-transparent px-3 py-1 text-xs outline-none placeholder:text-muted focus:border-accent"
         />
       )}

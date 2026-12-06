@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import type { OptionLists } from '../../../types/profile';
 import { useOptionLists, useProfile, useUpdateProfile } from '../../../hooks/useProfile';
-import { OPTION_LIST_LABELS } from '../../../constants/options';
+import { OPTION_LIST_KEYS } from '../../../constants/options';
+import { optionListLabel } from '../../../i18n/labels';
 import { Card } from '../../../components/Card';
 import { Combobox } from '../../../components/form/Combobox';
 
-const LIST_KEYS = Object.keys(OPTION_LIST_LABELS) as (keyof OptionLists)[];
+const LIST_KEYS = OPTION_LIST_KEYS;
 
 export function OptionListsCard() {
   const options = useOptionLists();
@@ -34,7 +35,7 @@ export function OptionListsCard() {
         <Combobox
           value={activeKey}
           onChange={(next) => next && setActiveKey(next as keyof OptionLists)}
-          options={LIST_KEYS.map((key) => ({ value: key, label: OPTION_LIST_LABELS[key] }))}
+          options={LIST_KEYS.map((key) => ({ value: key, label: optionListLabel(key) }))}
           allowClear={false}
         />
       </div>

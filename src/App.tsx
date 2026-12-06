@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { lazy } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './hooks/authContext';
@@ -24,9 +25,10 @@ const AccountsPage = lazy(() => import('./pages/accounts/AccountsPage').then((m)
 
 export function App() {
   const { session, isLoading } = useAuth();
+  const { t } = useTranslation();
 
   if (!isSupabaseConfigured) return <SetupMissingPage />;
-  if (isLoading) return <LoadingState label="Đang kiểm tra đăng nhập..." />;
+  if (isLoading) return <LoadingState label={t('shell.checkingSession')} />;
   if (!session) return <LoginPage />;
 
   return (

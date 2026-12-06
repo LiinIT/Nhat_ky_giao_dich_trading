@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Maximize2, Minus, X } from 'lucide-react';
 
 interface TrafficLightsProps {
@@ -7,12 +8,13 @@ interface TrafficLightsProps {
 }
 
 const LIGHTS = [
-  { key: 'close', color: 'bg-[#ff5f57]', Icon: X, label: 'Đóng' },
-  { key: 'minimize', color: 'bg-[#febc2e]', Icon: Minus, label: 'Thu nhỏ' },
-  { key: 'maximize', color: 'bg-[#28c840]', Icon: Maximize2, label: 'Phóng to' },
+  { key: 'close', color: 'bg-[#ff5f57]', Icon: X },
+  { key: 'minimize', color: 'bg-[#febc2e]', Icon: Minus },
+  { key: 'maximize', color: 'bg-[#28c840]', Icon: Maximize2 },
 ] as const;
 
 export function TrafficLights({ onClose, onMinimize, onToggleMaximize }: TrafficLightsProps) {
+  const { t } = useTranslation();
   const handlers = { close: onClose, minimize: onMinimize, maximize: onToggleMaximize };
 
   return (
@@ -21,7 +23,7 @@ export function TrafficLights({ onClose, onMinimize, onToggleMaximize }: Traffic
         <button
           key={light.key}
           type="button"
-          aria-label={light.label}
+          aria-label={t(`window.${light.key}`)}
           onClick={handlers[light.key]}
           className={`flex h-3 w-3 items-center justify-center rounded-full ${light.color} text-[9px] font-bold leading-none text-black/60 transition-transform hover:scale-110`}
         >

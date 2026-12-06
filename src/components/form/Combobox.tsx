@@ -1,3 +1,5 @@
+import { displayValue } from '../../i18n/valueLabels';
+import { useTranslation } from 'react-i18next';
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { blurActiveElement, useOutsideClick } from '../../hooks/useOutsideClick';
 import { Check, ChevronDown, Plus, X } from 'lucide-react';
@@ -28,7 +30,7 @@ const MIN_DROPDOWN_WIDTH = 180;
 const VIEWPORT_MARGIN = 8;
 
 const normalize = (option: string | ComboOption): ComboOption =>
-  typeof option === 'string' ? { value: option, label: option } : option;
+  typeof option === 'string' ? { value: option, label: displayValue(option) } : option;
 
 interface Position {
   top?: number;
@@ -43,12 +45,13 @@ export function Combobox({
   value,
   onChange,
   options,
-  placeholder = 'Chọn...',
+  placeholder,
   allowCreate = false,
   allowClear = true,
   onCreate,
   transform = (text) => text,
 }: ComboboxProps) {
+  const { t } = useTranslation();
   const listId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -149,13 +152,13 @@ export function Combobox({
         onClick={() => (isOpen ? close() : setIsOpen(true))}
         className="input flex items-center justify-between gap-2 text-left"
       >
-        <span className={`truncate ${value ? '' : 'text-muted'}`}>{value ? selectedLabel : placeholder}</span>
+        <span className={`truncate ${value ? '' : 'text-muted'}`}>{value ? selectedLabel : placeholder ?? t('combobox.placeholder')}</span>
         <span className="flex items-center gap-1 text-muted">
           {allowClear && value && (
             <span
               role="button"
               tabIndex={-1}
-              aria-label="Xoá giá trị"
+              aria-label={t('combobox.clear')}
               className="rounded-full px-1 hover:text-text"
               onClick={(event) => {
                 event.stopPropagation();
@@ -200,7 +203,7 @@ export function Combobox({
                     setActiveIndex(0);
                   }}
                   onKeyDown={handleKeyDown}
-                  placeholder={allowCreate ? 'Tìm hoặc gõ giá trị mới...' : 'Tìm...'}
+                  placeholder={allowCreate ? t('combobox.searchOrCreate') : t('combobox.search')}
                   className="w-full border-b border-border bg-transparent px-3 py-2.5 text-sm outline-none placeholder:text-muted"
                 />
                 <ul className="overflow-y-auto p-1" style={{ maxHeight: DROPDOWN_MAX_HEIGHT - 44 }}>
@@ -208,7 +211,7 @@ export function Combobox({
                     <Fragment key={option.value}>
                     {option.group && option.group !== filtered[index - 1]?.group && (
                       <li role="presentation" className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wide text-muted">
-                        {option.group}
+                        {displayValue(option.group)}
                       </li>
                     )}
                     <li
@@ -236,10 +239,10 @@ export function Combobox({
                         activeIndex === filtered.length ? 'bg-accent/15 text-accent' : 'text-accent'
                       }`}
                     >
-                      <span className="flex items-center gap-1.5"><Plus className="h-3.5 w-3.5" /> Thêm “{trimmedQuery}”</span>
+                      <span className="flex items-center gap-1.5"><Plus className="h-3.5 w-3.5" /> {t('combobox.create', { value: trimmedQuery })}</span>
                     </li>
                   )}
-                  {!itemCount && <li className="px-3 py-2 text-sm text-muted">Không có kết quả</li>}
+                  {!itemCount && <li className="px-3 py-2 text-sm text-muted">{t('combobox.noResults')}</li>}
                 </ul>
               </motion.div>
             </>

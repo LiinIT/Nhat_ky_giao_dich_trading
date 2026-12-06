@@ -5,7 +5,8 @@ import { Modal } from '../../../components/Modal';
 import { FormField } from '../../../components/form/FormField';
 import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
 import { useDeleteAccount, useSaveAccount } from '../../../hooks/useAccounts';
-import { MARKET_TYPES, MARKET_TYPE_LABELS } from '../../../constants/options';
+import { MARKET_TYPES } from '../../../constants/options';
+import { marketTypeLabel } from '../../../i18n/labels';
 import { parseDecimal } from '../../../utils/number';
 
 interface FormValues {
@@ -88,7 +89,7 @@ export function AccountFormModal({ account, onClose }: AccountFormModalProps) {
             control={control}
             name="market_type"
             id="acc-market"
-            options={MARKET_TYPES.map((type) => ({ value: type, label: MARKET_TYPE_LABELS[type] }))}
+            options={MARKET_TYPES.map((type) => ({ value: type, label: marketTypeLabel(type) }))}
             allowClear={false}
           />
         </FormField>

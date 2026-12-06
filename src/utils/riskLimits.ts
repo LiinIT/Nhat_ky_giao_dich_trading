@@ -1,6 +1,7 @@
 import type { Trade } from '../types/trade';
 import type { RiskLimits } from '../types/profile';
 import { closedTradesOf, localDateKey, sortByTradedAt } from './stats';
+import { i18n } from '../i18n';
 
 export interface RiskStatus {
   todayR: number;
@@ -24,13 +25,13 @@ export function evaluateRisk(trades: Trade[], limits: Partial<RiskLimits>, now: 
   const violations: string[] = [];
 
   if (limits.dailyLossLimitR && todayR <= -Math.abs(limits.dailyLossLimitR)) {
-    violations.push(`Đã chạm giới hạn lỗ ngày: ${todayR}R / -${Math.abs(limits.dailyLossLimitR)}R. Dừng giao dịch hôm nay.`);
+    violations.push(i18n.t('riskViolations.dailyLoss', { today: todayR, limit: Math.abs(limits.dailyLossLimitR) }));
   }
   if (limits.maxTradesPerDay && todays.length >= limits.maxTradesPerDay) {
-    violations.push(`Đã đạt số lệnh tối đa trong ngày: ${todays.length}/${limits.maxTradesPerDay}.`);
+    violations.push(i18n.t('riskViolations.maxTrades', { today: todays.length, limit: limits.maxTradesPerDay }));
   }
   if (limits.maxConsecutiveLosses && consecutiveLosses >= limits.maxConsecutiveLosses) {
-    violations.push(`Thua ${consecutiveLosses} lệnh liên tiếp (giới hạn ${limits.maxConsecutiveLosses}). Nghỉ ngơi trước lệnh tiếp theo.`);
+    violations.push(i18n.t('riskViolations.lossStreak', { streak: consecutiveLosses, limit: limits.maxConsecutiveLosses }));
   }
   return { todayR, todayTrades: todays.length, consecutiveLosses, violations };
 }

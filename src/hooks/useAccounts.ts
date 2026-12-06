@@ -13,6 +13,7 @@ import { log } from '../lib/logger';
 import type { AccountTransactionInput, TradingAccountInput } from '../types/account';
 import type { AccountFundingPlan } from '../utils/mt5Report';
 import { fundingChanges } from '../utils/accountFunding';
+import { i18n } from '../i18n';
 
 const ACCOUNTS_KEY = ['accounts'];
 const TRANSACTIONS_KEY = ['account-transactions'];
@@ -71,7 +72,7 @@ export function useApplyAccountFunding() {
     mutationFn: async ({ accountId, plan, overwriteInitial }: { accountId: string; plan: AccountFundingPlan; overwriteInitial: boolean }) => {
       const [accounts, transactions] = await Promise.all([fetchAccounts(), fetchTransactions()]);
       const account = accounts.find((item) => item.id === accountId);
-      if (!account) throw new Error('Không tìm thấy tài khoản');
+      if (!account) throw new Error(i18n.t('errors.accountNotFound'));
       const changes = fundingChanges(account, transactions, plan, overwriteInitial);
       if (changes.initialBalance !== null) await updateInitialBalance(accountId, changes.initialBalance);
       await createTransactions(changes.newTransfers);

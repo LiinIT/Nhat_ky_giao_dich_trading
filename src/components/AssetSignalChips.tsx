@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { AssetSignals, TradeAction } from '../utils/eventSignal';
 
 const ACTION_STYLES: Record<TradeAction, { label: string; className: string }> = {
@@ -22,8 +23,9 @@ interface AssetSignalChipsProps {
 }
 
 export function AssetSignalChips({ assets, basisLabel }: AssetSignalChipsProps) {
+  const { t } = useTranslation();
   if (!assets) return <span className="text-muted">—</span>;
-  const tooltip = [assets.note, basisLabel && `Căn cứ: ${basisLabel}`, 'Phản ứng thường gặp, không phải khuyến nghị đầu tư'].filter(Boolean).join(' · ');
+  const tooltip = [assets.note, basisLabel && t('ticker.basisTitle', { basis: basisLabel }), t('ticker.assetTooltipNote')].filter(Boolean).join(' · ');
   return (
     <span className="inline-flex shrink-0 items-center gap-1" title={tooltip}>
       <ActionChip asset="XAU" action={assets.gold} />

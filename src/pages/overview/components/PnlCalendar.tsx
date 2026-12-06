@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMemo, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
 import type { Trade } from '../../../types/trade';
@@ -43,6 +44,7 @@ interface PnlCalendarProps {
 }
 
 export function PnlCalendar({ trades, year, month, currency, onSelectDay }: PnlCalendarProps) {
+  const { t } = useTranslation();
   const days = useMemo(() => dailyResults(trades), [trades]);
   const cells = useMemo(() => buildMonthCells(year, month), [year, month]);
   const todayKey = localDateKey(new Date().toISOString());
@@ -63,7 +65,7 @@ export function PnlCalendar({ trades, year, month, currency, onSelectDay }: PnlC
             key={key}
             disabled={!day}
             onClick={() => onSelectDay(key)}
-            title={day && display ? `${day.trades} lệnh · ${rLabel(day, display)} · ${formatSignedMoney(day.pnl, currency)}${day.missingR ? ` · ${day.missingR} lệnh chưa có R` : ''}` : undefined}
+            title={day && display ? `${t('overview.dayCellTrades', { count: day.trades })} · ${rLabel(day, display)} · ${formatSignedMoney(day.pnl, currency)}${day.missingR ? ` · ${t('overview.dayCellMissingR', { count: day.missingR })}` : ''}` : undefined}
             style={display ? cellStyle(display) : undefined}
             className={`flex min-h-14 min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl bg-surface-2/60 px-0.5 py-1 text-[11px] leading-tight transition-transform enabled:cursor-pointer enabled:hover:scale-105 enabled:hover:ring-1 enabled:hover:ring-accent/60 ${
               key === todayKey ? 'ring-1 ring-accent' : ''

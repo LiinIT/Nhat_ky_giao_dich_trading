@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { SessionWindow } from '../../../utils/marketSessions';
 import { formatDuration, formatVnClock, vnMinutesOfDay } from '../../../utils/marketSessions';
 
@@ -10,8 +11,9 @@ function segmentsOf(window: SessionWindow): [number, number][] {
 }
 
 export function SessionTimelineRow({ window, now }: { window: SessionWindow; now: number }) {
+  const { t } = useTranslation();
   const color = `var(${window.session.colorVar})`;
-  const status = window.isOpen ? `còn ${formatDuration(window.end - now)}` : `sau ${formatDuration(window.start - now)}`;
+  const status = window.isOpen ? t('overview.sessionEndsIn', { duration: formatDuration(window.end - now) }) : t('overview.sessionStartsIn', { duration: formatDuration(window.start - now) });
 
   return (
     <div className="grid grid-cols-[64px_minmax(0,1fr)_70px] sm:grid-cols-[88px_minmax(0,1fr)_112px] items-center gap-3 text-xs">
@@ -43,7 +45,7 @@ export function SessionTimelineRow({ window, now }: { window: SessionWindow; now
           window.isOpen ? 'bg-profit/15 text-profit' : 'bg-surface-3 text-muted'
         }`}
       >
-        <span className="hidden sm:inline">{window.isOpen ? 'Mở' : 'Đóng'} · </span>
+        <span className="hidden sm:inline">{window.isOpen ? t('overview.sessionOpen') : t('overview.sessionClosed')} · </span>
         {status}
       </span>
     </div>

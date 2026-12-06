@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -26,6 +27,7 @@ const URGENCY_STYLES = {
 const IMPACT_DOT: Record<string, string> = { High: 'bg-loss', Medium: 'bg-warn' };
 
 export function HotNewsPanel() {
+  const { t } = useTranslation();
   const { data: news = [], isLoading, error, refetch } = useNews();
   const { isUnlocked } = useAiUnlock();
   const now = useNow(TICK_MS);
@@ -34,12 +36,12 @@ export function HotNewsPanel() {
 
   return (
     <Card
-      title="Tin nóng & sự kiện sắp diễn ra"
+      title={t('overview.hotNewsTitle')}
       actions={
         <div className="flex items-start gap-3">
           <RefreshNewsButton compact />
           <Link to="/news" className="mt-1.5 inline-flex items-center gap-1 text-xs text-accent hover:underline">
-            Tất cả <ArrowRight className="h-3 w-3" />
+            {t('overview.all')} <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
       }
@@ -50,7 +52,7 @@ export function HotNewsPanel() {
         <div className="grid gap-5 md:grid-cols-2">
           <section>
             <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-              <Clock className="h-3.5 w-3.5" /> Sắp diễn ra (48h)
+              <Clock className="h-3.5 w-3.5" /> {t('overview.upcoming')}
             </h3>
             {events.length ? (
               <ul className="space-y-2">
@@ -66,7 +68,7 @@ export function HotNewsPanel() {
                     >
                       <span className={`flex w-16 shrink-0 flex-col items-center rounded-xl px-1 py-1 text-center ${URGENCY_STYLES[urgency]}`}>
                         <span className="text-[13px] font-semibold leading-tight">{formatCountdown(event.published_at, now)}</span>
-                        <span className="text-[9px] opacity-80">nữa</span>
+                        <span className="text-[9px] opacity-80">{t('overview.countdownSuffix')}</span>
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="flex items-center gap-1.5 text-sm">
@@ -76,8 +78,8 @@ export function HotNewsPanel() {
                         </p>
                         <p className="text-[11px] text-muted">
                           {formatDateTime(event.published_at)}
-                          {event.data.forecast && ` · DB ${event.data.forecast}`}
-                          {event.data.previous && ` · Trước ${event.data.previous}`}
+                          {event.data.forecast && ` · ${t('overview.forecastShort', { value: event.data.forecast })}`}
+                          {event.data.previous && ` · ${t('overview.previousShort', { value: event.data.previous })}`}
                         </p>
                       </div>
                     </motion.li>
@@ -85,13 +87,13 @@ export function HotNewsPanel() {
                 })}
               </ul>
             ) : (
-              <p className="text-sm text-muted">Không có sự kiện High/Medium trong 48h tới.</p>
+              <p className="text-sm text-muted">{t('overview.noUpcoming')}</p>
             )}
           </section>
 
           <section>
             <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-              <Flame className="h-3.5 w-3.5 text-tertiary" /> Tin HOT 24h
+              <Flame className="h-3.5 w-3.5 text-tertiary" /> {t('overview.hot24h')}
             </h3>
             {articles.length ? (
               <ol className="space-y-1">
@@ -126,7 +128,7 @@ export function HotNewsPanel() {
                 })}
               </ol>
             ) : (
-              <p className="text-sm text-muted">Chưa có tin trong 24h qua.</p>
+              <p className="text-sm text-muted">{t('overview.noHotNews')}</p>
             )}
           </section>
         </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
@@ -7,6 +8,7 @@ import { ExitTypeBadge, ResultBadge, SideBadge } from '../../../components/Badge
 import { TradeOutcome } from '../../../components/TradeOutcome';
 import { computeStats, localDateKey } from '../../../utils/stats';
 import { formatPercent, formatPrice, formatSigned, formatSignedMoney, valueTone } from '../../../utils/format';
+import { currentIntlLocale } from '../../../i18n';
 
 interface DayTradesModalProps {
   dateKey: string;
@@ -16,6 +18,7 @@ interface DayTradesModalProps {
 }
 
 export function DayTradesModal({ dateKey, trades, currency, onClose }: DayTradesModalProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const dayTrades = useMemo(
     () => trades.filter((trade) => localDateKey(trade.traded_at) === dateKey).sort((a, b) => a.traded_at.localeCompare(b.traded_at)),
@@ -23,7 +26,7 @@ export function DayTradesModal({ dateKey, trades, currency, onClose }: DayTrades
   );
   const stats = useMemo(() => computeStats(dayTrades), [dayTrades]);
   const [year, month, day] = dateKey.split('-').map(Number);
-  const title = new Date(year, month - 1, day).toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+  const title = new Date(year, month - 1, day).toLocaleDateString(currentIntlLocale(), { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
 
   const openTrade = (trade: Trade) => {
     onClose();
@@ -31,13 +34,13 @@ export function DayTradesModal({ dateKey, trades, currency, onClose }: DayTrades
   };
 
   return (
-    <Modal title={`Lệnh ngày ${title}`} onClose={onClose}>
+    <Modal title={t('overview.dayTitle', { date: title })} onClose={onClose}>
       <div className="mb-4 grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">
         {[
-          ['Số lệnh', String(stats.totalTrades), 'text-text'],
-          ['Win rate', formatPercent(stats.winRate), 'text-text'],
-          ['Tổng R', formatSigned(stats.totalR, 'R'), valueTone(stats.totalR)],
-          ['PnL', formatSignedMoney(stats.totalPnl, currency), valueTone(stats.totalPnl)],
+          [t('metrics.trades'), String(stats.totalTrades), 'text-text'],
+          [t('metrics.winRate'), formatPercent(stats.winRate), 'text-text'],
+          [t('metrics.totalR'), formatSigned(stats.totalR, 'R'), valueTone(stats.totalR)],
+          [t('metrics.pnl'), formatSignedMoney(stats.totalPnl, currency), valueTone(stats.totalPnl)],
         ].map(([label, value, tone]) => (
           <div key={label} className="min-w-0 rounded-xl bg-surface-2/60 p-2">
             <p className="text-[10px] text-muted">{label}</p>
@@ -54,7 +57,7 @@ export function DayTradesModal({ dateKey, trades, currency, onClose }: DayTrades
               className="group flex w-full items-center gap-3 rounded-2xl bg-surface-2/50 px-3 py-2.5 text-left text-sm transition-colors hover:bg-surface-2"
             >
               <span className="w-12 shrink-0 text-xs text-muted tabular-nums">
-                {new Date(trade.traded_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
+                {new Date(trade.traded_at).toLocaleTimeString(currentIntlLocale(), { hour: '2-digit', minute: '2-digit' })}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2">
@@ -78,7 +81,7 @@ export function DayTradesModal({ dateKey, trades, currency, onClose }: DayTrades
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-[11px] text-muted">Bấm vào lệnh để mở chi tiết trong Nhật ký.</p>
+      <p className="mt-3 text-[11px] text-muted">{t('overview.dayHint')}</p>
     </Modal>
   );
 }

@@ -4,7 +4,8 @@ import { Modal } from '../../../components/Modal';
 import { FormField } from '../../../components/form/FormField';
 import { useSaveNewsReview } from '../../../hooks/useNews';
 import { useOptionLists } from '../../../hooks/useProfile';
-import { BIAS_LABELS } from '../../../constants/options';
+import { BIASES } from '../../../constants/options';
+import { biasLabel } from '../../../i18n/labels';
 
 interface NewsReviewModalProps {
   item: NewsItem;
@@ -53,9 +54,9 @@ export function NewsReviewModal({ item, review, onClose }: NewsReviewModalProps)
         </FormField>
         <FormField label="Nhận định">
           <div className="flex gap-4 text-sm">
-            {(Object.keys(BIAS_LABELS) as Bias[]).map((bias) => (
+            {BIASES.map((bias) => (
               <label key={bias} className="flex items-center gap-2">
-                <input type="radio" value={bias} {...register('bias')} /> {BIAS_LABELS[bias]}
+                <input type="radio" value={bias} {...register('bias')} /> {biasLabel(bias)}
               </label>
             ))}
           </div>

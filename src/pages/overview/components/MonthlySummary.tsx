@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp } from 'lucide-react';
 import type { Trade } from '../../../types/trade';
@@ -19,6 +20,7 @@ interface MetricProps {
 }
 
 function Metric({ label, value, tone = 'text-text', delta, deltaSuffix = '' }: MetricProps) {
+  const { t } = useTranslation();
   const hasDelta = delta !== undefined && delta !== null && delta !== 0;
   const DeltaIcon = (delta ?? 0) > 0 ? TrendingUp : TrendingDown;
   return (
@@ -27,7 +29,7 @@ function Metric({ label, value, tone = 'text-text', delta, deltaSuffix = '' }: M
       <p className={`mt-0.5 truncate text-base font-semibold tabular-nums @2xl:text-lg ${tone}`} title={value}>{value}</p>
       {hasDelta && (
         <p className={`flex min-w-0 items-center gap-1 truncate text-[10px] ${valueTone(delta)}`}>
-          <DeltaIcon className="h-3 w-3" /> {formatSigned(Math.round((delta ?? 0) * 100) / 100, deltaSuffix)} so tháng trước
+          <DeltaIcon className="h-3 w-3" /> {formatSigned(Math.round((delta ?? 0) * 100) / 100, deltaSuffix)} {t('overview.vsLastMonth')}
         </p>
       )}
     </div>
@@ -35,6 +37,7 @@ function Metric({ label, value, tone = 'text-text', delta, deltaSuffix = '' }: M
 }
 
 export function MonthlySummary({ trades, className = '' }: { trades: Trade[]; className?: string }) {
+  const { t } = useTranslation();
   const { selectedAccountId } = useAccountFilter();
   const { data: accounts = [] } = useAccounts();
   const currency = accounts.find((account) => account.id === selectedAccountId)?.currency ?? 'USD';
@@ -53,27 +56,27 @@ export function MonthlySummary({ trades, className = '' }: { trades: Trade[]; cl
   return (
     <Card
       className={className}
-      title="Thống kê tháng"
+      title={t('overview.monthlyTitle')}
       actions={
         <div className="flex items-center gap-1">
-          <button className="btn-ghost h-8 w-8 p-0" onClick={() => shiftMonth(-1)} aria-label="Tháng trước"><ChevronLeft className="h-4 w-4" /></button>
-          <span className="w-28 text-center text-sm font-medium">Tháng {month + 1}/{year}</span>
-          <button className="btn-ghost h-8 w-8 p-0" onClick={() => shiftMonth(1)} aria-label="Tháng sau"><ChevronRight className="h-4 w-4" /></button>
+          <button className="btn-ghost h-8 w-8 p-0" onClick={() => shiftMonth(-1)} aria-label={t('overview.previousMonth')}><ChevronLeft className="h-4 w-4" /></button>
+          <span className="w-28 text-center text-sm font-medium">{t('overview.monthLabel', { month: month + 1, year })}</span>
+          <button className="btn-ghost h-8 w-8 p-0" onClick={() => shiftMonth(1)} aria-label={t('overview.nextMonth')}><ChevronRight className="h-4 w-4" /></button>
         </div>
       }
     >
       <div className="@container">
       <div className="mb-4 grid grid-cols-2 gap-2 @md:grid-cols-3 @4xl:grid-cols-6">
-        <Metric label="Số lệnh" value={String(current.totalTrades)} delta={hasPrevious ? current.totalTrades - previous.totalTrades : null} />
+        <Metric label={t('metrics.trades')} value={String(current.totalTrades)} delta={hasPrevious ? current.totalTrades - previous.totalTrades : null} />
         <Metric label="Win rate" value={formatPercent(current.winRate)} delta={hasPrevious ? current.winRate - previous.winRate : null} deltaSuffix="%" />
-        <Metric label="Tổng R" value={formatSigned(current.totalR, 'R')} tone={valueTone(current.totalR)} delta={hasPrevious ? current.totalR - previous.totalR : null} deltaSuffix="R" />
+        <Metric label={t('metrics.totalR')} value={formatSigned(current.totalR, 'R')} tone={valueTone(current.totalR)} delta={hasPrevious ? current.totalR - previous.totalR : null} deltaSuffix="R" />
         <Metric label="PnL" value={formatSignedMoney(current.totalPnl, currency)} tone={valueTone(current.totalPnl)} />
         <Metric label="Profit factor" value={current.profitFactor === null ? '—' : formatNumber(current.profitFactor)} />
         <Metric label="Max DD" value={formatSigned(current.maxDrawdownR, 'R')} tone={current.maxDrawdownR < 0 ? 'text-loss' : 'text-muted'} />
       </div>
       </div>
       <PnlCalendar trades={trades} year={year} month={month} currency={currency} onSelectDay={setSelectedDay} />
-      <p className="mt-2 text-[10px] text-muted">Mỗi ô: R trong ngày (dòng trên) · lãi/lỗ theo tiền (dòng dưới). -R = chưa xác định được R:R (hoặc R ngược dấu với PnL — khi đó ngày tính theo PnL); * = có lệnh chưa có R. Bấm vào ngày để xem các lệnh.</p>
+      <p className="mt-2 text-[10px] text-muted">{t('overview.calendarLegend')}</p>
       <AnimatePresence>
         {selectedDay && (
           <DayTradesModal key={selectedDay} dateKey={selectedDay} trades={trades} currency={currency} onClose={() => setSelectedDay(null)} />

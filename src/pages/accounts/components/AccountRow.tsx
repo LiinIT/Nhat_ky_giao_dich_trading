@@ -1,6 +1,7 @@
 import type { AccountTransaction, TradingAccount } from '../../../types/account';
 import type { Trade } from '../../../types/trade';
-import { MARKET_TYPE_LABELS } from '../../../constants/options';
+import { MARKET_TYPES } from '../../../constants/options';
+import { marketTypeLabel, type MarketType } from '../../../i18n/labels';
 import { formatNumber, formatPercent, formatSigned, valueTone } from '../../../utils/format';
 import { summarizeAccount } from './accountBalance';
 
@@ -13,7 +14,7 @@ interface AccountRowProps {
 
 export function AccountRow({ account, transactions, trades, onEdit }: AccountRowProps) {
   const summary = summarizeAccount(account, transactions, trades);
-  const marketLabel = MARKET_TYPE_LABELS[account.market_type as keyof typeof MARKET_TYPE_LABELS] ?? account.market_type;
+  const marketLabel = (MARKET_TYPES as readonly string[]).includes(account.market_type) ? marketTypeLabel(account.market_type as MarketType) : account.market_type;
 
   return (
     <tr className={`border-b border-border/50 ${account.is_active ? '' : 'opacity-50'}`}>

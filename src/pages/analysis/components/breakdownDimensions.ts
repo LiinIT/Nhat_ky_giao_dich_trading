@@ -1,5 +1,6 @@
 import type { Trade } from '../../../types/trade';
-import { EXIT_TYPE_LABELS, SIDE_LABELS } from '../../../constants/options';
+import { SIDE_LABELS } from '../../../constants/options';
+import { exitTypeLabel } from '../../../i18n/labels';
 import { complianceKey, hourOf, sessionOf } from '../../../utils/stats';
 import { methodologyOf } from '../../../constants/entryFactorGroups';
 
@@ -32,7 +33,7 @@ export const BREAKDOWN_DIMENSIONS: BreakdownDimension[] = [
   { id: 'trend_small', label: 'Xu hướng khung nhỏ', keyOf: (t) => [trendKey(t.trend_small_tf, t.trend_small)] },
   { id: 'trend_large', label: 'Xu hướng khung lớn', keyOf: (t) => [trendKey(t.trend_large_tf, t.trend_large)] },
   { id: 'side', label: 'BUY/SELL', keyOf: (t) => [SIDE_LABELS[t.side]] },
-  { id: 'exit', label: 'Kiểu thoát lệnh', keyOf: (t) => [t.exit_type ? EXIT_TYPE_LABELS[t.exit_type] : NOT_SET] },
+  { id: 'exit', label: 'Kiểu thoát lệnh', keyOf: (t) => [t.exit_type ? exitTypeLabel(t.exit_type) : NOT_SET] },
   { id: 'compliance', label: 'Tuân thủ quy tắc', keyOf: (t) => [complianceKey(t)] },
   { id: 'session', label: 'Phiên', keyOf: (t) => [sessionOf(t.traded_at)] },
   { id: 'hour', label: 'Giờ trong ngày', keyOf: (t) => [hourOf(t.traded_at)] },

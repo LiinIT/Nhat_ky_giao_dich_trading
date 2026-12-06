@@ -1,9 +1,9 @@
 import { supabase } from '../lib/supabase';
 import { log } from '../lib/logger';
 import type { Trade, TradeInput } from '../types/trade';
+import { i18n } from '../i18n';
 
 const WRITE_LIMIT_CODE = 'PGRST116';
-const WRITE_LIMIT_MESSAGE = 'Đã vượt giới hạn ghi dữ liệu. Vui lòng thử lại sau ít phút.';
 
 export async function fetchTrades(): Promise<Trade[]> {
   log.d('[tradeService] fetchTrades');
@@ -18,7 +18,7 @@ export async function fetchTrades(): Promise<Trade[]> {
 export async function createTrade(input: TradeInput): Promise<Trade> {
   log.d(`[tradeService] createTrade asset=${input.asset}`);
   const { data, error } = await supabase.from('trades').insert(input).select().single();
-  if (error?.code === WRITE_LIMIT_CODE) throw new Error(WRITE_LIMIT_MESSAGE);
+  if (error?.code === WRITE_LIMIT_CODE) throw new Error(i18n.t('errors.writeLimit'));
   if (error) throw error;
   return data as Trade;
 }

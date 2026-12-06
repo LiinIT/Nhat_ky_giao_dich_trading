@@ -1,3 +1,5 @@
+import { displayValue } from '../../i18n/valueLabels';
+import { useTranslation } from 'react-i18next';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Crosshair, ListChecks, Plus, Search, X } from 'lucide-react';
@@ -12,6 +14,7 @@ interface EntryFactorPickerProps {
 }
 
 export function EntryFactorPicker({ label, value, onChange, customFactors, onCreate }: EntryFactorPickerProps) {
+  const { t } = useTranslation();
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [activeGroupId, setActiveGroupId] = useState(ENTRY_FACTOR_GROUPS[0].id);
   const [query, setQuery] = useState('');
@@ -25,7 +28,7 @@ export function EntryFactorPicker({ label, value, onChange, customFactors, onCre
 
   const search = query.trim().toLowerCase();
   const visibleFactors = search
-    ? groups.flatMap((group) => group.factors.filter((factor) => factor.toLowerCase().includes(search)))
+    ? groups.flatMap((group) => group.factors.filter((factor) => `${factor} ${displayValue(factor)}`.toLowerCase().includes(search)))
     : groups.find((group) => group.id === activeGroupId)?.factors ?? [];
 
   const toggle = (factor: string) => onChange(value.includes(factor) ? value.filter((item) => item !== factor) : [...value, factor]);
@@ -58,7 +61,7 @@ export function EntryFactorPicker({ label, value, onChange, customFactors, onCre
             isPanelOpen ? 'bg-accent text-on-accent' : 'bg-accent/15 text-accent hover:bg-accent/25'
           }`}
         >
-          <ListChecks className="h-3.5 w-3.5" /> {isPanelOpen ? 'Đóng bảng chọn' : 'Chọn nhanh'}
+          <ListChecks className="h-3.5 w-3.5" /> {isPanelOpen ? t('factorPicker.close') : t('factorPicker.open')}
         </button>
       </div>
 
@@ -73,8 +76,8 @@ export function EntryFactorPicker({ label, value, onChange, customFactors, onCre
               exit={{ opacity: 0, scale: 0.85 }}
               className="inline-flex items-center gap-1 rounded-full bg-accent/20 py-0.5 pl-2.5 pr-1 text-xs text-accent"
             >
-              {factor}
-              <button type="button" onClick={() => toggle(factor)} className="rounded-full p-0.5 hover:bg-accent/20" aria-label={`Bỏ ${factor}`}>
+              {displayValue(factor)}
+              <button type="button" onClick={() => toggle(factor)} className="rounded-full p-0.5 hover:bg-accent/20" aria-label={t('factorPicker.remove', { factor: displayValue(factor) })}>
                 <X className="h-3 w-3" />
               </button>
             </motion.span>
@@ -86,7 +89,7 @@ export function EntryFactorPicker({ label, value, onChange, customFactors, onCre
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={handleDraftKeyDown}
-            placeholder={value.length ? 'Thêm (Enter)' : 'Chưa chọn — bấm “Chọn nhanh” hoặc gõ rồi Enter'}
+            placeholder={value.length ? t('factorPicker.addMore') : t('factorPicker.emptyHint')}
             className="min-w-[140px] flex-1 bg-transparent py-0.5 outline-none placeholder:text-muted"
           />
         </span>
@@ -107,7 +110,7 @@ export function EntryFactorPicker({ label, value, onChange, customFactors, onCre
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Tìm trong mọi phương pháp (vd: FVG, sweep, pin bar...)"
+                  placeholder={t('factorPicker.searchPlaceholder')}
                   className="w-full bg-transparent text-xs outline-none placeholder:text-muted"
                 />
               </div>
@@ -127,7 +130,7 @@ export function EntryFactorPicker({ label, value, onChange, customFactors, onCre
                           <motion.span layoutId="factor-group" className="absolute inset-0 rounded-full bg-accent" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />
                         )}
                         <span className="relative">
-                          {group.label}
+                          {displayValue(group.label)}
                           {selectedCount > 0 && <span className={isActive ? '' : 'text-accent'}> · {selectedCount}</span>}
                         </span>
                       </button>
@@ -137,7 +140,7 @@ export function EntryFactorPicker({ label, value, onChange, customFactors, onCre
               )}
               <div className="flex max-h-64 flex-wrap gap-1.5 overflow-y-auto">
                 {visibleFactors.length === 0 && (
-                  <p className="text-xs text-muted">{search ? 'Không tìm thấy — gõ ở ô trên rồi Enter để thêm mới.' : 'Chưa có yếu tố tự thêm.'}</p>
+                  <p className="text-xs text-muted">{search ? t('factorPicker.notFound') : t('factorPicker.noCustom')}</p>
                 )}
                 {visibleFactors.map((factor) => {
                   const isSelected = value.includes(factor);
@@ -151,7 +154,7 @@ export function EntryFactorPicker({ label, value, onChange, customFactors, onCre
                         isSelected ? 'border-accent/60 bg-accent/20 text-accent' : 'border-border text-muted hover:border-accent/40 hover:text-text'
                       }`}
                     >
-                      {factor}
+                      {displayValue(factor)}
                     </motion.button>
                   );
                 })}

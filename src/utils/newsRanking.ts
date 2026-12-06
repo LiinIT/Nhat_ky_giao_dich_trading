@@ -1,4 +1,5 @@
 import type { NewsItem } from '../types/news';
+import { i18n } from '../i18n';
 
 const HOUR_MS = 60 * 60_000;
 const HOT_WINDOW_MS = 24 * HOUR_MS;
@@ -36,18 +37,18 @@ export function upcomingEvents(news: NewsItem[], now: number, horizonMs: number,
 export function formatCountdown(targetIso: string | null, now: number): string {
   if (!targetIso) return '';
   const totalMinutes = Math.max(0, Math.round((new Date(targetIso).getTime() - now) / 60_000));
-  if (totalMinutes < 1) return 'sắp ra';
-  if (totalMinutes < 60) return `${totalMinutes} phút`;
+  if (totalMinutes < 1) return i18n.t('time.soon');
+  if (totalMinutes < 60) return i18n.t('time.minutes', { n: totalMinutes });
   const hours = Math.floor(totalMinutes / 60);
   if (hours < 24) return `${hours}h${String(totalMinutes % 60).padStart(2, '0')}`;
-  return `${Math.floor(hours / 24)} ngày ${hours % 24}h`;
+  return i18n.t('time.daysHours', { days: Math.floor(hours / 24), hours: hours % 24 });
 }
 
 export function formatTimeAgo(iso: string | null, now: number): string {
   if (!iso) return '';
   const minutes = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60_000));
-  if (minutes < 60) return `${minutes} phút trước`;
-  return `${Math.floor(minutes / 60)} giờ trước`;
+  if (minutes < 60) return i18n.t('time.minutesAgo', { n: minutes });
+  return i18n.t('time.hoursAgo', { n: Math.floor(minutes / 60) });
 }
 
 export function countdownUrgency(targetIso: string | null, now: number): 'urgent' | 'soon' | 'later' {
