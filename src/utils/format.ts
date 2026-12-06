@@ -51,7 +51,7 @@ export function formatSignedMoney(value: number | null | undefined, currency = '
   if (value === null || value === undefined) return '—';
   const amount = moneyFormatter.format(Math.abs(value));
   const sign = signOf(value);
-  return currency.toUpperCase() === 'USD' ? `${sign}${amount}$` : `${sign}${amount} ${currency.toUpperCase()}`;
+  return currency.toUpperCase() === 'USD' ? `${sign}$${amount}` : `${sign}${amount} ${currency.toUpperCase()}`;
 }
 
 const compactFormatter = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
@@ -59,5 +59,5 @@ const compactFormatter = new Intl.NumberFormat('en-US', { notation: 'compact', m
 export function formatCompactMoney(value: number, currency = 'USD'): string {
   const amount = compactFormatter.format(Math.abs(value));
   const sign = signOf(value);
-  return currency.toUpperCase() === 'USD' ? `${sign}${amount}$` : `${sign}${amount} ${currency.toUpperCase()}`;
+  return currency.toUpperCase() === 'USD' ? `${sign}$${amount}` : `${sign}${amount} ${currency.toUpperCase()}`;
 }
