@@ -18,7 +18,8 @@ describe('findLabelTerms', () => {
   });
 
   it('matches Vietnamese aliases but not words that only contain them', () => {
-    expect(termsOf('Retest → Vào')).toEqual(['Retest', 'Entry']);
+    expect(termsOf('Retest → Entry')).toEqual(['Retest', 'Entry']);
+    expect(termsOf('3. Vào')).toEqual(['Entry']);
     expect(termsOf('Giá vào vùng → xuống M15')).toEqual([]);
     expect(termsOf('BSL')).toEqual(['BSL']);
     expect(termsOf('IFVG')).toEqual(['IFVG']);

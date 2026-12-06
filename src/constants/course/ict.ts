@@ -122,7 +122,7 @@ export const ICT_MODULE: CourseModule = {
         candles: buildCandles(42, [{ c: 41, l: 40 }, 50, 60, 70, { c: 79, h: 80 }, 73, 66, 58, { c: 53, l: 51 }, 60, 70, 82]),
         annotations: [
           { kind: 'zone', from: 5, top: 55.2, bottom: 48.4, label: 'OTE 62–79%', tone: 'accent' },
-          { kind: 'mark', at: 8, price: 51, label: 'Vào lệnh', tone: 'bull', below: true },
+          { kind: 'mark', at: 8, price: 51, label: 'Entry', tone: 'bull', below: true },
         ],
       },
     },
@@ -166,7 +166,7 @@ export const ICT_MODULE: CourseModule = {
           { kind: 'line', price: 62, from: 1, to: 4, label: 'SSL', tone: 'muted', dashed: true },
           { kind: 'mark', at: 4, price: 59.5, label: 'Quét', tone: 'bear', below: true },
           { kind: 'zone', from: 4, top: 65.5, bottom: 63.5, label: 'FVG', tone: 'bull' },
-          { kind: 'mark', at: 7, price: 64.8, label: 'Vào', tone: 'bull', below: true },
+          { kind: 'mark', at: 7, price: 64.8, label: 'Entry', tone: 'bull', below: true },
         ],
         caption: 'Trong 1 giờ Silver Bullet: quét → FVG → vào khi giá hồi về.',
       },

@@ -148,7 +148,7 @@ export const BASICS_MODULE: CourseModule = {
         annotations: [
           { kind: 'zone', from: 5, top: 61, bottom: 55, label: 'Vùng H4', tone: 'accent' },
           { kind: 'line', price: 60.5, from: 8, to: 10, label: 'CHoCH M15', tone: 'bull', dashed: true },
-          { kind: 'mark', at: 9, price: 56.5, label: 'Vào', tone: 'bull', below: true },
+          { kind: 'mark', at: 9, price: 56.5, label: 'Entry', tone: 'bull', below: true },
           { kind: 'mark', at: 3, price: 74, label: 'Đỉnh H4', tone: 'muted' },
         ],
         caption: 'H4 chọn vùng → M15 chờ CHoCH → cắt lỗ ngắn, mục tiêu xa.',
@@ -180,7 +180,7 @@ export const BASICS_MODULE: CourseModule = {
           { kind: 'zone', from: 2, top: 68, bottom: 60, label: 'Lời +2R', tone: 'bull' },
           { kind: 'zone', from: 2, top: 60, bottom: 56, label: '', tone: 'bear' },
           { kind: 'line', price: 56, from: 2, label: 'Cắt lỗ −1R', tone: 'bear', dashed: true },
-          { kind: 'line', price: 60, from: 2, label: 'Vào', tone: 'accent' },
+          { kind: 'line', price: 60, from: 2, label: 'Entry', tone: 'accent' },
           { kind: 'line', price: 68, from: 2, label: 'Chốt lời', tone: 'bull', dashed: true },
         ],
         caption: 'Mất 1 phần nếu sai, lời 2 phần nếu đúng → R:R 1:2.',

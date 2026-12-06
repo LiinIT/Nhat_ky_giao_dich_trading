@@ -14,6 +14,7 @@ function panelPosition(anchor: DOMRect) {
 }
 
 export function ChartTermTooltip({ tooltip }: { tooltip: ChartTermTooltipState | null }) {
+  if (typeof document === 'undefined') return null;
   return createPortal(
     <AnimatePresence>
       {tooltip && (
