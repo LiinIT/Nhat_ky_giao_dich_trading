@@ -9,6 +9,7 @@ interface ModalProps {
   children: ReactNode;
   footer?: ReactNode;
   wide?: boolean;
+  defaultMaximized?: boolean;
 }
 
 function widthClassOf(isMaximized: boolean, wide: boolean): string {
@@ -18,8 +19,8 @@ function widthClassOf(isMaximized: boolean, wide: boolean): string {
 
 const WINDOW_SPRING = { type: 'spring', stiffness: 420, damping: 32, mass: 0.8 } as const;
 
-export function Modal({ title, onClose, children, footer, wide = false }: ModalProps) {
-  const [isMaximized, setIsMaximized] = useState(false);
+export function Modal({ title, onClose, children, footer, wide = false, defaultMaximized = false }: ModalProps) {
+  const [isMaximized, setIsMaximized] = useState(defaultMaximized);
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
