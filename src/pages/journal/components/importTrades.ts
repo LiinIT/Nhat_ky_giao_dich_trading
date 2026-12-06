@@ -2,6 +2,7 @@ import type { TradeInput, TradeResult, TradeSide } from '../../../types/trade';
 import { parseCsv } from '../../../utils/csv';
 import { parseDecimal } from '../../../utils/number';
 import { classifyExit } from '../../../utils/exitAnalysis';
+import { i18n } from '../../../i18n';
 
 type FieldKey =
   | 'asset' | 'traded_at' | 'trend_small_tf' | 'trend_small' | 'trend_m15' | 'timeframe' | 'result' | 'side'
@@ -97,14 +98,14 @@ function toSide(text: string): TradeSide | null {
 
 function rowToTrade(row: Partial<Record<FieldKey, string>>, accountId: string | null): TradeInput | string {
   const asset = row.asset?.trim().toUpperCase();
-  if (!asset) return 'thiếu Tài sản';
+  if (!asset) return i18n.t('journal.missingAsset');
   const tradedAt = row.traded_at ? parseTradeDate(row.traded_at) : null;
-  if (!tradedAt) return `ngày không hợp lệ "${row.traded_at ?? ''}"`;
+  if (!tradedAt) return i18n.t('journal.invalidDate', { tradedAt: row.traded_at ?? '' });
   const side = row.side ? toSide(row.side) : null;
-  if (!side) return `BUY/SELL không hợp lệ "${row.side ?? ''}"`;
+  if (!side) return i18n.t('journal.invalidBuySell', { side: row.side ?? '' });
   const result = RESULT_ALIASES[row.result?.trim().toLowerCase() ?? ''] ?? 'open';
   const rrAchieved = parseDecimal(row.rr_achieved ?? '');
-  if (result !== 'open' && rrAchieved === null) return 'lệnh đã đóng nhưng thiếu R:R';
+  if (result !== 'open' && rrAchieved === null) return i18n.t('journal.closedTradeMissingR');
   const probability = parseDecimal(row.probability?.replace('%', '') ?? '');
   const legacyTrend = textOrNull(row.trend_m15);
   const entry = parseDecimal(row.entry ?? '');
@@ -158,7 +159,7 @@ export function buildImportPreview(csvText: string, accountId: string | null): I
 
 export function buildImportPreviewFromRows(rows: string[][], accountId: string | null): ImportPreview {
   const [headerRow, ...dataRows] = rows.filter((row) => row.some((cell) => cell.trim() !== ''));
-  if (!headerRow) return { trades: [], errors: ['File trống'], mappedHeaders: [] };
+  if (!headerRow) return { trades: [], errors: [i18n.t('journal.emptyFile')], mappedHeaders: [] };
   const fields = mapHeaders(headerRow);
   const trades: TradeInput[] = [];
   const errors: string[] = [];
@@ -169,7 +170,7 @@ export function buildImportPreviewFromRows(rows: string[][], accountId: string |
       if (field) row[field] = cells[column] ?? '';
     });
     const parsed = rowToTrade(row, accountId);
-    if (typeof parsed === 'string') errors.push(`Dòng ${index + 2}: ${parsed}`);
+    if (typeof parsed === 'string') errors.push(i18n.t('journal.row', { index: index + 2, parsed }));
     else trades.push(parsed);
   });
 

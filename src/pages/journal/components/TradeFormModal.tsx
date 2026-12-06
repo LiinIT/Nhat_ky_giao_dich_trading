@@ -18,6 +18,7 @@ import { TradeAnalysisSection } from './TradeAnalysisSection';
 import { TradeResultSection } from './TradeResultSection';
 import { TradeDisciplineSection } from './TradeDisciplineSection';
 import { TradeNoteSection } from './TradeNoteSection';
+import { i18n } from '../../../i18n';
 
 export type TradeFormMode = { kind: 'create' } | { kind: 'edit'; trade: Trade } | { kind: 'duplicate'; trade: Trade };
 
@@ -26,7 +27,7 @@ interface TradeFormModalProps {
   onClose: () => void;
 }
 
-const TITLES = { create: 'Ghi lệnh mới', edit: 'Sửa lệnh', duplicate: 'Nhân bản lệnh' } as const;
+const TITLES = { create: i18n.t('journal.logNewTrade'), edit: i18n.t('journal.editTrade'), duplicate: i18n.t('journal.duplicateTrade') } as const;
 
 function initialValues(mode: TradeFormMode, defaultAccountId: string): TradeFormValues {
   if (mode.kind === 'edit') return toFormValues(mode.trade, defaultAccountId);
@@ -52,7 +53,7 @@ export function TradeFormModal({ mode, onClose }: TradeFormModalProps) {
 
   const handleFileChange = (nextFile: File | null) => {
     const isTooLarge = nextFile !== null && nextFile.size > MAX_SCREENSHOT_BYTES;
-    setFileError(isTooLarge ? 'Ảnh quá lớn' : null);
+    setFileError(isTooLarge ? i18n.t('journal.imageTooLarge') : null);
     setFile(isTooLarge ? null : nextFile);
   };
 
@@ -73,7 +74,7 @@ export function TradeFormModal({ mode, onClose }: TradeFormModalProps) {
       onClose();
     } catch (error) {
       log.e('[TradeFormModal] submit failed', error);
-      setSubmitError(error instanceof Error ? error.message : 'Lưu thất bại');
+      setSubmitError(error instanceof Error ? error.message : i18n.t('journal.saveFailed'));
     } finally {
       setIsUploading(false);
     }
@@ -90,9 +91,9 @@ export function TradeFormModal({ mode, onClose }: TradeFormModalProps) {
       footer={
         <>
           {submitError && <p className="mr-auto self-center text-sm text-loss">{submitError}</p>}
-          <button className="btn-ghost" onClick={onClose} disabled={isSaving}>Huỷ</button>
+          <button className="btn-ghost" onClick={onClose} disabled={isSaving}>{i18n.t('journal.cancel')}</button>
           <button className="btn-primary" onClick={onSubmit} disabled={isSaving}>
-            {isSaving ? 'Đang lưu...' : 'Lưu lệnh'}
+            {isSaving ? i18n.t('journal.saving') : i18n.t('journal.saveTrade')}
           </button>
         </>
       }

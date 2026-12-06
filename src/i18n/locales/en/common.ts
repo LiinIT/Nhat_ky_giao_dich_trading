@@ -1,3 +1,4 @@
+import { journal } from './journal';
 import type { common as vi } from '../vi/common';
 import type { Translation } from '../../types';
 
@@ -259,5 +260,6 @@ export const common: Translation<typeof vi> = {
     indirectWeak: '{{currency}} weak → USD relatively strong (indirect impact)',
     indirectInverse: 'The opposite (indirect impact)',
   },
+  journal,
   captchaLoadFailed: 'Could not load the captcha',
 };

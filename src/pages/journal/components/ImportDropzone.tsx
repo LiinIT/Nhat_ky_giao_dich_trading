@@ -2,6 +2,7 @@ import { useState, type ChangeEvent, type DragEvent } from 'react';
 import { Loader2, UploadCloud } from 'lucide-react';
 import { ACCEPTED_IMPORT_EXTENSIONS, loadImportFile, type LoadedImportFile } from '../../../utils/importFile';
 import { log } from '../../../lib/logger';
+import { i18n } from '../../../i18n';
 
 interface ImportDropzoneProps {
   onLoaded: (file: LoadedImportFile | null) => void;
@@ -24,7 +25,7 @@ export function ImportDropzone({ onLoaded }: ImportDropzoneProps) {
       onLoaded(loaded);
     } catch (loadError) {
       log.w('[ImportDropzone] load failed', loadError);
-      setError(loadError instanceof Error ? loadError.message : 'Không đọc được file');
+      setError(loadError instanceof Error ? loadError.message : i18n.t('journal.couldNotReadFile'));
       onLoaded(null);
     } finally {
       setIsLoading(false);
@@ -51,8 +52,8 @@ export function ImportDropzone({ onLoaded }: ImportDropzoneProps) {
         }`}
       >
         {isLoading ? <Loader2 className="h-8 w-8 animate-spin text-accent" /> : <UploadCloud className="h-8 w-8 text-accent" />}
-        <span className="font-medium">{fileName || 'Kéo thả hoặc chọn file'}</span>
-        <span className="text-xs text-muted">Báo cáo MT5 (.html, .xlsx) · Nhật ký (.xlsx, .csv, .tsv, .txt)</span>
+        <span className="font-medium">{fileName || i18n.t('journal.dragDropChooseFile')}</span>
+        <span className="text-xs text-muted">{i18n.t('journal.mt5ReportHtmlXlsx')}</span>
         <input
           type="file"
           accept={ACCEPTED_IMPORT_EXTENSIONS}

@@ -2,6 +2,7 @@ import { Landmark } from 'lucide-react';
 import type { TradingAccount } from '../../../types/account';
 import type { AccountFundingPlan, Mt5BalanceInfo } from '../../../utils/mt5Report';
 import { formatSignedMoney } from '../../../utils/format';
+import { i18n } from '../../../i18n';
 
 const RECONCILE_TOLERANCE = 1;
 
@@ -38,14 +39,14 @@ export function Mt5FundingSummary({
   return (
     <div className="space-y-2 rounded-2xl border border-border/70 p-3">
       <p className="flex items-center gap-2 text-xs font-semibold">
-        <Landmark className="h-4 w-4 text-accent" /> Vốn đọc từ báo cáo
+        <Landmark className="h-4 w-4 text-accent" /> {i18n.t('journal.capitalReadFromReport')}
       </p>
       <div className="grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">
         {[
-          ['Vốn ban đầu', money(plan.initialBalance)],
-          ['Nạp thêm', money(deposits)],
-          ['Rút', money(withdrawals)],
-          ['Số dư cuối', money(info.endingBalance)],
+          [i18n.t('journal.initialCapital'), money(plan.initialBalance)],
+          [i18n.t('journal.deposits'), money(deposits)],
+          [i18n.t('journal.withdrawals'), money(withdrawals)],
+          [i18n.t('journal.endingBalance'), money(info.endingBalance)],
         ].map(([label, value]) => (
           <div key={label} className="rounded-xl bg-surface-2/60 p-2">
             <p className="text-[10px] text-muted">{label}</p>
@@ -56,18 +57,18 @@ export function Mt5FundingSummary({
       {difference !== null && (
         <p className={`text-[11px] ${isReconciled ? 'text-profit' : 'text-warn'}`}>
           {isReconciled
-            ? 'Khớp với số dư cuối trong báo cáo.'
-            : `Lệch ${formatSignedMoney(difference, currency)} so với số dư cuối — có thể do lệnh đang mở hoặc báo cáo chưa đủ lịch sử.`}
+            ? i18n.t('journal.matchesEndingBalanceReport')
+            : i18n.t('journal.offFromEndingBalance', { currency: formatSignedMoney(difference, currency) })}
         </p>
       )}
       <label className="flex items-center gap-2 text-xs">
         <input type="checkbox" className="checkbox" checked={isSyncEnabled} onChange={(e) => onSyncChange(e.target.checked)} />
-        Cập nhật vốn ban đầu và nạp/rút cho tài khoản (bỏ qua giao dịch đã có)
+        {i18n.t('journal.updateInitialCapitalDeposits')}
       </label>
       {isSyncEnabled && hasDifferentInitial && (
         <label className="flex items-center gap-2 pl-6 text-xs text-warn">
           <input type="checkbox" className="checkbox" checked={isOverwrite} onChange={(e) => onOverwriteChange(e.target.checked)} />
-          Tài khoản đang ghi vốn {money(account?.initial_balance ?? 0)} — ghi đè bằng {money(plan.initialBalance)}
+          {i18n.t('journal.accountCurrentlyRecordsCapital', { initialBalance: money(account?.initial_balance ?? 0), initialBalance2: money(plan.initialBalance) })}
         </label>
       )}
     </div>

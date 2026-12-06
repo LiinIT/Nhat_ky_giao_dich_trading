@@ -8,7 +8,7 @@ const FLAGS: Record<Language, string> = { vi: '🇻🇳', en: '🇬🇧' };
 
 export function LanguageSwitcher() {
   const { t } = useTranslation();
-  const { language } = useLanguage();
+  const language = useLanguage();
   const chooseLanguage = useChooseLanguage();
   const options: HeaderSelectOption<Language>[] = LANGUAGES.map((value) => ({
     value,

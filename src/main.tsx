@@ -6,7 +6,6 @@ import { queryClient } from './lib/queryClient';
 import { AuthProvider } from './hooks/AuthProvider';
 import { ThemeProvider } from './hooks/theme';
 import { App } from './App';
-import { LanguageRemount } from './i18n/LanguageRemount';
 import './index.css';
 import { registerServiceWorker } from './lib/registerServiceWorker';
 
@@ -17,9 +16,7 @@ if (rootElement) {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <AuthProvider>
-            <LanguageRemount>
-              <App />
-            </LanguageRemount>
+            <App />
           </AuthProvider>
         </ThemeProvider>
       </QueryClientProvider>

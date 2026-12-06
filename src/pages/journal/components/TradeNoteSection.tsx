@@ -5,6 +5,7 @@ import { FormField } from '../../../components/form/FormField';
 import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
 import { useAddOption } from '../../../hooks/useProfile';
 import { MAX_SCREENSHOT_BYTES } from '../../../constants/options';
+import { i18n } from '../../../i18n';
 
 interface SectionProps {
   form: UseFormReturn<TradeFormValues>;
@@ -15,13 +16,15 @@ interface SectionProps {
 }
 
 export function TradeNoteSection({ form, options, hasExistingScreenshot, onFileChange, fileError }: SectionProps) {
+  const screenshotSuffix = hasExistingScreenshot ? i18n.t('journal.imageAttached') : '';
+  const maxScreenshotMb = MAX_SCREENSHOT_BYTES / 1024 / 1024;
   const { register, control } = form;
   const addOption = useAddOption();
 
   return (
     <fieldset className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      <legend className="col-span-full mb-2 text-sm font-semibold text-accent">Tâm lý & ghi chú</legend>
-      <FormField label="Tâm lý" htmlFor="psychology">
+      <legend className="col-span-full mb-2 text-sm font-semibold text-accent">{i18n.t('journal.psychologyNotes')}</legend>
+      <FormField label={i18n.t('journal.psychology')} htmlFor="psychology">
         <ControlledCombobox
           control={control}
           name="psychology"
@@ -32,7 +35,7 @@ export function TradeNoteSection({ form, options, hasExistingScreenshot, onFileC
         />
       </FormField>
       <FormField
-        label={`Ảnh chart (tối đa ${MAX_SCREENSHOT_BYTES / 1024 / 1024}MB)${hasExistingScreenshot ? ' — đã có ảnh' : ''}`}
+        label={i18n.t('journal.chartImageMaxMb', { maxScreenshotMb, screenshotSuffix })}
         htmlFor="screenshot"
         error={fileError ?? undefined}
         className="col-span-1 md:col-span-3"
@@ -45,7 +48,7 @@ export function TradeNoteSection({ form, options, hasExistingScreenshot, onFileC
           onChange={(event) => onFileChange(event.target.files?.[0] ?? null)}
         />
       </FormField>
-      <FormField label="Ghi chú" htmlFor="note" className="col-span-full">
+      <FormField label={i18n.t('journal.note')} htmlFor="note" className="col-span-full">
         <textarea id="note" rows={3} className="input" {...register('note')} />
       </FormField>
     </fieldset>

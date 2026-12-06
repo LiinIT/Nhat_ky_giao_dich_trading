@@ -10,6 +10,7 @@ import { formatDateTime, formatSigned, valueTone } from '../../../utils/format';
 import { buildTradeDetailFields } from './tradeDetailFields';
 import { TradeDetailItem } from './TradeDetailItem';
 import { TradeScreenshot } from './TradeScreenshot';
+import { i18n } from '../../../i18n';
 
 interface TradeDetailModalProps {
   trade: Trade;
@@ -38,15 +39,15 @@ export function TradeDetailModal({ trade, onClose, onEdit, onDuplicate }: TradeD
       footer={
         isConfirmingDelete ? (
           <>
-            <span className="mr-auto self-center text-sm text-loss">Xoá vĩnh viễn lệnh này?</span>
-            <button className="btn-ghost" onClick={() => setIsConfirmingDelete(false)}>Không</button>
-            <button className="btn-danger" onClick={handleDelete} disabled={deleteTrade.isPending}>Xoá</button>
+            <span className="mr-auto self-center text-sm text-loss">{i18n.t('journal.permanentlyDeleteTrade')}</span>
+            <button className="btn-ghost" onClick={() => setIsConfirmingDelete(false)}>{i18n.t('journal.no')}</button>
+            <button className="btn-danger" onClick={handleDelete} disabled={deleteTrade.isPending}>{i18n.t('journal.delete')}</button>
           </>
         ) : (
           <>
-            <button className="btn-danger mr-auto" onClick={() => setIsConfirmingDelete(true)}>Xoá</button>
-            <button className="btn-ghost" onClick={onDuplicate}>Nhân bản</button>
-            <button className="btn-primary" onClick={onEdit}>Sửa</button>
+            <button className="btn-danger mr-auto" onClick={() => setIsConfirmingDelete(true)}>{i18n.t('journal.delete')}</button>
+            <button className="btn-ghost" onClick={onDuplicate}>{i18n.t('journal.duplicate')}</button>
+            <button className="btn-primary" onClick={onEdit}>{i18n.t('journal.edit')}</button>
           </>
         )
       }
@@ -60,7 +61,7 @@ export function TradeDetailModal({ trade, onClose, onEdit, onDuplicate }: TradeD
         <div className="min-w-0">
           {trade.needs_review && (
             <p className="mb-3 rounded-2xl bg-warn/10 px-3 py-2 text-xs text-warn">
-              Lệnh nhập từ MT5{trade.external_ticket ? ` (#${trade.external_ticket})` : ''} — bấm Sửa để bổ sung thông tin. Lưu xong sẽ bỏ đánh dấu.
+              {i18n.t('journal.tradeImportedFromMt5')}{trade.external_ticket ? ` (#${trade.external_ticket})` : ''} {i18n.t('journal.clickEditFillDetails')}
             </p>
           )}
           <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -88,7 +89,7 @@ export function TradeDetailModal({ trade, onClose, onEdit, onDuplicate }: TradeD
 
           {trade.note && (
             <div className="mt-4">
-              <p className="text-xs text-muted">Ghi chú</p>
+              <p className="text-xs text-muted">{i18n.t('journal.note')}</p>
               <p className="mt-1 whitespace-pre-wrap rounded-md bg-surface-2 p-3 text-sm">{trade.note}</p>
             </div>
           )}

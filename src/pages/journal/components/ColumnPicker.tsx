@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState, type RefObject } from 'react';
 import { blurActiveElement, useOutsideClick } from '../../../hooks/useOutsideClick';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { TradeColumn } from './tradeColumns';
+import { i18n } from '../../../i18n';
 
 interface ColumnPickerProps {
   columns: TradeColumn[];
@@ -23,7 +24,7 @@ export function ColumnPicker({ columns, visibleIds, onToggle, onReset }: ColumnP
   return (
     <div ref={containerRef} className="relative">
       <button className="btn-ghost" onClick={() => setIsOpen(!isOpen)}>
-        Cột hiển thị ({visibleIds.length})
+        {i18n.t('journal.visibleColumns', { count: visibleIds.length })}
       </button>
       <AnimatePresence>
       {isOpen && (
@@ -45,7 +46,7 @@ export function ColumnPicker({ columns, visibleIds, onToggle, onReset }: ColumnP
               ))}
             </div>
             <button className="mt-2 w-full text-xs text-accent hover:underline" onClick={onReset}>
-              Khôi phục mặc định
+              {i18n.t('journal.resetDefault')}
             </button>
           </motion.div>
         </>

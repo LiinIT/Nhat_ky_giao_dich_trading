@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { ExternalLink, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { i18n } from '../../../i18n';
 
 interface TradeScreenshotLightboxProps {
   url: string;
@@ -25,7 +26,7 @@ export function TradeScreenshotLightbox({ url, onClose }: TradeScreenshotLightbo
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label="Ảnh chart phóng to"
+      aria-label={i18n.t('journal.enlargedChartImage')}
       className="fixed inset-0 z-[60] flex flex-col bg-black/90"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -34,12 +35,12 @@ export function TradeScreenshotLightbox({ url, onClose }: TradeScreenshotLightbo
       <div className="flex items-center justify-end gap-2 p-3 text-xs text-white">
         <button type="button" className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 hover:bg-white/20" onClick={() => setIsZoomed(!isZoomed)}>
           {isZoomed ? <ZoomOut className="h-3.5 w-3.5" /> : <ZoomIn className="h-3.5 w-3.5" />}
-          {isZoomed ? 'Vừa màn hình' : 'Kích thước gốc'}
+          {isZoomed ? i18n.t('journal.fitScreen') : i18n.t('journal.originalSize')}
         </button>
         <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 hover:bg-white/20">
-          <ExternalLink className="h-3.5 w-3.5" /> Mở tab mới
+          <ExternalLink className="h-3.5 w-3.5" /> {i18n.t('journal.openNewTab')}
         </a>
-        <button type="button" className="rounded-full bg-white/10 p-1.5 hover:bg-white/20" onClick={onClose} aria-label="Đóng">
+        <button type="button" className="rounded-full bg-white/10 p-1.5 hover:bg-white/20" onClick={onClose} aria-label={i18n.t('journal.close')}>
           <X className="h-4 w-4" />
         </button>
       </div>
@@ -49,7 +50,7 @@ export function TradeScreenshotLightbox({ url, onClose }: TradeScreenshotLightbo
       >
         <img
           src={url}
-          alt="Ảnh chart"
+          alt={i18n.t('journal.chartImage')}
           onClick={() => setIsZoomed(!isZoomed)}
           className={isZoomed ? 'max-w-none cursor-zoom-out' : 'max-h-full max-w-full cursor-zoom-in object-contain'}
         />

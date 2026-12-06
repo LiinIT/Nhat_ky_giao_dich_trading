@@ -4,6 +4,7 @@ import type { OptionLists } from '../../../types/profile';
 import { FormField } from '../../../components/form/FormField';
 import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
 import { useAddOption } from '../../../hooks/useProfile';
+import { i18n } from '../../../i18n';
 
 interface TrendInputProps {
   form: UseFormReturn<TradeFormValues>;
@@ -32,7 +33,7 @@ export function TrendInput({ form, options, label, timeframeName, trendName }: T
           control={form.control}
           name={trendName}
           options={options.trends}
-          placeholder="Xu hướng"
+          placeholder={i18n.t('journal.trend')}
           allowCreate
           onCreate={(value) => addOption('trends', value)}
         />

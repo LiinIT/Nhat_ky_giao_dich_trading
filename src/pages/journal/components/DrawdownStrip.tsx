@@ -1,13 +1,14 @@
 import type { TradeStats } from '../../../utils/stats';
 import { formatPercent, formatSigned, valueTone } from '../../../utils/format';
+import { i18n } from '../../../i18n';
 
 export function DrawdownStrip({ stats }: { stats: TradeStats }) {
   const items = [
-    { label: 'Tổng R', value: formatSigned(stats.totalR, 'R'), tone: valueTone(stats.totalR) },
+    { label: i18n.t('journal.totalR'), value: formatSigned(stats.totalR, 'R'), tone: valueTone(stats.totalR) },
     { label: 'Win rate', value: formatPercent(stats.winRate), tone: 'text-text' },
-    { label: 'DD hiện tại', value: formatSigned(stats.currentDrawdownR, 'R'), tone: stats.currentDrawdownR < 0 ? 'text-loss' : 'text-muted' },
+    { label: i18n.t('journal.currentDd'), value: formatSigned(stats.currentDrawdownR, 'R'), tone: stats.currentDrawdownR < 0 ? 'text-loss' : 'text-muted' },
     { label: 'Max DD', value: formatSigned(stats.maxDrawdownR, 'R'), tone: 'text-loss' },
-    { label: 'Chuỗi thua dài nhất', value: String(stats.longestLossStreak), tone: 'text-warn' },
+    { label: i18n.t('journal.longestLosingStreak'), value: String(stats.longestLossStreak), tone: 'text-warn' },
   ];
 
   return (

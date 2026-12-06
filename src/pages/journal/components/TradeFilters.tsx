@@ -3,6 +3,7 @@ import type { TradeResult, TradeSide } from '../../../types/trade';
 import { TRADE_RESULTS } from '../../../constants/options';
 import { resultLabel } from '../../../i18n/labels';
 import { Combobox } from '../../../components/form/Combobox';
+import { i18n } from '../../../i18n';
 
 const resultOptions = () => TRADE_RESULTS.map((value) => ({ value, label: resultLabel(value) }));
 const SIDE_OPTIONS = [
@@ -35,24 +36,24 @@ export function TradeFilters({ value, onChange, searchInputRef }: TradeFiltersPr
       <input
         ref={searchInputRef}
         className="input w-44"
-        placeholder="Tìm tài sản, ghi chú..."
+        placeholder={i18n.t('journal.searchAssetNote')}
         value={value.search}
         onChange={(e) => set('search', e.target.value)}
       />
       <div className="w-36">
-        <Combobox value={value.result} onChange={(next) => set('result', next as TradeResult | '')} options={resultOptions()} placeholder="Mọi kết quả" />
+        <Combobox value={value.result} onChange={(next) => set('result', next as TradeResult | '')} options={resultOptions()} placeholder={i18n.t('journal.allResults')} />
       </div>
       <div className="w-32">
         <Combobox value={value.side} onChange={(next) => set('side', next as TradeSide | '')} options={SIDE_OPTIONS} placeholder="BUY + SELL" />
       </div>
-      <input type="date" className="input w-40" value={value.fromDate} onChange={(e) => set('fromDate', e.target.value)} aria-label="Từ ngày" />
-      <input type="date" className="input w-40" value={value.toDate} onChange={(e) => set('toDate', e.target.value)} aria-label="Đến ngày" />
+      <input type="date" className="input w-40" value={value.fromDate} onChange={(e) => set('fromDate', e.target.value)} aria-label={i18n.t('journal.fromDate')} />
+      <input type="date" className="input w-40" value={value.toDate} onChange={(e) => set('toDate', e.target.value)} aria-label={i18n.t('journal.date')} />
       <label className="flex items-center gap-1.5 text-xs text-muted">
         <input type="checkbox" className="checkbox" checked={value.needsReviewOnly} onChange={(e) => set('needsReviewOnly', e.target.checked)} />
-        Cần bổ sung
+        {i18n.t('journal.needsReview')}
       </label>
       <button className="text-xs text-muted hover:text-text" onClick={() => onChange(EMPTY_FILTERS)}>
-        Xoá lọc
+        {i18n.t('journal.clearFilters')}
       </button>
     </div>
   );

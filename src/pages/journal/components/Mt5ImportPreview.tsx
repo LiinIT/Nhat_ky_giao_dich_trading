@@ -7,6 +7,7 @@ import { buildMt5Preview, parseBalanceInfo, planAccountFunding, SERVER_TIME_ZONE
 import { useAccounts } from '../../../hooks/useAccounts';
 import { Mt5FundingSummary } from './Mt5FundingSummary';
 import { formatSigned, valueTone } from '../../../utils/format';
+import { i18n } from '../../../i18n';
 
 const ZONE_STORAGE_KEY = 'mt5-server-zone';
 
@@ -57,25 +58,25 @@ export function Mt5ImportPreview({ rows, accountId, onTradesChange, onFundingCha
   return (
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <FormField label="Giờ server của broker">
+        <FormField label={i18n.t('journal.brokerServerTime')}>
           <Combobox value={serverTimeZone} onChange={handleZone} options={SERVER_TIME_ZONES} allowClear={false} />
         </FormField>
         <label className="flex items-center gap-2 self-end pb-2.5 text-sm">
           <input type="checkbox" className="checkbox" checked={stripSymbolSuffix} onChange={(e) => setStripSymbolSuffix(e.target.checked)} />
-          Bỏ hậu tố symbol (XAUUSDm → XAUUSD)
+          {i18n.t('journal.stripSymbolSuffixXauusdm')}
         </label>
       </div>
-      {!accountId && <p className="text-xs text-warn">Chọn tài khoản MT5 ở trên để xem trước.</p>}
+      {!accountId && <p className="text-xs text-warn">{i18n.t('journal.chooseMt5AccountAbove')}</p>}
       {preview && (
         <div className="space-y-2 rounded-2xl bg-surface-2/60 p-3">
           <p className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1 text-profit"><CheckCircle2 className="h-4 w-4" /> {preview.trades.length} lệnh trong file</span>
-            <span className={valueTone(preview.totalPnl)}>PnL ròng {formatSigned(preview.totalPnl)}</span>
+            <span className="inline-flex items-center gap-1 text-profit"><CheckCircle2 className="h-4 w-4" /> {i18n.t('journal.tradesFile', { count: preview.trades.length })}</span>
+            <span className={valueTone(preview.totalPnl)}>{i18n.t('journal.netPnl', { totalPnl: formatSigned(preview.totalPnl) })}</span>
           </p>
           {preview.withoutR > 0 && (
             <p className="flex items-start gap-1.5 text-xs text-warn">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              {preview.withoutR} lệnh không tính được R (không có SL hoặc SL đã dời). Cần nhập R:R sau khi nhập.
+              {i18n.t('journal.tradesHaveNoComputable', { withoutR: preview.withoutR })}
             </p>
           )}
           {fundingPlan && (
@@ -90,7 +91,7 @@ export function Mt5ImportPreview({ rows, accountId, onTradesChange, onFundingCha
               onOverwriteChange={setIsOverwrite}
             />
           )}
-          <p className="text-xs text-muted">Lệnh được đánh dấu “Cần bổ sung”. PnL đã gồm hoa hồng và phí qua đêm; kiểu thoát lệnh được tự xác định.</p>
+          <p className="text-xs text-muted">{i18n.t('journal.tradesFlaggedNeedsReview')}</p>
         </div>
       )}
     </div>

@@ -23,6 +23,7 @@ import { exportTradesCsv } from './components/exportTradesCsv';
 import { RiskAlert } from '../../components/RiskAlert';
 import { ImportTradesModal } from './components/ImportTradesModal';
 import { DedupeModal } from './components/DedupeModal';
+import { i18n } from '../../i18n';
 
 const PAGE_SIZE = 10;
 const COLUMN_STORAGE_KEY = 'journal-columns-v2';
@@ -91,18 +92,18 @@ export function JournalPage() {
   return (
     <>
       <PageHeader
-        title="Nhật ký lệnh"
-        subtitle="Click vào một dòng để xem chi tiết lệnh"
+        title={i18n.t('journal.tradeJournal')}
+        subtitle={i18n.t('journal.clickRowSeeTrade')}
         actions={
           <>
             <button className="btn-ghost" onClick={() => setModal({ kind: 'dedupe' })} disabled={!trades.length}>
-              <CopyX className="h-4 w-4" /> Dọn trùng
+              <CopyX className="h-4 w-4" /> {i18n.t('journal.removeDuplicates')}
             </button>
-            <button className="btn-ghost" onClick={() => setModal({ kind: 'import' })}><Upload className="h-4 w-4" /> Nhập CSV</button>
+            <button className="btn-ghost" onClick={() => setModal({ kind: 'import' })}><Upload className="h-4 w-4" /> {i18n.t('journal.importCsv')}</button>
             <button className="btn-ghost" onClick={() => exportTradesCsv(numberedRows.map((row) => row.trade))} disabled={!numberedRows.length}>
-              <Download className="h-4 w-4" /> Xuất CSV
+              <Download className="h-4 w-4" /> {i18n.t('journal.exportCsv')}
             </button>
-            <button className="btn-primary" onClick={() => setModal({ kind: 'form', mode: { kind: 'create' } })}><Plus className="h-4 w-4" /> Ghi lệnh</button>
+            <button className="btn-primary" onClick={() => setModal({ kind: 'form', mode: { kind: 'create' } })}><Plus className="h-4 w-4" /> {i18n.t('journal.logTrade')}</button>
           </>
         }
       />
@@ -116,10 +117,10 @@ export function JournalPage() {
           {needsReviewCount > 0 && !filters.needsReviewOnly && (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-warn/10 px-4 py-2.5 text-sm text-warn">
               <span className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4" /> {needsReviewCount} lệnh nhập từ MT5 cần bổ sung xu hướng, tâm lý, setup...
+                <AlertTriangle className="h-4 w-4" /> {i18n.t('journal.tradesImportedFromMt5', { needsReviewCount })}
               </span>
               <button className="btn-ghost px-3 py-1 text-xs" onClick={() => handleFiltersChange({ ...filters, needsReviewOnly: true })}>
-                Xem các lệnh này
+                {i18n.t('journal.showTheseTrades')}
               </button>
             </div>
           )}
@@ -135,7 +136,7 @@ export function JournalPage() {
                 <Pagination page={currentPage} pageSize={PAGE_SIZE} total={numberedRows.length} onChange={changePage} />
               </>
             ) : (
-              <EmptyState message={trades.length ? 'Không có lệnh khớp bộ lọc' : 'Chưa có lệnh nào'} />
+              <EmptyState message={trades.length ? i18n.t('journal.noTradesMatchFilters') : i18n.t('journal.noTradesYet')} />
             )}
           </Card>
         </>

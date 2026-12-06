@@ -1,3 +1,4 @@
+import { journal } from './journal';
 export const common = {
   appName: 'Nhật ký giao dịch',
   nav: {
@@ -256,5 +257,6 @@ export const common = {
     indirectWeak: '{{currency}} yếu → USD tương đối mạnh (tác động gián tiếp)',
     indirectInverse: 'Ngược lại (tác động gián tiếp)',
   },
+  journal,
   captchaLoadFailed: 'Không tải được captcha',
 };

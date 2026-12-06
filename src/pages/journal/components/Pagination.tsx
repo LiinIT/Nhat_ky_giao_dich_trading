@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { log } from '../../../lib/logger';
 import { pageItems } from '../../../utils/pagination';
+import { i18n } from '../../../i18n';
 
 interface PaginationProps {
   page: number;
@@ -13,7 +14,7 @@ export function Pagination({ page, pageSize, total, onChange }: PaginationProps)
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const firstRow = (page - 1) * pageSize + 1;
   const lastRow = Math.min(page * pageSize, total);
-  if (pageCount <= 1) return <p className="mt-3 text-xs text-muted">{total} lệnh</p>;
+  if (pageCount <= 1) return <p className="mt-3 text-xs text-muted">{i18n.t('journal.trades', { total })}</p>;
 
   const goTo = (next: number) => {
     log.d(`[Pagination] page ${page} → ${next}`);
@@ -21,12 +22,12 @@ export function Pagination({ page, pageSize, total, onChange }: PaginationProps)
   };
 
   return (
-    <nav aria-label="Phân trang" className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+    <nav aria-label={i18n.t('journal.pagination')} className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
       <span>
-        {firstRow}–{lastRow} / {total} lệnh
+        {i18n.t('journal.trades2', { firstRow, lastRow, total })}
       </span>
       <div className="flex items-center gap-1">
-        <button className="btn-ghost px-2 py-1" disabled={page === 1} onClick={() => goTo(page - 1)} aria-label="Trang trước">
+        <button className="btn-ghost px-2 py-1" disabled={page === 1} onClick={() => goTo(page - 1)} aria-label={i18n.t('journal.previousPage')}>
           <ChevronLeft className="h-4 w-4" />
         </button>
         {pageItems(page, pageCount).map((item, position) =>

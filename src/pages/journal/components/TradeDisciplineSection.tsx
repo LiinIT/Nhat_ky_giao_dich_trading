@@ -8,6 +8,7 @@ import { ChipMultiSelect } from '../../../components/form/ChipMultiSelect';
 import { FormField } from '../../../components/form/FormField';
 import { findNearbyHighImpactEvents } from '../../../utils/newsTiming';
 import { formatDateTime } from '../../../utils/format';
+import { i18n } from '../../../i18n';
 
 interface SectionProps {
   form: UseFormReturn<TradeFormValues>;
@@ -26,8 +27,8 @@ export function TradeDisciplineSection({ form, rules, news }: SectionProps) {
 
   return (
     <fieldset className="grid gap-3">
-      <legend className="mb-2 text-sm font-semibold text-accent">Kỷ luật & tin tức</legend>
-      <FormField label={rules.length ? `Quy tắc đã tuân thủ (${followed.length}/${rules.length})` : 'Quy tắc đã tuân thủ'}>
+      <legend className="mb-2 text-sm font-semibold text-accent">{i18n.t('journal.disciplineNews')}</legend>
+      <FormField label={rules.length ? i18n.t('journal.rulesFollowed', { count: followed.length, count2: rules.length }) : i18n.t('journal.rulesFollowed2')}>
         {rules.length ? (
           <Controller
             control={control}
@@ -37,17 +38,17 @@ export function TradeDisciplineSection({ form, rules, news }: SectionProps) {
             )}
           />
         ) : (
-          <p className="text-xs text-muted">Chưa có quy tắc. Thêm ở trang Phân tích & Kiểm kê → Checklist.</p>
+          <p className="text-xs text-muted">{i18n.t('journal.noRulesYetAdd')}</p>
         )}
       </FormField>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" className="checkbox" {...register('is_news_trade')} />
-        Lệnh giao dịch theo tin / gần giờ ra tin
+        {i18n.t('journal.newsTradeCloseNews')}
       </label>
       {nearbyEvents.length > 0 && (
         <div className="flex items-start gap-2 rounded-2xl bg-warn/10 px-3 py-2 text-xs text-warn">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          <span>Có tin quan trọng trong ±30 phút:{' '}
+          <span>{i18n.t('journal.importantNewsWithin30')}{' '}
           {nearbyEvents.map((event) => `${event.currency} ${event.title} (${formatDateTime(event.published_at)})`).join(' · ')}</span>
         </div>
       )}

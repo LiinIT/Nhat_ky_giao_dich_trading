@@ -3,6 +3,7 @@ import type { Trade } from '../../../types/trade';
 import { useAccounts } from '../../../hooks/useAccounts';
 import { ExitTypeBadge, ResultBadge } from '../../../components/Badges';
 import { formatDateTime, formatPrice, formatSigned, formatSignedMoney, valueTone } from '../../../utils/format';
+import { i18n } from '../../../i18n';
 
 interface ResultFactsProps {
   trade: Trade;
@@ -13,20 +14,20 @@ export function ResultFacts({ trade, onEdit }: ResultFactsProps) {
   const { data: accounts = [] } = useAccounts();
   const currency = accounts.find((account) => account.id === trade.account_id)?.currency ?? 'USD';
   const flags = [
-    trade.hit_2r && 'Chạm 2R',
-    trade.hit_3r && 'Chạm 3R',
-    trade.moved_entry_at_1_5r && 'Đã kéo SL về entry',
+    trade.hit_2r && i18n.t('journal.hit2r'),
+    trade.hit_3r && i18n.t('journal.hit3r'),
+    trade.moved_entry_at_1_5r && i18n.t('journal.slMovedEntry'),
   ].filter(Boolean) as string[];
 
   const facts = [
-    { label: 'Kết quả', value: <ResultBadge result={trade.result} /> },
-    { label: 'Kiểu thoát', value: <ExitTypeBadge exitType={trade.exit_type} /> },
-    { label: 'Giá thoát', value: formatPrice(trade.exit_price) },
-    { label: 'Thời gian đóng', value: formatDateTime(trade.closed_at) },
+    { label: i18n.t('journal.result'), value: <ResultBadge result={trade.result} /> },
+    { label: i18n.t('journal.exitType'), value: <ExitTypeBadge exitType={trade.exit_type} /> },
+    { label: i18n.t('journal.exitPrice'), value: formatPrice(trade.exit_price) },
+    { label: i18n.t('journal.closeTime'), value: formatDateTime(trade.closed_at) },
     { label: 'PnL', value: <span className={valueTone(trade.pnl)}>{formatSignedMoney(trade.pnl, currency)}</span> },
     {
-      label: 'R:R đạt',
-      value: trade.rr_achieved === null ? <span className="text-warn">Chưa xác định</span> : <span className={valueTone(trade.rr_achieved)}>{formatSigned(trade.rr_achieved, 'R')}</span>,
+      label: i18n.t('journal.rRAchieved'),
+      value: trade.rr_achieved === null ? <span className="text-warn">{i18n.t('journal.unknown')}</span> : <span className={valueTone(trade.rr_achieved)}>{formatSigned(trade.rr_achieved, 'R')}</span>,
     },
   ];
 
@@ -34,10 +35,10 @@ export function ResultFacts({ trade, onEdit }: ResultFactsProps) {
     <div className="col-span-full rounded-2xl bg-surface-2/50 p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-xs text-muted">
-          <Lock className="h-3.5 w-3.5" /> Đã xảy ra · lấy từ báo cáo MT5{trade.external_ticket ? ` #${trade.external_ticket}` : ''}
+          <Lock className="h-3.5 w-3.5" /> {i18n.t('journal.happenedFromMt5Report')}{trade.external_ticket ? ` #${trade.external_ticket}` : ''}
         </p>
         <button type="button" onClick={onEdit} className="inline-flex items-center gap-1 text-xs text-accent hover:underline">
-          <PencilLine className="h-3.5 w-3.5" /> Sửa
+          <PencilLine className="h-3.5 w-3.5" /> {i18n.t('journal.edit')}
         </button>
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">

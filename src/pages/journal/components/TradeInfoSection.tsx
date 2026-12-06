@@ -5,6 +5,7 @@ import type { TradingAccount } from '../../../types/account';
 import { FormField } from '../../../components/form/FormField';
 import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
 import { useAddOption } from '../../../hooks/useProfile';
+import { i18n } from '../../../i18n';
 
 interface SectionProps {
   form: UseFormReturn<TradeFormValues>;
@@ -12,7 +13,7 @@ interface SectionProps {
   accounts: TradingAccount[];
 }
 
-const INVALID_NUMBER = 'Số không hợp lệ';
+const INVALID_NUMBER = i18n.t('journal.invalidNumber');
 const SIDE_OPTIONS = [
   { value: 'buy', label: 'BUY' },
   { value: 'sell', label: 'SELL' },
@@ -27,11 +28,11 @@ export function TradeInfoSection({ form, options, accounts }: SectionProps) {
 
   return (
     <fieldset className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      <legend className="col-span-full mb-2 text-sm font-semibold text-accent">Thông tin lệnh</legend>
-      <FormField label="Tài khoản" htmlFor="account_id">
-        <ControlledCombobox control={control} name="account_id" id="account_id" options={accountOptions} placeholder="— Không gán —" />
+      <legend className="col-span-full mb-2 text-sm font-semibold text-accent">{i18n.t('journal.tradeInfo')}</legend>
+      <FormField label={i18n.t('journal.account')} htmlFor="account_id">
+        <ControlledCombobox control={control} name="account_id" id="account_id" options={accountOptions} placeholder={i18n.t('journal.unassigned')} />
       </FormField>
-      <FormField label="Tài sản *" htmlFor="asset" error={errors.asset?.message}>
+      <FormField label={i18n.t('journal.asset')} htmlFor="asset" error={errors.asset?.message}>
         <ControlledCombobox
           control={control}
           name="asset"
@@ -40,16 +41,16 @@ export function TradeInfoSection({ form, options, accounts }: SectionProps) {
           allowCreate
           transform={toUpper}
           onCreate={(value) => addOption('assets', value)}
-          rules={{ required: 'Bắt buộc' }}
+          rules={{ required: i18n.t('journal.required') }}
         />
       </FormField>
-      <FormField label="Ngày giờ *" htmlFor="traded_at">
+      <FormField label={i18n.t('journal.dateTime')} htmlFor="traded_at">
         <input id="traded_at" type="datetime-local" className="input" {...register('traded_at', { required: true })} />
       </FormField>
       <FormField label="BUY/SELL *" htmlFor="side">
         <ControlledCombobox control={control} name="side" id="side" options={SIDE_OPTIONS} allowClear={false} />
       </FormField>
-      <FormField label="TF vào lệnh" htmlFor="timeframe">
+      <FormField label={i18n.t('journal.entryTf')} htmlFor="timeframe">
         <ControlledCombobox
           control={control}
           name="timeframe"
