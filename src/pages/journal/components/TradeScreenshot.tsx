@@ -1,15 +1,37 @@
+import { useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import { Maximize2 } from 'lucide-react';
 import { useScreenshotUrl } from '../../../hooks/useScreenshotUrl';
-import { ErrorState, LoadingState } from '../../../components/StateViews';
+import { ErrorState } from '../../../components/StateViews';
+import { log } from '../../../lib/logger';
+import { TradeScreenshotLightbox } from './TradeScreenshotLightbox';
 
 export function TradeScreenshot({ path }: { path: string }) {
   const { data: url, isLoading, error } = useScreenshotUrl(path);
+  const [isOpen, setIsOpen] = useState(false);
 
-  if (isLoading) return <LoadingState label="Đang tải ảnh..." />;
+  if (isLoading) return <div className="aspect-video w-full animate-pulse rounded-2xl bg-surface-2" aria-label="Đang tải ảnh..." />;
   if (error || !url) return <ErrorState error={error} />;
 
+  const open = () => {
+    log.d(`[TradeScreenshot] open lightbox path=${path}`);
+    setIsOpen(true);
+  };
+
   return (
-    <a href={url} target="_blank" rel="noreferrer" className="mt-4 block">
-      <img src={url} alt="Ảnh chart" className="max-h-[420px] w-full rounded-2xl border border-border object-contain" />
-    </a>
+    <>
+      <button
+        type="button"
+        onClick={open}
+        className="group relative block w-full overflow-hidden rounded-2xl bg-black/30 ring-1 ring-border/60 transition hover:ring-accent/60"
+        aria-label="Phóng to ảnh chart"
+      >
+        <img src={url} alt="Ảnh chart" className="mx-auto max-h-[60vh] w-full object-contain" />
+        <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-[11px] text-white opacity-0 transition-opacity group-hover:opacity-100">
+          <Maximize2 className="h-3 w-3" /> Phóng to
+        </span>
+      </button>
+      <AnimatePresence>{isOpen && <TradeScreenshotLightbox url={url} onClose={() => setIsOpen(false)} />}</AnimatePresence>
+    </>
   );
 }
