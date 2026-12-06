@@ -34,7 +34,7 @@ function Metric({ label, value, tone = 'text-text', delta, deltaSuffix = '' }: M
   );
 }
 
-export function MonthlySummary({ trades }: { trades: Trade[] }) {
+export function MonthlySummary({ trades, className = '' }: { trades: Trade[]; className?: string }) {
   const { selectedAccountId } = useAccountFilter();
   const { data: accounts = [] } = useAccounts();
   const currency = accounts.find((account) => account.id === selectedAccountId)?.currency ?? 'USD';
@@ -52,6 +52,7 @@ export function MonthlySummary({ trades }: { trades: Trade[] }) {
 
   return (
     <Card
+      className={className}
       title="Thống kê tháng"
       actions={
         <div className="flex items-center gap-1">

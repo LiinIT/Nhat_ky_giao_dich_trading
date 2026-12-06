@@ -8,12 +8,13 @@ import { EmptyState } from '../../../components/StateViews';
 import { formatDateTime, formatPrice } from '../../../utils/format';
 import { TradeOutcome } from '../../../components/TradeOutcome';
 
-export function RecentTrades({ trades }: { trades: Trade[] }) {
+export function RecentTrades({ trades, className = '' }: { trades: Trade[]; className?: string }) {
   const { data: accounts = [] } = useAccounts();
   const accountNameById = new Map(accounts.map((account) => [account.id, account.name]));
 
   return (
     <Card
+      className={className}
       title="5 lệnh gần nhất"
       actions={
         <Link to="/journal" className="inline-flex items-center gap-1 text-xs text-accent hover:underline">

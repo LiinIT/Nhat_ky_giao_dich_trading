@@ -17,13 +17,14 @@ function barTone(value: number): string {
   return value >= 60 ? 'bg-warn' : 'bg-loss';
 }
 
-export function DisciplineScoreCard({ trades }: { trades: Trade[] }) {
+export function DisciplineScoreCard({ trades, className = '' }: { trades: Trade[]; className?: string }) {
   const limits = useRiskLimits();
   const result = useMemo(() => disciplineScore(trades, limits), [trades, limits]);
   const level = result ? disciplineLevel(result.score) : null;
 
   return (
     <Card
+      className={className}
       title="Điểm kỷ luật"
       actions={
         <Link to="/analysis" className="inline-flex items-center gap-1 text-xs text-accent hover:underline">
