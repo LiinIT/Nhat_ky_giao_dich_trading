@@ -66,7 +66,7 @@ export function EconomicEventRow({ event, now, isAiUnlocked, review, onReview }:
       <td className="py-2.5 pr-3 align-top">
         <PriorityChip priority={eventPriority(event, isAiUnlocked)} />
       </td>
-      <td className="py-2.5 align-top">
+      <td className="whitespace-nowrap py-2.5 pl-2 pr-5 align-top">
         <ReviewCell item={event} review={review} onReview={onReview} />
       </td>
     </tr>

@@ -27,7 +27,7 @@ export function ArticleList({ items, reviewsByNewsId, onReview }: NewsListProps)
               {article.summary && <p className="mt-1 line-clamp-2 text-xs text-muted">{article.summary}</p>}
               <p className="mt-1 text-xs text-muted">{article.source} · {formatDateTime(article.published_at)}</p>
             </div>
-            <div className="flex shrink-0 items-start gap-3 sm:w-72 sm:justify-end">
+            <div className="flex shrink-0 items-start gap-3 pr-2 sm:w-72 sm:justify-end">
               <NewsImpact item={article} isAiUnlocked={isUnlocked} />
               <ReviewCell item={article} review={reviewsByNewsId.get(article.id)} onReview={onReview} />
             </div>
