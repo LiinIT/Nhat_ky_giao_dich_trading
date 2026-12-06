@@ -3,6 +3,7 @@ import type { Trade } from '../../../types/trade';
 import { excursionSummary } from '../../../utils/stats';
 import { Card } from '../../../components/Card';
 import { formatNumber } from '../../../utils/format';
+import { i18n } from '../../../i18n';
 
 const MIN_SAMPLE = 5;
 
@@ -24,13 +25,13 @@ export function ExcursionCard({ trades }: { trades: Trade[] }) {
   return (
     <Card title="MAE / MFE">
       <div className="grid grid-cols-2 gap-2">
-        <Metric label="MAE TB lệnh thắng" value={summary.avgMaeWinners} hint="SL có thể đặt chặt hơn mức này" />
-        <Metric label="MFE TB lệnh thắng" value={summary.avgMfeWinners} hint={`R đạt TB: ${formatNumber(summary.avgRWinners)}R`} />
-        <Metric label="Lợi nhuận bỏ lỡ TB" value={leftOnTable} hint="MFE − R đạt của lệnh thắng" />
-        <Metric label="MFE TB lệnh thua" value={summary.avgMfeLosers} hint="Lệnh thua từng có lãi bao nhiêu" />
+        <Metric label={i18n.t('analysis.avgMaeWinners')} value={summary.avgMaeWinners} hint={i18n.t('analysis.slCouldTighterThan')} />
+        <Metric label={i18n.t('analysis.avgMfeWinners')} value={summary.avgMfeWinners} hint={i18n.t('analysis.avgRAchievedR', { avgRWinners: formatNumber(summary.avgRWinners) })} />
+        <Metric label={i18n.t('analysis.avgProfitLeftTable')} value={leftOnTable} hint={i18n.t('analysis.mfeRAchievedWinners')} />
+        <Metric label={i18n.t('analysis.avgMfeLosers')} value={summary.avgMfeLosers} hint={i18n.t('analysis.howFarLosingTrades')} />
       </div>
       {summary.sampleSize < MIN_SAMPLE && (
-        <p className="mt-3 text-xs text-muted">Mới có {summary.sampleSize} lệnh nhập MAE/MFE. Cần ≥ {MIN_SAMPLE} để số liệu có ý nghĩa.</p>
+        <p className="mt-3 text-xs text-muted">{i18n.t('analysis.onlyTradesHaveMae', { sampleSize: summary.sampleSize, minSample: MIN_SAMPLE })}</p>
       )}
     </Card>
   );

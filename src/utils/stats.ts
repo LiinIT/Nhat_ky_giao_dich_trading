@@ -1,5 +1,6 @@
 import type { Trade } from '../types/trade';
 import { currentIntlLocale } from '../i18n';
+import { i18n } from '../i18n';
 
 export interface TradeStats {
   totalTrades: number;
@@ -251,16 +252,16 @@ export function excursionSummary(trades: Trade[]): ExcursionSummary {
 }
 
 export function complianceKey(trade: Trade): string {
-  if (!trade.rules_total) return '(Không có checklist)';
-  return trade.rules_followed.length >= trade.rules_total ? 'Tuân thủ 100%' : 'Có vi phạm quy tắc';
+  if (!trade.rules_total) return i18n.t('analysis.noChecklist');
+  return trade.rules_followed.length >= trade.rules_total ? i18n.t('analysis.n100Compliant') : i18n.t('analysis.rulesBroken');
 }
 
 const SESSIONS: { label: string; fromHourUtc: number; toHourUtc: number }[] = [
-  { label: 'Phiên Á (0–7h UTC)', fromHourUtc: 0, toHourUtc: 7 },
-  { label: 'Phiên Âu (7–12h UTC)', fromHourUtc: 7, toHourUtc: 12 },
-  { label: 'Giao phiên Âu–Mỹ (12–16h UTC)', fromHourUtc: 12, toHourUtc: 16 },
-  { label: 'Phiên Mỹ (16–21h UTC)', fromHourUtc: 16, toHourUtc: 21 },
-  { label: 'Ngoài phiên (21–24h UTC)', fromHourUtc: 21, toHourUtc: 24 },
+  { label: i18n.t('analysis.asianSession07h'), fromHourUtc: 0, toHourUtc: 7 },
+  { label: i18n.t('analysis.londonSession712h'), fromHourUtc: 7, toHourUtc: 12 },
+  { label: i18n.t('analysis.londonNewYorkOverlap'), fromHourUtc: 12, toHourUtc: 16 },
+  { label: i18n.t('analysis.newYorkSession16'), fromHourUtc: 16, toHourUtc: 21 },
+  { label: i18n.t('analysis.offSession2124h'), fromHourUtc: 21, toHourUtc: 24 },
 ];
 
 export function sessionOf(iso: string): string {

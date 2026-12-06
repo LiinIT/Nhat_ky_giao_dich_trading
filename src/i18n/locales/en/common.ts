@@ -1,3 +1,5 @@
+import { diagnostics } from './diagnostics';
+import { analysis } from './analysis';
 import { journal } from './journal';
 import type { common as vi } from '../vi/common';
 import type { Translation } from '../../types';
@@ -261,5 +263,7 @@ export const common: Translation<typeof vi> = {
     indirectInverse: 'The opposite (indirect impact)',
   },
   journal,
+  analysis,
+  diagnostics,
   captchaLoadFailed: 'Could not load the captcha',
 };

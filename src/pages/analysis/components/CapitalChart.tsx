@@ -7,6 +7,7 @@ import { useChartTheme } from '../../../components/chartTheme';
 import { Card } from '../../../components/Card';
 import { EmptyState } from '../../../components/StateViews';
 import { formatSigned, formatSignedMoney, valueTone } from '../../../utils/format';
+import { i18n } from '../../../i18n';
 
 interface CapitalChartProps {
   accounts: TradingAccount[];
@@ -26,14 +27,14 @@ export function CapitalChart({ accounts, transactions, trades, scope, currency }
   const growth = toPercent(profit, base.netInvested);
 
   const summary = [
-    { label: 'Vốn sở hữu (ròng)', value: money(base.netInvested), tone: 'text-text' },
-    { label: 'Số dư hiện tại', value: money(latest?.balance ?? base.netInvested), tone: 'text-text' },
-    { label: 'Lãi/lỗ', value: formatSignedMoney(profit, currency), tone: valueTone(profit) },
-    { label: 'Tăng trưởng', value: formatSigned(growth, '%'), tone: valueTone(growth) },
+    { label: i18n.t('analysis.ownedCapitalNet'), value: money(base.netInvested), tone: 'text-text' },
+    { label: i18n.t('analysis.currentBalance'), value: money(latest?.balance ?? base.netInvested), tone: 'text-text' },
+    { label: i18n.t('analysis.pL'), value: formatSignedMoney(profit, currency), tone: valueTone(profit) },
+    { label: i18n.t('analysis.growth'), value: formatSigned(growth, '%'), tone: valueTone(growth) },
   ];
 
   return (
-    <Card title="Biểu đồ vốn sở hữu">
+    <Card title={i18n.t('analysis.ownedCapitalChart')}>
       <div className="mb-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
         {summary.map((item) => (
           <div key={item.label} className="min-w-0 rounded-2xl bg-surface-2/60 p-2.5">
@@ -43,7 +44,7 @@ export function CapitalChart({ accounts, transactions, trades, scope, currency }
         ))}
       </div>
       {base.netInvested <= 0 && !points.length ? (
-        <EmptyState message="Nhập vốn ban đầu hoặc nạp/rút ở trang Tài khoản (hoặc nhập báo cáo MT5) để xem biểu đồ vốn." />
+        <EmptyState message={i18n.t('analysis.enterInitialCapitalDeposits')} />
       ) : (
         <div className="h-72">
           <ResponsiveContainer>
@@ -58,8 +59,8 @@ export function CapitalChart({ accounts, transactions, trades, scope, currency }
               <XAxis dataKey="label" stroke={colors.axis} fontSize={10} minTickGap={16} />
               <YAxis stroke={colors.axis} fontSize={11} width={64} domain={['auto', 'auto']} tickFormatter={(value: number) => Intl.NumberFormat('en-US', { notation: 'compact' }).format(value)} />
               <Tooltip {...tooltip} />
-              <Area type="monotone" dataKey="balance" name="Số dư" stroke={colors.line} strokeWidth={2} fill="url(#balanceFill)" />
-              <Line type="stepAfter" dataKey="invested" name="Vốn ròng (vốn + nạp − rút)" stroke={colors.axis} strokeDasharray="5 4" dot={false} />
+              <Area type="monotone" dataKey="balance" name={i18n.t('analysis.balance')} stroke={colors.line} strokeWidth={2} fill="url(#balanceFill)" />
+              <Line type="stepAfter" dataKey="invested" name={i18n.t('analysis.netCapitalCapitalDeposits')} stroke={colors.axis} strokeDasharray="5 4" dot={false} />
               {points
                 .filter((point) => point.transfer !== 0)
                 .map((point) => (
@@ -69,7 +70,7 @@ export function CapitalChart({ accounts, transactions, trades, scope, currency }
           </ResponsiveContainer>
         </div>
       )}
-      <p className="mt-2 text-[11px] text-muted">Đường nét đứt = vốn bạn bỏ vào; khoảng cách tới đường số dư = lãi/lỗ. Chấm xanh = nạp, đỏ = rút.</p>
+      <p className="mt-2 text-[11px] text-muted">{i18n.t('analysis.dashedLineCapitalPut')}</p>
     </Card>
   );
 }

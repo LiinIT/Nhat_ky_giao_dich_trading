@@ -1,14 +1,15 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import type { TradeStats } from '../../../utils/stats';
 import { useChartTheme } from '../../../components/chartTheme';
+import { i18n } from '../../../i18n';
 
 export function ResultPieChart({ stats }: { stats: TradeStats }) {
   const { colors, tooltip } = useChartTheme();
   const slices = [
-    { name: 'Thắng', value: stats.wins, color: colors.profit },
-    { name: 'Thua', value: stats.losses, color: colors.loss },
-    { name: 'Hoà', value: stats.breakevens, color: colors.neutral },
-    { name: 'Đang mở', value: stats.totalTrades - stats.closedTrades, color: colors.open },
+    { name: i18n.t('analysis.win'), value: stats.wins, color: colors.profit },
+    { name: i18n.t('analysis.loss'), value: stats.losses, color: colors.loss },
+    { name: i18n.t('analysis.breakeven'), value: stats.breakevens, color: colors.neutral },
+    { name: i18n.t('analysis.open'), value: stats.totalTrades - stats.closedTrades, color: colors.open },
   ].filter((slice) => slice.value > 0);
 
   return (

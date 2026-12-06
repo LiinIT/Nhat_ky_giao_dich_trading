@@ -1,3 +1,4 @@
+import { i18n } from '../i18n';
 export interface InstrumentPreset {
   id: string;
   label: string;
@@ -7,10 +8,10 @@ export interface InstrumentPreset {
 
 export const INSTRUMENT_PRESETS: InstrumentPreset[] = [
   { id: 'forex', label: 'Forex (1 lot = 100.000)', unitsPerLot: 100_000, lotLabel: 'lot' },
-  { id: 'gold', label: 'Vàng XAU (1 lot = 100 oz)', unitsPerLot: 100, lotLabel: 'lot' },
-  { id: 'crypto', label: 'Crypto (đơn vị coin)', unitsPerLot: 1, lotLabel: 'coin' },
-  { id: 'stock_vn', label: 'Cổ phiếu VN (1 lô = 100 cp)', unitsPerLot: 100, lotLabel: 'lô' },
-  { id: 'vn30f', label: 'Phái sinh VN30F (100.000đ/điểm)', unitsPerLot: 100_000, lotLabel: 'hợp đồng' },
+  { id: 'gold', label: i18n.t('analysis.goldXau1Lot'), unitsPerLot: 100, lotLabel: 'lot' },
+  { id: 'crypto', label: i18n.t('analysis.cryptoCoinUnits'), unitsPerLot: 1, lotLabel: 'coin' },
+  { id: 'stock_vn', label: i18n.t('analysis.vnStocks1Lot'), unitsPerLot: 100, lotLabel: i18n.t('analysis.lot') },
+  { id: 'vn30f', label: i18n.t('analysis.vn30fDerivatives100000'), unitsPerLot: 100_000, lotLabel: i18n.t('analysis.contract') },
 ];
 
 export interface PositionSizeInput {

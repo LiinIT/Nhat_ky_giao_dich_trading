@@ -6,6 +6,7 @@ import { Card } from '../../../components/Card';
 import { BreakdownTable } from '../../../components/BreakdownTable';
 import { BREAKDOWN_DIMENSIONS } from './breakdownDimensions';
 import type { DisplayUnit } from '../../../utils/displayUnit';
+import { i18n } from '../../../i18n';
 
 export function BreakdownCard({ trades, unit, currency, capital }: { trades: Trade[]; unit: DisplayUnit; currency: string; capital: number }) {
   const [dimensionId, setDimensionId] = useState(BREAKDOWN_DIMENSIONS[0].id);
@@ -13,7 +14,7 @@ export function BreakdownCard({ trades, unit, currency, capital }: { trades: Tra
   const rows = useMemo(() => breakdownBy(trades, dimension.keyOf), [trades, dimension]);
 
   return (
-    <Card title="Thống kê theo nhóm">
+    <Card title={i18n.t('analysis.statsGroup')}>
       <div className="mb-3 flex flex-wrap gap-1">
         {BREAKDOWN_DIMENSIONS.map((item) => (
           <button

@@ -4,15 +4,16 @@ import { EmptyState } from '../../../components/StateViews';
 import type { MonthlyTotal } from '../../../utils/stats';
 import type { DisplayUnit } from '../../../utils/displayUnit';
 import { toPercent } from '../../../utils/capital';
+import { i18n } from '../../../i18n';
 
 const DATA_KEYS = { R: 'totalR', money: 'totalPnl', percent: 'totalPct' } as const;
-const SERIES_NAMES = { R: 'Tổng R', money: 'Lãi/lỗ', percent: '% vốn' } as const;
+const SERIES_NAMES = { R: i18n.t('analysis.totalR'), money: i18n.t('analysis.pL'), percent: i18n.t('analysis.capital') } as const;
 
 export function MonthlyRChart({ months, unit, capital }: { months: MonthlyTotal[]; unit: DisplayUnit; capital: number }) {
   const dataKey = DATA_KEYS[unit];
   const data = months.map((month) => ({ ...month, totalPct: toPercent(month.totalPnl, capital) }));
   const { colors, tooltip } = useChartTheme();
-  if (!months.length) return <EmptyState message="Chưa có dữ liệu" />;
+  if (!months.length) return <EmptyState message={i18n.t('analysis.noDataYet')} />;
 
   return (
     <div className="h-64">

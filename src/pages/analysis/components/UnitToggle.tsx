@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import type { DisplayUnit } from '../../../utils/displayUnit';
+import { i18n } from '../../../i18n';
 
 interface UnitToggleProps {
   unit: DisplayUnit;
@@ -12,10 +13,10 @@ export function UnitToggle({ unit, currency, isPercentAvailable, onChange }: Uni
   const options: { value: DisplayUnit; label: string; disabled?: boolean; title?: string }[] = [
     { value: 'R', label: 'R' },
     { value: 'money', label: currency === 'USD' ? '$' : currency },
-    { value: 'percent', label: '%', disabled: !isPercentAvailable, title: isPercentAvailable ? '% trên vốn sở hữu' : 'Cần nhập vốn ban đầu ở trang Tài khoản' },
+    { value: 'percent', label: '%', disabled: !isPercentAvailable, title: isPercentAvailable ? i18n.t('analysis.ownedCapital') : i18n.t('analysis.enterInitialCapitalAccounts') },
   ];
   return (
-    <div className="inline-flex rounded-full bg-surface-2 p-1" role="radiogroup" aria-label="Đơn vị hiển thị">
+    <div className="inline-flex rounded-full bg-surface-2 p-1" role="radiogroup" aria-label={i18n.t('analysis.displayUnit')}>
       {options.map((option) => (
         <button
           key={option.value}

@@ -7,17 +7,18 @@ import { useChartTheme } from '../../../components/chartTheme';
 import { EmptyState } from '../../../components/StateViews';
 import type { DisplayUnit } from '../../../utils/displayUnit';
 import { toPercent } from '../../../utils/capital';
+import { i18n } from '../../../i18n';
 
 type View = 'daily' | 'trade';
 const VIEWS: { value: View; label: string }[] = [
-  { value: 'daily', label: 'Theo ngày' },
-  { value: 'trade', label: 'Theo lệnh' },
+  { value: 'daily', label: i18n.t('analysis.day') },
+  { value: 'trade', label: i18n.t('analysis.trade') },
 ];
 
 const SERIES = {
-  R: { cumulative: 'cumulativeR', drawdown: 'drawdownR', daily: 'dailyR', cumulativeName: 'R tích luỹ', dailyName: 'R trong ngày', unitLabel: 'R' },
-  money: { cumulative: 'cumulativePnl', drawdown: 'drawdownPnl', daily: 'dailyPnl', cumulativeName: 'Lãi/lỗ tích luỹ', dailyName: 'Lãi/lỗ trong ngày', unitLabel: 'tiền' },
-  percent: { cumulative: 'cumulativePct', drawdown: 'drawdownPct', daily: 'dailyPct', cumulativeName: '% vốn tích luỹ', dailyName: '% vốn trong ngày', unitLabel: '% vốn' },
+  R: { cumulative: 'cumulativeR', drawdown: 'drawdownR', daily: 'dailyR', cumulativeName: i18n.t('analysis.cumulativeR'), dailyName: i18n.t('analysis.rPerDay'), unitLabel: 'R' },
+  money: { cumulative: 'cumulativePnl', drawdown: 'drawdownPnl', daily: 'dailyPnl', cumulativeName: i18n.t('analysis.cumulativePL'), dailyName: i18n.t('analysis.pLPerDay'), unitLabel: i18n.t('analysis.money') },
+  percent: { cumulative: 'cumulativePct', drawdown: 'drawdownPct', daily: 'dailyPct', cumulativeName: i18n.t('analysis.cumulativeCapital'), dailyName: i18n.t('analysis.capitalPerDay'), unitLabel: i18n.t('analysis.capital') },
 } as const;
 
 export function EquityCurveChart({ trades, unit, capital }: { trades: Trade[]; unit: DisplayUnit; capital: number }) {
@@ -45,7 +46,7 @@ export function EquityCurveChart({ trades, unit, capital }: { trades: Trade[]; u
   );
   const points = view === 'daily' ? dailyPoints : tradePoints;
 
-  if (!tradePoints.length) return <EmptyState message="Chưa có lệnh đã đóng" />;
+  if (!tradePoints.length) return <EmptyState message={i18n.t('analysis.noClosedTradesYet')} />;
 
   return (
     <div>

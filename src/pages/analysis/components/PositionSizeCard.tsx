@@ -5,6 +5,7 @@ import { FormField } from '../../../components/form/FormField';
 import { INSTRUMENT_PRESETS, calculatePositionSize } from '../../../utils/positionSize';
 import { parseDecimal } from '../../../utils/number';
 import { formatNumber } from '../../../utils/format';
+import { i18n } from '../../../i18n';
 
 const DEFAULT_RISK_PERCENT = '1';
 
@@ -27,16 +28,16 @@ export function PositionSizeCard() {
   });
 
   const fields = [
-    { label: 'Vốn tài khoản', value: balance, set: setBalance },
-    { label: 'Rủi ro (%)', value: riskPercent, set: setRiskPercent },
+    { label: i18n.t('analysis.accountCapital'), value: balance, set: setBalance },
+    { label: i18n.t('analysis.risk'), value: riskPercent, set: setRiskPercent },
     { label: 'Entry', value: entry, set: setEntry },
     { label: 'Stop loss', value: stopLoss, set: setStopLoss },
   ];
 
   return (
-    <Card title="Tính khối lượng lệnh">
+    <Card title={i18n.t('analysis.positionSizeCalculator')}>
       <div className="grid grid-cols-2 gap-3">
-        <FormField label="Loại tài sản" className="col-span-2">
+        <FormField label={i18n.t('analysis.assetType')} className="col-span-2">
           <Combobox
             value={presetId}
             onChange={(id) => id && setPresetId(id)}
@@ -49,21 +50,21 @@ export function PositionSizeCard() {
             <input className="input" inputMode="decimal" value={field.value} onChange={(e) => field.set(e.target.value)} />
           </FormField>
         ))}
-        <FormField label="Tỉ giá quy đổi về tiền tài khoản (vd USDJPY → USD: 1/giá)" className="col-span-2">
+        <FormField label={i18n.t('analysis.conversionRateAccountCurrency')} className="col-span-2">
           <input className="input" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} />
         </FormField>
       </div>
       <div className="mt-4 grid grid-cols-3 gap-2 text-center">
         <div className="rounded-2xl bg-surface-2/60 p-3">
-          <p className="text-[11px] text-muted">Số tiền rủi ro</p>
+          <p className="text-[11px] text-muted">{i18n.t('analysis.riskAmount')}</p>
           <p className="font-semibold">{result ? formatNumber(result.riskAmount) : '—'}</p>
         </div>
         <div className="rounded-2xl bg-surface-2/60 p-3">
-          <p className="text-[11px] text-muted">Khoảng SL</p>
+          <p className="text-[11px] text-muted">{i18n.t('analysis.slDistance')}</p>
           <p className="font-semibold">{result ? formatNumber(result.stopDistance) : '—'}</p>
         </div>
         <div className="rounded-2xl bg-accent/15 p-3">
-          <p className="text-[11px] text-accent">Khối lượng</p>
+          <p className="text-[11px] text-accent">{i18n.t('analysis.size')}</p>
           <p className="font-semibold text-accent">{result ? `${formatNumber(result.lots)} ${preset.lotLabel}` : '—'}</p>
         </div>
       </div>

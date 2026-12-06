@@ -4,22 +4,23 @@ import { Brain, ChevronDown, Clock, LogOut, ShieldAlert, Sparkles, Target, Troph
 import type { Trade } from '../../../types/trade';
 import { Card } from '../../../components/Card';
 import { diagnoseTrades, MIN_SAMPLE, type Diagnostic, type DiagnosticCategory, type DiagnosticSeverity } from '../../../utils/tradeDiagnostics';
+import { i18n } from '../../../i18n';
 
 const CATEGORIES: Record<DiagnosticCategory, { label: string; Icon: LucideIcon }> = {
-  psychology: { label: 'Tâm lý', Icon: Brain },
-  discipline: { label: 'Kỷ luật', Icon: Target },
-  technical: { label: 'Kỹ thuật', Icon: Wrench },
-  risk: { label: 'Quản lý rủi ro', Icon: ShieldAlert },
-  exit: { label: 'Thoát lệnh', Icon: LogOut },
-  timing: { label: 'Thời điểm', Icon: Clock },
-  strength: { label: 'Điểm mạnh', Icon: Trophy },
+  psychology: { label: i18n.t('analysis.psychology'), Icon: Brain },
+  discipline: { label: i18n.t('analysis.discipline'), Icon: Target },
+  technical: { label: i18n.t('analysis.technical'), Icon: Wrench },
+  risk: { label: i18n.t('analysis.riskManagement'), Icon: ShieldAlert },
+  exit: { label: i18n.t('analysis.exits'), Icon: LogOut },
+  timing: { label: i18n.t('analysis.timing'), Icon: Clock },
+  strength: { label: i18n.t('analysis.strengths'), Icon: Trophy },
 };
 
 const SEVERITY_STYLES: Record<DiagnosticSeverity, { label: string; badge: string; border: string }> = {
-  high: { label: 'Nghiêm trọng', badge: 'bg-loss/15 text-loss', border: 'border-l-loss' },
-  medium: { label: 'Cần chú ý', badge: 'bg-warn/15 text-warn', border: 'border-l-warn' },
-  low: { label: 'Nhẹ', badge: 'bg-surface-3 text-muted', border: 'border-l-muted' },
-  positive: { label: 'Tốt', badge: 'bg-profit/15 text-profit', border: 'border-l-profit' },
+  high: { label: i18n.t('analysis.critical'), badge: 'bg-loss/15 text-loss', border: 'border-l-loss' },
+  medium: { label: i18n.t('analysis.needsAttention'), badge: 'bg-warn/15 text-warn', border: 'border-l-warn' },
+  low: { label: i18n.t('analysis.minor'), badge: 'bg-surface-3 text-muted', border: 'border-l-muted' },
+  positive: { label: i18n.t('analysis.good'), badge: 'bg-profit/15 text-profit', border: 'border-l-profit' },
 };
 
 function DiagnosticItem({ diagnostic, isOpen, onToggle }: { diagnostic: Diagnostic; isOpen: boolean; onToggle: () => void }) {
@@ -44,11 +45,11 @@ function DiagnosticItem({ diagnostic, isOpen, onToggle }: { diagnostic: Diagnost
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
             <div className="grid gap-2 px-3 pb-3 pl-10 text-sm sm:grid-cols-2">
               <div className="rounded-xl bg-surface/70 p-2.5">
-                <p className="mb-0.5 text-[11px] font-semibold text-warn">Lý do</p>
+                <p className="mb-0.5 text-[11px] font-semibold text-warn">{i18n.t('analysis.reason')}</p>
                 <p className="leading-snug text-text/85">{diagnostic.reason}</p>
               </div>
               <div className="rounded-xl bg-surface/70 p-2.5">
-                <p className="mb-0.5 text-[11px] font-semibold text-profit">Cách khắc phục</p>
+                <p className="mb-0.5 text-[11px] font-semibold text-profit">{i18n.t('analysis.howFix')}</p>
                 <p className="leading-snug text-text/85">{diagnostic.fix}</p>
               </div>
             </div>
@@ -69,15 +70,15 @@ export function DiagnosticsCard({ trades }: { trades: Trade[] }) {
 
   return (
     <Card
-      title="Chẩn đoán giao dịch"
+      title={i18n.t('analysis.tradeDiagnostics')}
       actions={
         <span className="inline-flex items-center gap-1 text-xs text-muted">
-          <Sparkles className="h-3.5 w-3.5 text-accent" /> {problems} vấn đề · tự động, không cần AI
+          <Sparkles className="h-3.5 w-3.5 text-accent" /> {i18n.t('analysis.issuesAutomaticNoAi', { problems })}
         </span>
       }
     >
       {diagnostics.length === 0 ? (
-        <p className="text-sm text-muted">Cần thêm dữ liệu (≥ {MIN_SAMPLE} lệnh mỗi nhóm, có ghi tâm lý / setup / xu hướng) để chẩn đoán.</p>
+        <p className="text-sm text-muted">{i18n.t('analysis.moreDataNeededTrades', { minSample: MIN_SAMPLE })}</p>
       ) : (
         <>
           <div className="mb-3 flex flex-wrap gap-1">
@@ -94,7 +95,7 @@ export function DiagnosticsCard({ trades }: { trades: Trade[] }) {
                   {isActive && (
                     <motion.span layoutId="diagnostic-filter" className="absolute inset-0 rounded-full bg-accent" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />
                   )}
-                  <span className="relative">{key === 'all' ? 'Tất cả' : CATEGORIES[key].label} · {count}</span>
+                  <span className="relative">{key === 'all' ? i18n.t('analysis.all') : CATEGORIES[key].label} · {count}</span>
                 </button>
               );
             })}
@@ -109,7 +110,7 @@ export function DiagnosticsCard({ trades }: { trades: Trade[] }) {
               />
             ))}
           </ul>
-          <p className="mt-3 text-[11px] text-muted">Bấm vào từng mục để xem lý do và cách khắc phục. So sánh dựa trên R trung bình mỗi lệnh.</p>
+          <p className="mt-3 text-[11px] text-muted">{i18n.t('analysis.clickItemSeeReason')}</p>
         </>
       )}
     </Card>

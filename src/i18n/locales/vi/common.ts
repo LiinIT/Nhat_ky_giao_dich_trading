@@ -1,3 +1,5 @@
+import { diagnostics } from './diagnostics';
+import { analysis } from './analysis';
 import { journal } from './journal';
 export const common = {
   appName: 'Nhật ký giao dịch',
@@ -258,5 +260,7 @@ export const common = {
     indirectInverse: 'Ngược lại (tác động gián tiếp)',
   },
   journal,
+  analysis,
+  diagnostics,
   captchaLoadFailed: 'Không tải được captcha',
 };

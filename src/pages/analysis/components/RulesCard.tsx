@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { useCreateRule, useDeleteRule, useRules } from '../../../hooks/useJournal';
 import { Card } from '../../../components/Card';
 import { EmptyState, ErrorState, LoadingState } from '../../../components/StateViews';
+import { i18n } from '../../../i18n';
 
 export function RulesCard() {
   const { data: rules = [], isLoading, error, refetch } = useRules();
@@ -23,12 +24,12 @@ export function RulesCard() {
 
   return (
     <Card
-      title="Checklist trước khi vào lệnh"
+      title={i18n.t('analysis.preTradeChecklist')}
       actions={rules.length > 0 && <span className="text-xs text-muted">{checkedIds.length}/{rules.length}</span>}
     >
       {isLoading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={refetch} />}
-      {!isLoading && !error && !rules.length && <EmptyState message="Chưa có quy tắc nào" />}
+      {!isLoading && !error && !rules.length && <EmptyState message={i18n.t('analysis.noRulesYet')} />}
       <ul className="space-y-1">
         {rules.map((rule) => (
           <li key={rule.id} className="group flex items-center gap-2 rounded px-1 py-1 text-sm hover:bg-surface-2">
@@ -37,7 +38,7 @@ export function RulesCard() {
             <button
               className="ml-auto text-xs text-muted opacity-0 hover:text-loss group-hover:opacity-100"
               onClick={() => deleteRule.mutate(rule.id)}
-              aria-label="Xoá quy tắc"
+              aria-label={i18n.t('analysis.deleteRule')}
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -45,11 +46,11 @@ export function RulesCard() {
         ))}
       </ul>
       <form onSubmit={handleAdd} className="mt-3 flex gap-2">
-        <input className="input" placeholder="VD: Chỉ vào lệnh khi H1 cùng xu hướng" value={draft} onChange={(e) => setDraft(e.target.value)} />
-        <button className="btn-primary" disabled={createRule.isPending}>Thêm</button>
+        <input className="input" placeholder={i18n.t('analysis.eGOnlyEnter')} value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <button className="btn-primary" disabled={createRule.isPending}>{i18n.t('analysis.add')}</button>
       </form>
       {checkedIds.length > 0 && (
-        <button className="mt-2 text-xs text-muted hover:text-text" onClick={() => setCheckedIds([])}>Bỏ chọn tất cả</button>
+        <button className="mt-2 text-xs text-muted hover:text-text" onClick={() => setCheckedIds([])}>{i18n.t('analysis.uncheckAll')}</button>
       )}
     </Card>
   );

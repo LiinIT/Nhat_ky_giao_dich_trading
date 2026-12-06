@@ -1,6 +1,8 @@
 import type { Trade } from '../types/trade';
 import { closedTradesOf, sessionOf, sortByTradedAt } from './stats';
 import { methodologyOf } from '../constants/entryFactorGroups';
+import { i18n } from '../i18n';
+import { displayValue } from '../i18n/valueLabels';
 
 export type DiagnosticCategory = 'psychology' | 'discipline' | 'technical' | 'risk' | 'exit' | 'timing' | 'strength';
 export type DiagnosticSeverity = 'high' | 'medium' | 'low' | 'positive';
@@ -24,7 +26,7 @@ const EARLY_EXIT_RATIO = 0.4;
 const OVERSIZED_LOSS_R = -1.15;
 const LOW_PLANNED_RR = 1.5;
 const SCALP_MINUTES = 5;
-const WEEKDAYS = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+const WEEKDAYS = [i18n.t('diagnostics.sunday'), i18n.t('diagnostics.monday'), i18n.t('diagnostics.tuesday'), i18n.t('diagnostics.wednesday'), i18n.t('diagnostics.thursday'), i18n.t('diagnostics.friday'), i18n.t('diagnostics.saturday')];
 
 interface GroupStats {
   count: number;
@@ -119,10 +121,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'psychology-state',
       category: 'psychology',
       severity: severityOfGap(baseline.avgR - psychology.stats.avgR),
-      title: `Trạng thái “${psychology.key}” đang gây lỗ`,
-      evidence: `${psychology.stats.count} lệnh · TB ${r(psychology.stats.avgR)}/lệnh · WR ${pct(psychology.stats.winRate)} (chung: ${r(baseline.avgR)}, WR ${pct(baseline.winRate)})`,
-      reason: 'Cảm xúc chi phối khiến vào lệnh vội, entry xấu, bỏ qua tín hiệu xác nhận hoặc đặt SL/TP cảm tính.',
-      fix: `Khi nhận ra đang “${psychology.key}”: dừng 15 phút, đọc lại checklist, chỉ vào lệnh bằng lệnh chờ tại vùng đã vẽ trước; nếu không đủ điều kiện thì bỏ qua.`,
+      title: i18n.t('diagnostics.stateCausingLosses', { key: displayValue(psychology.key) }),
+      evidence: i18n.t('diagnostics.tradesAvgTradeWr', { count: psychology.stats.count, avgR: r(psychology.stats.avgR), winRate: pct(psychology.stats.winRate), avgR2: r(baseline.avgR), winRate2: pct(baseline.winRate) }),
+      reason: i18n.t('diagnostics.emotionsTakeOverRushed'),
+      fix: i18n.t('diagnostics.whenNoticeStop15', { key: displayValue(psychology.key) }),
     });
   }
 
@@ -133,10 +135,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'revenge',
       category: 'psychology',
       severity: severityOfGap(revenge.gap),
-      title: 'Dấu hiệu revenge trade sau lệnh thua',
-      evidence: `${revenge.inside.count} lệnh vào trong vòng 60 phút sau lệnh thua · TB ${r(revenge.inside.avgR)} (các lệnh khác ${r(revenge.outside.avgR)})`,
-      reason: 'Muốn gỡ lại ngay khoản lỗ làm hạ tiêu chuẩn vào lệnh và tăng rủi ro.',
-      fix: 'Đặt quy tắc nghỉ tối thiểu 60 phút sau mỗi lệnh thua; ghi lại cảm xúc trước khi vào lệnh tiếp theo.',
+      title: i18n.t('diagnostics.signsRevengeTradingAfter'),
+      evidence: i18n.t('diagnostics.tradesEnteredWithin60', { count: revenge.inside.count, avgR: r(revenge.inside.avgR), avgR2: r(revenge.outside.avgR) }),
+      reason: i18n.t('diagnostics.wantingWinLossBack'),
+      fix: i18n.t('diagnostics.setRulePauseLeast'),
     });
   }
 
@@ -147,10 +149,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'tilt',
       category: 'psychology',
       severity: severityOfGap(tilt.gap),
-      title: 'Kết quả xấu đi sau 2 lệnh thua liên tiếp',
-      evidence: `${tilt.inside.count} lệnh sau chuỗi 2 thua · TB ${r(tilt.inside.avgR)}, WR ${pct(tilt.inside.winRate)} (bình thường ${r(tilt.outside.avgR)})`,
-      reason: 'Chuỗi thua làm mất tự tin hoặc nóng vội, dẫn tới quyết định kém.',
-      fix: 'Đặt “Dừng sau N lệnh thua liên tiếp” = 2 ở trang Tài khoản → Quản lý rủi ro; quay lại ngày hôm sau.',
+      title: i18n.t('diagnostics.resultsWorsenAfter2'),
+      evidence: i18n.t('diagnostics.tradesAfter2Loss', { count: tilt.inside.count, avgR: r(tilt.inside.avgR), winRate: pct(tilt.inside.winRate), avgR2: r(tilt.outside.avgR) }),
+      reason: i18n.t('diagnostics.losingStreaksCostConfidence'),
+      fix: i18n.t('diagnostics.setStopAfterN'),
     });
   }
 
@@ -160,10 +162,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'off-setup',
       category: 'discipline',
       severity: severityOfGap(nonStandard.gap),
-      title: 'Lệnh ngoài setup tiêu chuẩn kém hiệu quả',
-      evidence: `Ngoài setup: ${nonStandard.inside.count} lệnh, TB ${r(nonStandard.inside.avgR)} · Đúng setup: TB ${r(nonStandard.outside.avgR)}`,
-      reason: 'Vào lệnh theo cảm giác, thiếu xác nhận nên xác suất thắng và R:R đều thấp hơn.',
-      fix: 'Chỉ giao dịch setup đã kiểm chứng; viết rõ điều kiện setup vào Checklist và tick đủ trước mỗi lệnh.',
+      title: i18n.t('diagnostics.nonStandardSetupsUnderperform'),
+      evidence: i18n.t('diagnostics.nonStandardTradesAvg', { count: nonStandard.inside.count, avgR: r(nonStandard.inside.avgR), avgR2: r(nonStandard.outside.avgR) }),
+      reason: i18n.t('diagnostics.enteringFeelWithoutConfirmation'),
+      fix: i18n.t('diagnostics.onlyTradeProvenSetups'),
     });
   }
 
@@ -177,10 +179,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'rules',
       category: 'discipline',
       severity: severityOfGap(violated.gap),
-      title: 'Vi phạm checklist làm giảm kết quả',
-      evidence: `Có vi phạm: ${violated.inside.count} lệnh, TB ${r(violated.inside.avgR)} · Tuân thủ 100%: TB ${r(violated.outside.avgR)}`,
-      reason: 'Bỏ qua quy tắc đã đặt ra chính là nguồn lỗ có thể tránh được.',
-      fix: 'Coi checklist là điều kiện bắt buộc: thiếu một mục = không vào lệnh.',
+      title: i18n.t('diagnostics.checklistViolationsHurtResults'),
+      evidence: i18n.t('diagnostics.violationsTradesAvg100', { count: violated.inside.count, avgR: r(violated.inside.avgR), avgR2: r(violated.outside.avgR) }),
+      reason: i18n.t('diagnostics.ignoringOwnRulesAvoidable'),
+      fix: i18n.t('diagnostics.treatChecklistAsMandatory'),
     });
   }
 
@@ -196,10 +198,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'overtrading',
       category: 'discipline',
       severity: severityOfGap(overtrade.gap),
-      title: `Overtrading: ngày từ ${OVERTRADE_DAILY_COUNT} lệnh trở lên kém hơn`,
-      evidence: `Ngày nhiều lệnh: TB ${r(overtrade.inside.avgR)}/lệnh · Ngày ít lệnh: TB ${r(overtrade.outside.avgR)}/lệnh`,
-      reason: 'Càng nhiều lệnh, chất lượng setup càng giảm và mệt mỏi tăng.',
-      fix: `Giới hạn tối đa ${OVERTRADE_DAILY_COUNT - 1} lệnh/ngày ở trang Tài khoản → Quản lý rủi ro.`,
+      title: i18n.t('diagnostics.overtradingDaysTradesDo', { overtradeDailyCount: OVERTRADE_DAILY_COUNT }),
+      evidence: i18n.t('diagnostics.busyDaysAvgTrade', { avgR: r(overtrade.inside.avgR), avgR2: r(overtrade.outside.avgR) }),
+      reason: i18n.t('diagnostics.moreTradesLowerSetup'),
+      fix: i18n.t('diagnostics.capTradesDayAccounts', { overtradeDailyCount: OVERTRADE_DAILY_COUNT - 1 }),
     });
   }
 
@@ -209,10 +211,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'counter-trend',
       category: 'technical',
       severity: severityOfGap(counterTrend.gap),
-      title: 'Đánh ngược xu hướng khung lớn',
-      evidence: `Ngược xu hướng: ${counterTrend.inside.count} lệnh, TB ${r(counterTrend.inside.avgR)} · Thuận xu hướng: TB ${r(counterTrend.outside.avgR)}`,
-      reason: 'Dòng tiền khung lớn thường thắng; bắt đỉnh đáy có xác suất thấp.',
-      fix: 'Xác định xu hướng H4/D1 trước; chỉ tìm điểm vào theo chiều đó ở khung nhỏ, trừ khi có CHoCH/MSS rõ ràng.',
+      title: i18n.t('diagnostics.tradingAgainstHigherTimeframe'),
+      evidence: i18n.t('diagnostics.counterTrendTradesAvg', { count: counterTrend.inside.count, avgR: r(counterTrend.inside.avgR), avgR2: r(counterTrend.outside.avgR) }),
+      reason: i18n.t('diagnostics.higherTimeframeFlowUsually'),
+      fix: i18n.t('diagnostics.defineH4D1Trend'),
     });
   }
 
@@ -222,10 +224,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'methodology',
       category: 'technical',
       severity: severityOfGap(baseline.avgR - methodology.stats.avgR),
-      title: `Phương pháp “${methodology.key}” chưa hiệu quả`,
-      evidence: `${methodology.stats.count} lệnh · TB ${r(methodology.stats.avgR)} · WR ${pct(methodology.stats.winRate)}`,
-      reason: 'Có thể chưa nắm vững điều kiện áp dụng, hoặc phương pháp không hợp với tài sản/khung bạn giao dịch.',
-      fix: 'Backtest lại phương pháp này trên tài sản chính; tạm giảm khối lượng hoặc dừng dùng cho đến khi có kết quả dương.',
+      title: i18n.t('diagnostics.methodologyNotWorkingYet', { key: displayValue(methodology.key) }),
+      evidence: i18n.t('diagnostics.tradesAvgWr', { count: methodology.stats.count, avgR: r(methodology.stats.avgR), winRate: pct(methodology.stats.winRate) }),
+      reason: i18n.t('diagnostics.mayNotHaveMastered'),
+      fix: i18n.t('diagnostics.backtestMethodologyMainAsset'),
     });
   }
 
@@ -235,10 +237,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'factor',
       category: 'technical',
       severity: severityOfGap(baseline.avgR - factor.stats.avgR),
-      title: `Yếu tố “${factor.key}” thường dẫn tới lệnh lỗ`,
-      evidence: `${factor.stats.count} lệnh · TB ${r(factor.stats.avgR)} · WR ${pct(factor.stats.winRate)}`,
-      reason: 'Yếu tố này có thể đang được dùng đơn lẻ, thiếu xác nhận thêm.',
-      fix: 'Chỉ dùng khi kết hợp ít nhất một yếu tố khác (vd cấu trúc + vùng giá), hoặc loại khỏi checklist.',
+      title: i18n.t('diagnostics.factorOftenLeadsLosses', { key: displayValue(factor.key) }),
+      evidence: i18n.t('diagnostics.tradesAvgWr', { count: factor.stats.count, avgR: r(factor.stats.avgR), winRate: pct(factor.stats.winRate) }),
+      reason: i18n.t('diagnostics.factorMayUsedIts'),
+      fix: i18n.t('diagnostics.onlyUseCombinedLeast'),
     });
   }
 
@@ -248,10 +250,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'asset',
       category: 'technical',
       severity: severityOfGap(baseline.avgR - asset.stats.avgR),
-      title: `${asset.key} đang làm giảm hiệu suất`,
-      evidence: `${asset.stats.count} lệnh · TB ${r(asset.stats.avgR)} · WR ${pct(asset.stats.winRate)}`,
-      reason: 'Mỗi tài sản có biến động và giờ chạy riêng; cách giao dịch hiện tại chưa phù hợp.',
-      fix: `Tạm ngừng hoặc giảm khối lượng ${asset.key}; tập trung vào tài sản đang có kết quả dương.`,
+      title: i18n.t('diagnostics.draggingPerformanceDown', { key: asset.key }),
+      evidence: i18n.t('diagnostics.tradesAvgWr', { count: asset.stats.count, avgR: r(asset.stats.avgR), winRate: pct(asset.stats.winRate) }),
+      reason: i18n.t('diagnostics.eachAssetHasIts'),
+      fix: i18n.t('diagnostics.pauseReduceSizeFocus', { key: asset.key }),
     });
   }
 
@@ -262,10 +264,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'no-stop',
       category: 'risk',
       severity: noStop.length / closed.length >= 0.3 ? 'high' : 'medium',
-      title: 'Nhiều lệnh không đặt Stop Loss',
-      evidence: `${noStop.length}/${closed.length} lệnh (${pct((noStop.length / closed.length) * 100)}) không có SL · WR ${pct(stats.winRate)}`,
-      reason: 'Không có SL thì không đo được rủi ro, dễ để một lệnh lỗ xoá sạch nhiều lệnh thắng.',
-      fix: 'Bắt buộc đặt SL ngay khi vào lệnh tại điểm làm sai luận điểm; tính khối lượng theo % rủi ro (công cụ bên dưới).',
+      title: i18n.t('diagnostics.manyTradesWithoutStop'),
+      evidence: i18n.t('diagnostics.tradesWithoutSlWr', { count: noStop.length, count2: closed.length, closed: pct((noStop.length / closed.length) * 100), winRate: pct(stats.winRate) }),
+      reason: i18n.t('diagnostics.withoutSlRiskCannot'),
+      fix: i18n.t('diagnostics.alwaysSetSlEntry'),
     });
   }
 
@@ -276,10 +278,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'oversized-loss',
       category: 'risk',
       severity: oversized.length >= MIN_SAMPLE ? 'high' : 'medium',
-      title: 'Lệnh lỗ vượt quá 1R',
-      evidence: `${oversized.length} lệnh lỗ quá 1R · tệ nhất ${r(worst)}`,
-      reason: 'Thường do dời SL xa hơn, gồng lỗ, trượt giá khi ra tin hoặc nhồi lệnh.',
-      fix: 'Không bao giờ dời SL ra xa; tránh giữ lệnh qua tin lớn; nếu trượt giá thường xuyên, giảm khối lượng giờ ra tin.',
+      title: i18n.t('diagnostics.lossesLargerThan1r'),
+      evidence: i18n.t('diagnostics.lossesBeyond1rWorst', { count: oversized.length, worst: r(worst) }),
+      reason: i18n.t('diagnostics.usuallyFromMovingSl'),
+      fix: i18n.t('diagnostics.neverMoveSlFurther'),
     });
   }
 
@@ -292,10 +294,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'low-rr',
       category: 'risk',
       severity: severityOfGap(lowPlanned.gap),
-      title: `R:R dự kiến dưới 1:${LOW_PLANNED_RR} kém hiệu quả`,
-      evidence: `R:R thấp: ${lowPlanned.inside.count} lệnh, TB ${r(lowPlanned.inside.avgR)} · R:R ≥ 1:${LOW_PLANNED_RR}: TB ${r(lowPlanned.outside.avgR)}`,
-      reason: 'R:R thấp đòi hỏi win rate rất cao mới có lãi; chỉ vài lệnh thua là âm.',
-      fix: `Chỉ vào lệnh khi TP hợp lý cho R:R ≥ 1:${LOW_PLANNED_RR}; nếu không thì chờ entry tốt hơn.`,
+      title: i18n.t('diagnostics.plannedRRBelow', { lowPlannedRr: LOW_PLANNED_RR }),
+      evidence: i18n.t('diagnostics.lowRRTrades', { count: lowPlanned.inside.count, avgR: r(lowPlanned.inside.avgR), lowPlannedRr: LOW_PLANNED_RR, avgR2: r(lowPlanned.outside.avgR) }),
+      reason: i18n.t('diagnostics.lowRRNeeds'),
+      fix: i18n.t('diagnostics.onlyEnterWhenSensible', { lowPlannedRr: LOW_PLANNED_RR }),
     });
   }
 
@@ -306,10 +308,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'early-profit',
       category: 'exit',
       severity: earlyProfits.length / winsWithExit.length >= 0.6 ? 'high' : 'medium',
-      title: 'Chốt lời sớm trước TP',
-      evidence: `${earlyProfits.length}/${winsWithExit.length} lệnh thắng (${pct((earlyProfits.length / winsWithExit.length) * 100)}) đóng trước TP`,
-      reason: 'Sợ mất lợi nhuận khiến R trung bình của lệnh thắng nhỏ, không bù được lệnh thua.',
-      fix: 'Chốt một phần ở 1R–1.5R và kéo SL về entry, phần còn lại để chạy tới TP; không nhìn chart liên tục khi đã có lệnh.',
+      title: i18n.t('diagnostics.takingProfitEarlyBefore'),
+      evidence: i18n.t('diagnostics.winnersClosedBeforeTp', { count: earlyProfits.length, count2: winsWithExit.length, winsWithExit: pct((earlyProfits.length / winsWithExit.length) * 100) }),
+      reason: i18n.t('diagnostics.fearGivingBackProfit'),
+      fix: i18n.t('diagnostics.takePartialProfit1r'),
     });
   }
 
@@ -320,10 +322,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'early-cut',
       category: 'exit',
       severity: 'medium',
-      title: 'Cắt lỗ trước khi chạm SL',
-      evidence: `${earlyCuts.length}/${lossesWithExit.length} lệnh thua đóng trước SL`,
-      reason: 'Có thể do SL đặt quá xa nên phải cắt tay, hoặc do lo lắng khi giá đi ngược.',
-      fix: 'Đặt SL đúng điểm làm sai luận điểm rồi để thị trường quyết định; nếu hay cắt sớm, thu hẹp SL và giảm khối lượng.',
+      title: i18n.t('diagnostics.cuttingLossesBeforeSl'),
+      evidence: i18n.t('diagnostics.losersClosedBeforeSl', { count: earlyCuts.length, count2: lossesWithExit.length }),
+      reason: i18n.t('diagnostics.slMayTooFar'),
+      fix: i18n.t('diagnostics.putSlWhereIdea'),
     });
   }
 
@@ -335,10 +337,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
         id: 'left-on-table',
         category: 'exit',
         severity: leftOnTable >= 2 ? 'high' : 'medium',
-        title: 'Bỏ lỡ nhiều lợi nhuận trên lệnh thắng',
-        evidence: `MFE trung bình cao hơn R chốt ${r(leftOnTable)} mỗi lệnh thắng`,
-        reason: 'TP đặt quá gần hoặc thoát lệnh trước khi giá đi hết biên độ.',
-        fix: 'Đặt TP tại vùng thanh khoản/cản tiếp theo; dùng trailing stop theo cấu trúc thay vì TP cố định.',
+        title: i18n.t('diagnostics.leavingLotProfitWinners'),
+        evidence: i18n.t('diagnostics.averageMfeExceedsR', { leftOnTable: r(leftOnTable) }),
+        reason: i18n.t('diagnostics.tpTooCloseExit'),
+        fix: i18n.t('diagnostics.setTpNextLiquidity'),
       });
     }
   }
@@ -349,10 +351,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'session',
       category: 'timing',
       severity: severityOfGap(baseline.avgR - session.stats.avgR),
-      title: `${session.key} không hợp với bạn`,
-      evidence: `${session.stats.count} lệnh · TB ${r(session.stats.avgR)} · WR ${pct(session.stats.winRate)}`,
-      reason: 'Biến động và thanh khoản mỗi phiên khác nhau; setup của bạn có thể chỉ hoạt động tốt ở phiên khác.',
-      fix: 'Tránh giao dịch phiên này, hoặc chỉ quan sát và đánh dấu vùng giá cho phiên kế tiếp.',
+      title: i18n.t('diagnostics.doesNotSuit', { key: session.key }),
+      evidence: i18n.t('diagnostics.tradesAvgWr', { count: session.stats.count, avgR: r(session.stats.avgR), winRate: pct(session.stats.winRate) }),
+      reason: i18n.t('diagnostics.volatilityLiquidityDifferPer'),
+      fix: i18n.t('diagnostics.avoidTradingSessionOnly'),
     });
   }
 
@@ -362,10 +364,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'weekday',
       category: 'timing',
       severity: 'low',
-      title: `${weekday.key} thường là ngày lỗ`,
-      evidence: `${weekday.stats.count} lệnh · TB ${r(weekday.stats.avgR)}`,
-      reason: 'Có thể do lịch tin tức, đầu/cuối tuần thanh khoản thấp, hoặc thói quen giao dịch ngày đó.',
-      fix: `Giảm khối lượng hoặc chỉ vào lệnh A+ vào ${weekday.key}.`,
+      title: i18n.t('diagnostics.usuallyLosingDay', { key: weekday.key }),
+      evidence: i18n.t('diagnostics.tradesAvg', { count: weekday.stats.count, avgR: r(weekday.stats.avgR) }),
+      reason: i18n.t('diagnostics.possiblyDueNewsCalendar'),
+      fix: i18n.t('diagnostics.reduceSizeOnlyTake', { key: weekday.key }),
     });
   }
 
@@ -375,10 +377,10 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'news',
       category: 'timing',
       severity: severityOfGap(news.gap),
-      title: 'Giao dịch quanh giờ ra tin kém hiệu quả',
-      evidence: `Theo tin: ${news.inside.count} lệnh, TB ${r(news.inside.avgR)} · Không theo tin: TB ${r(news.outside.avgR)}`,
-      reason: 'Spread giãn, trượt giá và biến động hai chiều khiến SL dễ bị quét.',
-      fix: 'Không vào lệnh 15–30 phút trước/sau tin High impact (xem lịch ở trang Tin tức).',
+      title: i18n.t('diagnostics.tradingAroundNewsReleases'),
+      evidence: i18n.t('diagnostics.newsTradesTradesAvg', { count: news.inside.count, avgR: r(news.inside.avgR), avgR2: r(news.outside.avgR) }),
+      reason: i18n.t('diagnostics.widerSpreadsSlippageTwo'),
+      fix: i18n.t('diagnostics.doNotEnter15'),
     });
   }
 
@@ -392,17 +394,17 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: 'too-short',
       category: 'timing',
       severity: 'low',
-      title: `Lệnh giữ dưới ${SCALP_MINUTES} phút thường lỗ`,
-      evidence: `${scalp.inside.count} lệnh ngắn · TB ${r(scalp.inside.avgR)} (lệnh dài hơn ${r(scalp.outside.avgR)})`,
-      reason: 'Vào/thoát quá nhanh thường là phản ứng cảm xúc với nhiễu giá.',
-      fix: 'Chỉ vào lệnh theo khung đã chọn; đợi nến đóng cửa trước khi quyết định thoát.',
+      title: i18n.t('diagnostics.tradesHeldUnderMinutes', { scalpMinutes: SCALP_MINUTES }),
+      evidence: i18n.t('diagnostics.shortTradesAvgLonger', { count: scalp.inside.count, avgR: r(scalp.inside.avgR), avgR2: r(scalp.outside.avgR) }),
+      reason: i18n.t('diagnostics.enteringExitingTooFast'),
+      fix: i18n.t('diagnostics.onlyTradeChosenTimeframe'),
     });
   }
 
   const strengths: [string, ReturnType<typeof bestGroup>, string][] = [
-    ['Tài sản', bestGroup(closed, (t) => [t.asset], baseline), 'Ưu tiên tài sản này, cân nhắc tăng nhẹ khối lượng khi đủ điều kiện.'],
-    ['Phương pháp', bestGroup(closed, (t) => [...new Set(t.entry_factors.map(methodologyOf))], baseline), 'Đây là “edge” của bạn — tập trung tối ưu và ghi chép kỹ phương pháp này.'],
-    ['Phiên', bestGroup(closed, (t) => [sessionOf(t.traded_at)], baseline), 'Dành thời gian giao dịch chính vào phiên này.'],
+    [i18n.t('diagnostics.asset'), bestGroup(closed, (t) => [t.asset], baseline), i18n.t('diagnostics.prioritiseAssetConsiderSlightly')],
+    [i18n.t('diagnostics.methodology'), bestGroup(closed, (t) => [...new Set(t.entry_factors.map(methodologyOf))], baseline), i18n.t('diagnostics.edgeFocusRefiningDocument')],
+    [i18n.t('diagnostics.session'), bestGroup(closed, (t) => [sessionOf(t.traded_at)], baseline), i18n.t('diagnostics.spendMostTradingTime')],
   ];
   for (const [label, group, fix] of strengths) {
     if (!group) continue;
@@ -410,9 +412,9 @@ export function diagnoseTrades(trades: Trade[]): Diagnostic[] {
       id: `strength-${label}`,
       category: 'strength',
       severity: 'positive',
-      title: `${label} hiệu quả nhất: ${group.key}`,
-      evidence: `${group.stats.count} lệnh · TB ${r(group.stats.avgR)} · WR ${pct(group.stats.winRate)} (chung ${r(baseline.avgR)})`,
-      reason: 'Kết quả vượt trội so với trung bình của bạn.',
+      title: i18n.t('diagnostics.best', { label, key: group.key }),
+      evidence: i18n.t('diagnostics.tradesAvgWrOverall', { count: group.stats.count, avgR: r(group.stats.avgR), winRate: pct(group.stats.winRate), avgR2: r(baseline.avgR) }),
+      reason: i18n.t('diagnostics.clearlyBetterThanAverage'),
       fix,
     });
   }
