@@ -25,6 +25,7 @@ export const BASICS_MODULE: CourseModule = {
       why: 'Nến gói gọn trận "kéo co" giữa người mua và người bán vào một hình nhỏ, nhìn là biết bên nào mạnh hơn.',
       origin: 'Thương nhân gạo Nhật Bản dùng từ thế kỷ 18 để ghi lại giá mỗi ngày.',
       example: 'Nến 1 giờ của vàng mở 2000, lên 2010, xuống 1995, đóng 2008 → nến xanh, râu dưới dài: người bán đẩy xuống 1995 nhưng người mua kéo lên lại.',
+      mistakes: ['Kết luận khi nến chưa đóng cửa — râu dài có thể biến mất trong vài phút cuối.', 'Đọc một cây nến đơn lẻ mà không nhìn nó nằm ở đâu (gần hỗ trợ/kháng cự hay giữa vùng).'],
       diagram: {
         candles: buildCandles(50, [{ c: 60, h: 64, l: 46 }, { o: 61, c: 52, h: 66, l: 49 }]),
         annotations: [
@@ -115,6 +116,7 @@ export const BASICS_MODULE: CourseModule = {
       why: 'Quỹ lớn cần rất nhiều lệnh đối ứng để khớp lệnh to. Cắt lỗ của nhỏ lẻ chính là nguồn lệnh đối ứng đó.',
       origin: 'Người giao dịch thường đặt cắt lỗ ở cùng chỗ (ngay ngoài đỉnh/đáy) → lệnh dồn cục ở đó.',
       example: 'Vàng có hai đỉnh 2050 và 2050.5. Rất nhiều người bán đặt cắt lỗ ở 2052. Giá thường vọt lên 2053 (quét) rồi mới giảm.',
+      mistakes: ['Đặt cắt lỗ ngay sát đỉnh/đáy rõ ràng — đúng chỗ mọi người cùng đặt, dễ bị quét.', 'Nghĩ giá chạm đỉnh/đáy cũ là sẽ đảo chiều; nhiều khi giá lấy thanh khoản xong rồi chạy tiếp.'],
       journalFactor: 'Equal High / Equal Low',
       diagram: {
         candles: buildCandles(55, [60, 66, { c: 68, h: 70.3 }, 63, 60, 64, { c: 68, h: 70.2 }, 64, 61]),
@@ -141,6 +143,17 @@ export const BASICS_MODULE: CourseModule = {
       why: 'Khung lớn có nhiều tiền đứng sau hơn nên mạnh hơn. Khung nhỏ giúp cắt lỗ ngắn → R:R lớn.',
       origin: 'Mỗi nhóm người chơi một khung khác nhau; khung lớn là của quỹ, khung nhỏ là của người lướt sóng.',
       example: 'H4 vàng tăng, giá hồi về hỗ trợ 2000. Xuống M15 thấy CHoCH tăng → mua, cắt lỗ dưới đáy M15 (ngắn), mục tiêu đỉnh H4 (xa).',
+      diagram: {
+        candles: buildCandles(50, [56, 62, 68, { c: 72, h: 74 }, 68, 64, 60, { c: 57, l: 55.5 }, 59, { c: 58, l: 56.5 }, 62, 66, 71, 76]),
+        annotations: [
+          { kind: 'zone', from: 5, top: 61, bottom: 55, label: 'Vùng H4', tone: 'accent' },
+          { kind: 'line', price: 60.5, from: 8, to: 10, label: 'CHoCH M15', tone: 'bull', dashed: true },
+          { kind: 'mark', at: 9, price: 56.5, label: 'Vào', tone: 'bull', below: true },
+          { kind: 'mark', at: 3, price: 74, label: 'Đỉnh H4', tone: 'muted' },
+        ],
+        caption: 'H4 chọn vùng → M15 chờ CHoCH → cắt lỗ ngắn, mục tiêu xa.',
+      },
+      mistakes: ['Vào lệnh theo tín hiệu khung nhỏ ngược hướng khung lớn.', 'Nhảy qua lại quá nhiều khung → mỗi khung một ý, không dám vào lệnh.', 'Dùng khung nhỏ quá (M1) khi mới học — nhiễu rất nhiều.'],
       journalFactor: 'Cùng xu hướng khung lớn',
     },
     {
@@ -161,6 +174,17 @@ export const BASICS_MODULE: CourseModule = {
       why: 'Với R:R 1:2, bạn chỉ cần thắng hơn 34% số lệnh là đã có lời. Quản lý vốn giúp sống sót qua chuỗi thua.',
       origin: 'Không ai thắng 100%. Người thắng lâu dài là người thua nhỏ, thắng lớn.',
       example: 'Tài khoản 1.000$, rủi ro 1% = 10$. 10 lệnh: thắng 4 × 20$ = 80$, thua 6 × 10$ = 60$ → vẫn lời 20$ dù thua nhiều hơn thắng.',
+      diagram: {
+        candles: buildCandles(62, [61, 59, { c: 60, l: 57.5 }, 62, 64, 63, 66, 69, 72]),
+        annotations: [
+          { kind: 'zone', from: 2, top: 68, bottom: 60, label: 'Lời +2R', tone: 'bull' },
+          { kind: 'zone', from: 2, top: 60, bottom: 56, label: '', tone: 'bear' },
+          { kind: 'line', price: 56, from: 2, label: 'Cắt lỗ −1R', tone: 'bear', dashed: true },
+          { kind: 'line', price: 60, from: 2, label: 'Vào', tone: 'accent' },
+          { kind: 'line', price: 68, from: 2, label: 'Chốt lời', tone: 'bull', dashed: true },
+        ],
+        caption: 'Mất 1 phần nếu sai, lời 2 phần nếu đúng → R:R 1:2.',
+      },
       mistakes: ['Dời cắt lỗ xa hơn khi giá chạy ngược.', 'Gồng lỗ, gấp thếp để gỡ.'],
     },
   ],

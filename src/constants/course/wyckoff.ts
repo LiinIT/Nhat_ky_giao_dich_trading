@@ -23,6 +23,7 @@ export const WYCKOFF_MODULE: CourseModule = {
       why: 'Tiền lớn không thể mua hết một lúc mà không làm giá tăng vọt, nên họ mua từ từ trong vùng đi ngang.',
       origin: 'Người nhỏ lẻ chán nản bán ra ở đáy, tiền lớn âm thầm nhận hàng.',
       example: 'Vàng giảm từ 2100 về 1950 (SC), bật lên 1990 (AR), đi ngang 2 tuần, thủng 1945 (Spring) rồi tăng lên 2000 (SOS).',
+      mistakes: ['Mua ngay khi giá vừa vào vùng đi ngang — chưa biết là tích luỹ hay phân phối.', 'Coi mọi cú thủng đáy vùng là Spring; nếu giá đóng cửa nhiều nến dưới đáy thì đó là phá thật.'],
       journalFactor: 'Spring',
       diagram: {
         candles: buildCandles(70, [64, 58, { c: 50, l: 47 }, 57, { c: 61, h: 62 }, 56, { c: 51, l: 49 }, 55, 59, { c: 61.5, h: 62.2 }, 55, { c: 50, l: 45 }, 56, 62, 66, { c: 63, l: 61 }, 68, 73]),
@@ -51,6 +52,7 @@ export const WYCKOFF_MODULE: CourseModule = {
       why: 'Tiền lớn cần người mua để bán hết hàng, nên họ bán khi đám đông đang hưng phấn.',
       origin: 'Tin tốt tràn ngập ở đỉnh, nhỏ lẻ mua đuổi, tiền lớn chốt lời.',
       example: 'NQ tăng lên 21.000 (BC), đi ngang 20.600–21.000, vượt 21.100 (UTAD) rồi rơi thủng 20.600 (SOW).',
+      mistakes: ['Bán khống khi chưa có dấu hiệu UTAD hoặc SOW.', 'Nhầm vùng tái tích luỹ giữa xu hướng tăng thành phân phối.'],
       journalFactor: 'Upthrust / UTAD',
       diagram: {
         candles: buildCandles(40, [46, 52, { c: 60, h: 63 }, 53, { c: 49, l: 48 }, 54, { c: 59, h: 61 }, 55, 51, { c: 48.5, l: 47.8 }, 55, { c: 60, h: 65 }, 54, 48, 44, { c: 47, h: 49 }, 42, 37]),

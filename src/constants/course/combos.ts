@@ -58,6 +58,16 @@ export const COMBOS: Combo[] = [
     stopLoss: 'Dưới đáy khung nhỏ (thường chỉ vài giá).',
     target: 'Đỉnh H4 gần nhất.',
     example: 'H4 vàng tăng, OB 1995–2000. Giá vào 1998, M15 CHoCH tăng, FVG 2001–2003. Mua 2002, cắt lỗ 1996, mục tiêu đỉnh H4 2030 → R:R ≈ 1:4,6.',
+    diagram: {
+      candles: buildCandles(56, [62, 68, { c: 74, h: 75 }, 70, 66, 62.5, { c: 59, l: 57.5 }, { c: 61, h: 61.5, l: 58 }, { c: 66, l: 60.5 }, { c: 68, l: 64 }, { c: 65, l: 63.2 }, 70, 74]),
+      annotations: [
+        { kind: 'zone', from: 5, top: 62, bottom: 57, label: 'OB H4', tone: 'accent' },
+        { kind: 'zone', from: 7, top: 64, bottom: 61.5, label: 'FVG M5', tone: 'bull' },
+        { kind: 'line', price: 75, from: 2, label: 'Đỉnh H4 (mục tiêu)', tone: 'bull', dashed: true },
+        { kind: 'mark', at: 8, price: 67.5, label: 'CHoCH', tone: 'accent' },
+        { kind: 'mark', at: 10, price: 63.2, label: 'Vào', tone: 'bull', below: true },
+      ],
+    },
     avoid: ['Vùng H4 đã bị chạm nhiều lần.', 'Không có CHoCH khung nhỏ mà vẫn vào.'],
   },
   {
@@ -76,6 +86,16 @@ export const COMBOS: Combo[] = [
     stopLoss: 'Dưới đáy cú lừa.',
     target: 'Đỉnh phiên Á, rồi đỉnh ngày hôm trước.',
     example: 'Bias tăng. Mở cửa 2010, đáy phiên Á 2005. 14:20 giá quét 2001, M5 MSS tăng, FVG 2004–2006 → mua 2005, cắt lỗ 2000, mục tiêu 2025.',
+    diagram: {
+      candles: buildCandles(62, [62.5, 61.5, 62.2, 61.8, 62.4, { c: 60, l: 59 }, { c: 57, l: 55.5 }, { o: 57, c: 59, h: 59.5 }, { c: 64, l: 58.5 }, { c: 66, l: 61.5 }, { c: 62.5, l: 60.8 }, 67, 71]),
+      annotations: [
+        { kind: 'line', price: 62, label: 'Mở cửa ngày', tone: 'muted', dashed: true },
+        { kind: 'zone', from: 0, to: 4, top: 64, bottom: 60, label: 'Phiên Á', tone: 'muted' },
+        { kind: 'mark', at: 6, price: 55.5, label: 'Judas quét đáy Á', tone: 'bear', below: true },
+        { kind: 'mark', at: 8, price: 65.5, label: 'MSS', tone: 'accent' },
+        { kind: 'zone', from: 7, top: 61.5, bottom: 59.5, label: 'FVG', tone: 'bull' },
+      ],
+    },
     avoid: ['Ngày có tin đỏ lớn (NFP, CPI, FOMC) — PO3 dễ bị phá vỡ.', 'Cú lừa quá sâu phá cấu trúc khung lớn.'],
   },
   {
@@ -116,6 +136,16 @@ export const COMBOS: Combo[] = [
     stopLoss: 'Dưới đáy sóng (mức 100%).',
     target: 'Đỉnh vừa tạo, hoặc mở rộng -0.27.',
     example: 'NQ sóng 20.000 → 20.200, OTE 20.042–20.076, có OB 20.050–20.060. Mua 20.058, cắt lỗ 19.990, mục tiêu 20.200.',
+    diagram: {
+      candles: buildCandles(53, [{ c: 50, l: 49.5 }, 54, { c: 57.5, h: 58 }, { c: 55.5, l: 54.8 }, { c: 61, l: 55 }, 66, { c: 70, h: 70.5 }, 67, 63, { c: 59, l: 56 }, { o: 59, c: 62, l: 55.5 }, 66, 71]),
+      annotations: [
+        { kind: 'zone', from: 3, top: 57.5, bottom: 55.5, label: 'OB', tone: 'accent' },
+        { kind: 'line', price: 57.5, from: 6, label: 'Fib 0.62', tone: 'muted', dashed: true },
+        { kind: 'line', price: 53.9, from: 6, label: 'Fib 0.79', tone: 'muted', dashed: true },
+        { kind: 'mark', at: 6, price: 70.5, label: 'Đỉnh mới (BOS)', tone: 'bull' },
+        { kind: 'mark', at: 10, price: 55.5, label: 'Vào', tone: 'bull', below: true },
+      ],
+    },
     avoid: ['Giá hồi quá 79% và đóng cửa dưới OB — sóng có thể đã hỏng.'],
   },
   {
@@ -134,6 +164,15 @@ export const COMBOS: Combo[] = [
     stopLoss: 'Ngoài FVG hoặc ngoài đỉnh/đáy vừa quét.',
     target: 'Thanh khoản gần nhất phía đối diện (tối thiểu 1:2).',
     example: '22:12 NQ quét đỉnh 20.150, rơi tạo FVG giảm 20.120–20.135. 22:30 giá hồi về 20.130 → bán, cắt lỗ 20.160, mục tiêu 20.060.',
+    diagram: {
+      candles: buildCandles(60, [61, { c: 63, h: 64 }, 62, { c: 63.2, h: 63.9 }, { c: 65, h: 66.5, l: 63 }, { o: 65, c: 60, h: 65.5 }, { c: 56, h: 61 }, { c: 59, h: 62.3 }, 55, 52]),
+      annotations: [
+        { kind: 'line', price: 64, from: 1, to: 3, label: 'BSL', tone: 'muted', dashed: true },
+        { kind: 'mark', at: 4, price: 66.5, label: 'Quét đỉnh', tone: 'bear' },
+        { kind: 'zone', from: 4, top: 63, bottom: 61, label: 'FVG giảm', tone: 'bear' },
+        { kind: 'mark', at: 7, price: 62.3, label: 'Bán', tone: 'bear' },
+      ],
+    },
     avoid: ['Hết giờ mà chưa có setup → nghỉ, không cố.'],
   },
   {
@@ -147,6 +186,15 @@ export const COMBOS: Combo[] = [
     stopLoss: 'Dưới đáy Spring.',
     target: 'Đỉnh vùng tích luỹ, rồi xa hơn khi có SOS.',
     example: 'Vàng đi ngang 1950–1990. Thủng 1944 rồi về 1952 (Spring). M15 CHoCH tăng → mua 1955, cắt lỗ 1942, mục tiêu 1990.',
+    diagram: {
+      candles: buildCandles(56, [60, 57, 59.5, 57.5, 60, { c: 57, l: 55.6 }, { c: 56, l: 52.5 }, 58, 62.5, { c: 60.5, l: 59.5 }, 64, 68]),
+      annotations: [
+        { kind: 'zone', from: 0, to: 6, top: 61.5, bottom: 55.5, label: 'Vùng tích luỹ', tone: 'muted' },
+        { kind: 'mark', at: 6, price: 52.5, label: 'Spring', tone: 'bull', below: true },
+        { kind: 'line', price: 61.5, from: 4, to: 8, label: 'CHoCH', tone: 'accent', dashed: true },
+        { kind: 'mark', at: 9, price: 59.5, label: 'Vào', tone: 'bull', below: true },
+      ],
+    },
     avoid: ['Giá đóng cửa nhiều nến dưới đáy vùng — đó là phá thật, không phải Spring.'],
   },
   {

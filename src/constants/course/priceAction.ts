@@ -50,6 +50,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       why: 'Phe mới không chỉ chặn được mà còn xoá sạch công sức của phe cũ trong một cây nến.',
       origin: 'Lệnh lớn đổ vào cùng lúc, đẩy giá đi xa hơn cả biên độ nến trước.',
       example: 'Vàng giảm về 1990, nến đỏ 1995→1990, nến sau xanh 1989→1998 → nhấn chìm tăng tại hỗ trợ.',
+      mistakes: ['Vào lệnh với nến nhấn chìm nằm giữa vùng đi ngang, không ở hỗ trợ/kháng cự.', 'Nhấn chìm quá dài → cắt lỗ xa, R:R kém; nên chờ hồi về 50% thân nến.'],
       journalFactor: 'Engulfing',
       diagram: {
         candles: buildCandles(70, [66, 62, 59, { o: 58.5, c: 64.5 }, 67, 70]),
@@ -69,6 +70,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       why: 'Thị trường đang cân bằng tạm thời; khi một bên thắng, giá thường chạy mạnh.',
       origin: 'Sau một cú chạy mạnh, người chơi chờ thêm thông tin → giá co lại.',
       example: 'Nến mẹ H4 vàng 2000–2020. Nến sau 2005–2015. Giá phá 2020 → mua, cắt lỗ 2005.',
+      mistakes: ['Giao dịch inside bar khi thị trường đang đi ngang — phá ra rồi quay lại liên tục.', 'Vào ngay khi râu vượt nến mẹ mà không chờ đóng cửa.'],
       journalFactor: 'Inside bar',
       diagram: {
         candles: buildCandles(50, [54, { c: 64, h: 66, l: 52 }, { o: 61, c: 59, h: 62, l: 57 }, { o: 59, c: 68 }, 71]),
@@ -92,6 +94,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       why: 'Người lỡ tàu chờ giá quay lại để mua, người bán sai muốn thoát hoà vốn → tạo lực đẩy tại mức cũ.',
       origin: 'Đổi vai: phe từng thua ở mức đó giờ muốn thoát, phe thắng muốn vào thêm.',
       example: 'Kháng cự 2030 bị phá, giá lên 2045 rồi về 2031, có pin bar tăng → mua, cắt lỗ 2025.',
+      mistakes: ['Đuổi theo cây nến phá vỡ thay vì chờ retest.', 'Retest bằng nến thân dài đóng cửa ngược lại mà vẫn vào — phá vỡ đã thất bại.'],
       journalFactor: 'Retest',
       diagram: {
         candles: buildCandles(50, [54, { c: 58, h: 60 }, 55, { c: 58.5, h: 60.2 }, 54, 57, 66, 68, { c: 63, l: 60.3 }, 67, 72]),
@@ -112,6 +115,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       why: 'Những người mua đuổi bị kẹt, phải cắt lỗ → càng đẩy giá đi ngược mạnh hơn.',
       origin: 'Lệnh lớn dùng cú phá để lấy thanh khoản (cắt lỗ phía trên) rồi mới đi thật.',
       example: 'Đỉnh cũ 2050. Giá lên 2056 rồi nến H1 đóng 2046 → phá giả. Bán, cắt lỗ 2058.',
+      mistakes: ['Vào ngược lại quá sớm khi giá còn chưa đóng cửa quay về trong vùng.', 'Coi mọi phá vỡ đều là giả — trong xu hướng mạnh, phá vỡ thật xảy ra thường xuyên.'],
       journalFactor: 'Fake breakout',
       diagram: {
         candles: buildCandles(50, [54, { c: 58, h: 60 }, 55, { c: 58, h: 60.1 }, { o: 58, c: 57, h: 64.5 }, 53, 49, 46]),
@@ -177,6 +181,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       why: 'Vai phải thấp hơn đầu = phe mua không còn tạo được đỉnh cao hơn (cấu trúc bắt đầu gãy).',
       origin: 'Người mua cuối cùng mua ở đầu, sau đó không ai muốn mua giá cao nữa.',
       example: 'Vàng: vai trái 2060, đầu 2080, vai phải 2062, đường cổ 2045. Phá 2045 → bán, mục tiêu 2010.',
+      mistakes: ['Bán khi vai phải chưa hình thành xong hoặc chưa phá đường cổ.', 'Nhận diện mô hình ở khung quá nhỏ, không có xu hướng tăng trước đó.'],
       journalFactor: 'Vai đầu vai',
       diagram: {
         candles: buildCandles(50, [55, 60, 64, { c: 65.5, h: 67 }, 62, { c: 60.5, l: 59.5 }, 65, 70, { c: 73, h: 75 }, 68, 63, { c: 61, l: 59.7 }, 64, { c: 65.5, h: 66.8 }, 61, 57, 53]),
@@ -198,6 +203,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       why: 'Lá cờ chỉ là người mua chốt lời một phần; xu hướng chưa đổi.',
       origin: 'Sau cú chạy mạnh, thị trường cần "thở" trước khi đi tiếp.',
       example: 'NQ tăng 200 điểm trong 1 giờ, rồi đi ngang 40 điểm. Phá lên → mua, mục tiêu thêm ~200 điểm.',
+      mistakes: ['Cột cờ yếu (tăng chậm, nhiều nến ngược) mà vẫn coi là cờ.', 'Phần cờ hồi quá sâu (quá 50% cột cờ) — mô hình đã hỏng.'],
       journalFactor: 'Cờ / Cờ đuôi nheo',
       diagram: {
         candles: buildCandles(50, [56, 63, 70, 68.5, 67, 65.5, 64.5, 72, 76]),

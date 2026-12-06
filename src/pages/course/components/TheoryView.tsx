@@ -27,7 +27,10 @@ export function TheoryView({ modules, activeModuleId, searchMatches, openConcept
           <p className="text-sm text-muted">{activeModule.description}</p>
         </>
       )}
-      {searchMatches && <p className="text-sm text-muted">{searchMatches.length} bài học phù hợp</p>}
+      {searchMatches && searchMatches.length > 0 && <p className="text-sm text-muted">{searchMatches.length} bài học phù hợp</p>}
+      {searchMatches?.length === 0 && (
+        <p className="rounded-2xl bg-surface-2/50 p-6 text-center text-sm text-muted">Không tìm thấy bài học. Thử từ khác hoặc xem tab Thuật ngữ.</p>
+      )}
       {items.map(({ concept, moduleTitle }) => (
         <ConceptCard
           key={concept.id}

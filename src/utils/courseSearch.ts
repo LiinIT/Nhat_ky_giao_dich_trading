@@ -17,7 +17,9 @@ export function normalizeText(text: string): string {
 }
 
 function conceptHaystack(concept: Concept): string {
-  return normalizeText([concept.name, concept.short ?? '', concept.summary, ...concept.identify, concept.journalFactor ?? ''].join(' '));
+  return normalizeText(
+    [concept.name, concept.short ?? '', concept.summary, ...concept.identify, ...concept.use, concept.example, concept.journalFactor ?? ''].join(' '),
+  );
 }
 
 export function searchConcepts(modules: CourseModule[], query: string): ConceptMatch[] {

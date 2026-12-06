@@ -14,11 +14,16 @@ function readStored(storageKey: string): string[] {
 export function useCourseProgress() {
   const user = useCurrentUser();
   const storageKey = `course-progress:${user.id}`;
-  const [learnedIds, setLearnedIds] = useState<string[]>(() => readStored(storageKey));
+  const [progress, setProgress] = useState(() => ({ storageKey, learnedIds: readStored(storageKey) }));
+  if (progress.storageKey !== storageKey) {
+    log.d(`[course] user changed, reload progress key=${storageKey}`);
+    setProgress({ storageKey, learnedIds: readStored(storageKey) });
+  }
+  const { learnedIds } = progress;
 
   const toggleLearned = (conceptId: string) => {
     const next = learnedIds.includes(conceptId) ? learnedIds.filter((id) => id !== conceptId) : [...learnedIds, conceptId];
-    setLearnedIds(next);
+    setProgress({ storageKey, learnedIds: next });
     log.d(`[course] toggle learned id=${conceptId} total=${next.length}`);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));

@@ -48,6 +48,7 @@ export function ConceptCard({ concept, isOpen, isLearned, moduleLabel, onToggle,
           className={`shrink-0 rounded-full p-1 transition-colors ${isLearned ? 'text-profit' : 'text-muted hover:text-text'}`}
           title={isLearned ? 'Đã hiểu — bấm để bỏ đánh dấu' : 'Đánh dấu đã hiểu'}
           aria-label="Đánh dấu đã hiểu"
+          aria-pressed={isLearned}
         >
           <LearnedIcon className="h-5 w-5" />
         </button>

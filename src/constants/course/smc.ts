@@ -107,6 +107,7 @@ export const SMC_MODULE: CourseModule = {
       why: 'Người bán ở vùng đó đã thua; khi giá quay lại họ muốn thoát hoà vốn (phải mua vào) → tạo lực đẩy cùng hướng mới.',
       origin: 'Tiền lớn quét thanh khoản ở đáy để gom hàng, rồi đẩy giá phá ngược qua vùng bán cũ.',
       example: 'Nến xanh 2010→2015 trước khi giảm, giá xuống quét đáy 1995, rồi tăng lên 2025. Vùng 2010–2015 thành Breaker → mua khi giá về 2014.',
+      mistakes: ['Gọi mọi OB bị phá là Breaker — phải có cú quét đỉnh/đáy trước đó.', 'Vào khi Breaker đã bị giá chạm nhiều lần.'],
       journalFactor: 'Breaker Block',
       diagram: {
         candles: buildCandles(56, [58, { c: 62, h: 63 }, 58, 54, { c: 51, l: 48 }, 56, 61, 66, 69, { c: 64, l: 61.5 }, 68, 73]),
@@ -130,6 +131,7 @@ export const SMC_MODULE: CourseModule = {
       why: 'Người mua kẹt ở nến xanh đó muốn thoát hoà vốn khi giá quay về, còn tiền lớn dùng lúc đó để vào thêm.',
       origin: 'Phe bán không đủ sức tạo đáy mới → yếu đi, phe mua quay lại.',
       example: 'Vàng mua ở 2010–2015 bị kẹt, giá giảm về 2000 (đáy cũ 1995 không bị phá) rồi lên 2025. Khi về 2014 → vùng mua.',
+      mistakes: ['Nhầm với Breaker: Mitigation không có cú quét nên kém tin cậy hơn, cần thêm xác nhận.', 'Vào lệnh ngược xu hướng khung lớn chỉ dựa vào Mitigation Block.'],
       journalFactor: 'Mitigation Block',
       diagram: {
         candles: buildCandles(54, [{ c: 50, l: 49 }, 55, { c: 62, h: 63 }, 58, 55, { c: 53, l: 52 }, 57, 61, 66, 69, { c: 64, l: 61.5 }, 68, 73]),
@@ -188,6 +190,7 @@ export const SMC_MODULE: CourseModule = {
       why: 'Cắt lỗ của người khác là lệnh đối ứng tiền lớn cần để vào lệnh to. Lấy xong thì không còn lý do ở lại đó.',
       origin: 'Cắt lỗ dồn cục ngoài đỉnh/đáy → giá bị hút tới, khớp hết, rồi quay về.',
       example: 'Hai đáy vàng 1990. Giá xuống 1985 (quét) rồi đóng nến 1993 → mua, cắt lỗ 1983.',
+      mistakes: ['Vào ngay khi giá vừa thủng đỉnh/đáy — chưa biết là quét hay phá thật.', 'Không chờ nến đóng cửa quay lại trong vùng hoặc CHoCH xác nhận.'],
       journalFactor: 'Liquidity sweep',
       diagram: {
         candles: buildCandles(60, [56, { c: 52, l: 50.2 }, 55, 58, 54, { c: 52, l: 50.1 }, { o: 52, c: 53, h: 54, l: 46.5 }, 58, 63, 67]),
@@ -213,6 +216,7 @@ export const SMC_MODULE: CourseModule = {
       why: 'Cắt lỗ của người mua sớm cung cấp thanh khoản để tiền lớn mua ở giá tốt hơn tại OB.',
       origin: 'Người giao dịch thích vào ở cấu trúc nhỏ gần nhất, nên lệnh dồn ở đó.',
       example: 'Vàng phá đỉnh, hồi tạo đáy nhỏ 2010, OB thật ở 1998–2002. Giá thủng 2010 (quét IDM) rồi chạm 2001 → mua.',
+      mistakes: ['Vào lệnh ở OB đầu tiên gặp được — thường chính là mồi nhử.', 'Đặt cắt lỗ ngay dưới mồi nhử, nơi giá sắp quét.'],
       journalFactor: 'Inducement (IDM)',
       diagram: {
         candles: buildCandles(50, [{ c: 46, l: 44.5 }, 54, 60, 66, { c: 63, l: 62 }, 65, { c: 68, h: 69 }, 64, { c: 60, l: 58 }, 53, 50, 56, 63, 70]),
@@ -236,6 +240,7 @@ export const SMC_MODULE: CourseModule = {
       why: 'Mua rẻ bán đắt giúp cắt lỗ ngắn và mục tiêu xa → R:R tốt hơn.',
       origin: 'Tiền lớn muốn mua với giá tốt, nên họ chờ giá về vùng rẻ.',
       example: 'Sóng từ 1980 lên 2020 → 50% = 2000. Muốn mua thì chỉ tìm OB/FVG dưới 2000.',
+      mistakes: ['Mua ở vùng Premium chỉ vì thấy xu hướng tăng — giá đang đắt.', 'Kéo Fibonacci sai con sóng (sóng quá nhỏ hoặc chưa hoàn thành).'],
       journalFactor: 'Premium / Discount',
       diagram: {
         candles: buildCandles(42, [{ c: 40, l: 39 }, 48, 56, 64, 72, { c: 79, h: 80.5 }, 74, 68, 63, 58, 54, 60, 66]),
@@ -260,6 +265,7 @@ export const SMC_MODULE: CourseModule = {
       why: 'Giá rời đi quá nhanh nên còn lệnh mua/bán chưa khớp hết nằm chờ.',
       origin: 'Tiền lớn gom hàng trong lúc đi ngang (base) rồi đẩy giá đi.',
       example: 'Vàng đi ngang 1995–2000 ba nến rồi tăng lên 2030. Vùng cầu 1995–2000. Lần đầu giá về 2000 → mua.',
+      mistakes: ['Dùng vùng đã bị giá quay lại nhiều lần — lệnh chờ đã khớp hết.', 'Vẽ vùng quá rộng → cắt lỗ xa, R:R kém.'],
       journalFactor: 'Supply / Demand zone',
       diagram: {
         candles: buildCandles(66, [62, 57, { c: 54.5, h: 57.5, l: 53 }, { o: 54.5, c: 55, h: 56, l: 53.2 }, { c: 54.6, l: 53.1 }, 62, 69, 73, 68, { c: 62, l: 56.5 }, 65, 71]),

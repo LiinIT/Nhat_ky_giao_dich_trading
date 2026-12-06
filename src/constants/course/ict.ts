@@ -24,6 +24,16 @@ export const ICT_MODULE: CourseModule = {
       why: 'Ngân hàng lớn ở London và New York hoạt động trong các giờ này → nhiều tiền, nhiều biến động.',
       origin: 'Giờ mở cửa của các trung tâm tài chính lớn nhất thế giới.',
       example: 'Phiên Á vàng đi ngang 2000–2008. 14:30 London quét xuống 1997 rồi tăng mạnh lên 2025.',
+      diagram: {
+        candles: buildCandles(60, [61, 59.5, 61, 60, 61.5, 60.5, { c: 58, l: 55.5 }, { o: 58, c: 63, l: 57.5 }, 66, 69, 72]),
+        annotations: [
+          { kind: 'zone', from: 0, to: 5, top: 63, bottom: 58, label: 'Phiên Á đi ngang', tone: 'muted' },
+          { kind: 'mark', at: 6, price: 55.5, label: 'London quét đáy Á', tone: 'bull', below: true },
+          { kind: 'mark', at: 10, price: 73.5, label: 'Chạy thật', tone: 'bull' },
+        ],
+        caption: 'Phiên Á tạo vùng → đầu Kill Zone London quét một bên rồi chạy.',
+      },
+      mistakes: ['Quên đổi giờ khi Mỹ/Anh chuyển giờ mùa hè/mùa đông.', 'Ép mình phải có lệnh trong Kill Zone dù không có setup.'],
       journalFactor: 'Kill Zone London',
     },
     {
@@ -43,6 +53,7 @@ export const ICT_MODULE: CourseModule = {
       why: 'Muốn mua nhiều với giá rẻ thì phải làm người khác hoảng sợ bán trước.',
       origin: 'Cách tiền lớn gom hàng: tạo cú lừa để lấy lệnh đối ứng, rồi mới đẩy giá.',
       example: 'Vàng mở cửa ngày 2010, phiên Á quanh 2008–2012, London xuống 2001 (lừa), New York tăng lên 2035.',
+      mistakes: ['Vào theo cú chạy đầu phiên (bước Manipulation) thay vì chờ nó kết thúc.', 'Áp PO3 vào ngày có tin đỏ lớn — tin có thể phá hết nhịp.'],
       journalFactor: 'Manipulation (thao túng)',
       diagram: {
         candles: buildCandles(60, [60.5, 59.5, 60.8, 59.8, 60.4, 57, { c: 54, l: 52.5 }, 56, 60, 64, 68, 72, 75]),
@@ -64,6 +75,7 @@ export const ICT_MODULE: CourseModule = {
       why: 'Chỉ có lượng tiền rất lớn mới đẩy giá đi xa nhanh như vậy.',
       origin: 'Lệnh lớn từ quỹ/ngân hàng hoặc phản ứng tin tức.',
       example: 'NQ đi ngang, rồi 2 nến M5 tăng 80 điểm phá đỉnh, để lại FVG → displacement tăng.',
+      mistakes: ['Coi một cây nến dài đơn lẻ do tin tức là displacement có chủ đích.', 'Đuổi theo cú chạy thay vì chờ giá hồi về FVG nó để lại.'],
       journalFactor: 'Displacement',
       diagram: {
         candles: buildCandles(50, [51, 50, 51.5, 58, 66, 71, 70]),
@@ -80,6 +92,7 @@ export const ICT_MODULE: CourseModule = {
       why: 'Quét + phá mạnh = tiền lớn đã lấy thanh khoản xong và đổi hướng.',
       origin: 'Kết thúc giai đoạn thao túng trong PO3.',
       example: 'Vàng quét đỉnh 2040 lên 2043, rồi nến M15 giảm mạnh phá đáy 2030 → MSS giảm. Bán khi hồi về FVG.',
+      mistakes: ['Gọi mọi lần phá đáy nhỏ là MSS — phải có quét thanh khoản trước và cú phá bằng displacement.', 'Vào lệnh ngay lúc phá thay vì chờ hồi về FVG/OB.'],
       journalFactor: 'MSS (market structure shift)',
       diagram: {
         candles: buildCandles(55, [59, { c: 63, l: 58.8 }, { c: 60, l: 58.5 }, 64, 68, { o: 68, c: 67, h: 72 }, 62, 55, 53]),
@@ -103,6 +116,7 @@ export const ICT_MODULE: CourseModule = {
       why: 'Giá đã hồi sâu nên cắt lỗ gần, còn mục tiêu là đỉnh cũ ở xa.',
       origin: 'Người chốt lời và người bán sớm đẩy giá hồi; tiền lớn mua lại ở vùng sâu.',
       example: 'Vàng sóng 1980 → 2020. OTE ≈ 1988–1995. Mua 1992, cắt lỗ 1978, mục tiêu 2020 → R:R ≈ 1:2.',
+      mistakes: ['Kéo Fibonacci từ râu/thân không thống nhất, mỗi lần một kiểu.', 'Đặt lệnh ở OTE mà không có OB/FVG trùng vùng.'],
       journalFactor: 'OTE (62–79%)',
       diagram: {
         candles: buildCandles(42, [{ c: 41, l: 40 }, 50, 60, 70, { c: 79, h: 80 }, 73, 66, 58, { c: 53, l: 51 }, 60, 70, 82]),
@@ -122,6 +136,7 @@ export const ICT_MODULE: CourseModule = {
       why: 'Lừa người vào sớm theo cảm xúc để lấy lệnh đối ứng.',
       origin: 'Chính là bước "Manipulation" trong PO3.',
       example: 'London mở, vàng vọt từ 2010 lên 2016 (quét đỉnh phiên Á) rồi rơi xuống 1995.',
+      mistakes: ['Đuổi theo cú chạy đầu phiên vì sợ lỡ.', 'Vào ngược lại khi chưa có MSS — cú "lừa" có thể là xu hướng thật.'],
       journalFactor: 'Judas Swing',
       diagram: {
         candles: buildCandles(60, [61, 63, { c: 65, h: 66.5 }, 62, 58, 54, 50, 47]),
@@ -145,6 +160,17 @@ export const ICT_MODULE: CourseModule = {
       why: 'Các khung giờ này trùng lúc ngân hàng lớn tái cân bằng lệnh → hay có cú chạy rõ ràng.',
       origin: 'ICT quan sát thống kê các khung giờ có nhiều cú quét + FVG nhất.',
       example: '22:10 NQ quét đáy, 22:20 tăng mạnh để lại FVG. 22:35 giá hồi về FVG → mua, mục tiêu đỉnh gần nhất.',
+      diagram: {
+        candles: buildCandles(66, [65, { c: 63, l: 62 }, 64, { c: 63, l: 62.1 }, { c: 61, h: 63.5, l: 59.5 }, { o: 61, c: 66, l: 60.5 }, { c: 70, l: 65.5 }, { c: 67, l: 64.8 }, 71, 74]),
+        annotations: [
+          { kind: 'line', price: 62, from: 1, to: 4, label: 'SSL', tone: 'muted', dashed: true },
+          { kind: 'mark', at: 4, price: 59.5, label: 'Quét', tone: 'bear', below: true },
+          { kind: 'zone', from: 4, top: 65.5, bottom: 63.5, label: 'FVG', tone: 'bull' },
+          { kind: 'mark', at: 7, price: 64.8, label: 'Vào', tone: 'bull', below: true },
+        ],
+        caption: 'Trong 1 giờ Silver Bullet: quét → FVG → vào khi giá hồi về.',
+      },
+      mistakes: ['Vào lệnh ngoài khung giờ chỉ vì thấy FVG đẹp.', 'Quên khung giờ lệch 1 tiếng khi đổi giờ mùa hè.', 'Vào FVG không có cú quét thanh khoản trước đó.'],
       journalFactor: 'Silver Bullet',
     },
     {
@@ -157,6 +183,7 @@ export const ICT_MODULE: CourseModule = {
       why: 'Phe tạo ra FVG ban đầu đã thua; vùng đó giờ chứa lệnh thoát của họ.',
       origin: 'Giống kháng cự cũ thành hỗ trợ, nhưng áp dụng cho FVG.',
       example: 'FVG giảm 2010–2016. Giá tăng đóng cửa 2020. Giá về 2014 → mua, cắt lỗ 2008.',
+      mistakes: ['Coi FVG chỉ bị râu xuyên qua là IFVG — phải có nến đóng cửa vượt qua cả vùng.', 'Vào IFVG ngược xu hướng khung lớn.'],
       journalFactor: 'Inversion FVG (IFVG)',
       diagram: {
         candles: buildCandles(70, [69, { c: 68, l: 67 }, { c: 59, h: 68.5, l: 58 }, { c: 57, h: 61 }, 56, 60, 66, 69, { c: 66, l: 64 }, 70, 74]),
@@ -176,6 +203,17 @@ export const ICT_MODULE: CourseModule = {
       why: 'Hai lần mất cân bằng cùng một chỗ → giá rất nhạy ở đó.',
       origin: 'Tiền lớn đẩy giá xuống rồi đẩy lên mạnh qua cùng vùng.',
       example: 'FVG giảm 2010–2018, sau đó FVG tăng 2012–2020 → BPR 2012–2018.',
+      diagram: {
+        candles: buildCandles(72, [71, { c: 70, l: 69 }, { c: 62, h: 70.5, l: 61.5 }, { c: 60, h: 65 }, { c: 61, h: 63, l: 58 }, { c: 69, l: 60.5 }, { c: 71, l: 67 }, { c: 68, l: 65.5 }, 72, 75]),
+        annotations: [
+          { kind: 'zone', from: 1, to: 9, top: 69, bottom: 65, label: 'FVG giảm', tone: 'bear' },
+          { kind: 'zone', from: 4, to: 9, top: 67, bottom: 63, label: '', tone: 'bull' },
+          { kind: 'line', price: 63, from: 4, label: 'FVG tăng', tone: 'bull', dashed: true },
+          { kind: 'mark', at: 7, price: 65.5, label: 'BPR', tone: 'accent', below: true },
+        ],
+        caption: 'Phần chồng nhau của FVG giảm và FVG tăng (65–67) là BPR.',
+      },
+      mistakes: ['Lấy hai FVG cách nhau quá xa về thời gian rồi gọi là BPR.', 'Không xác định hướng cú chạy sau cùng → vào sai chiều.'],
       journalFactor: 'BPR (balanced price range)',
     },
     {
@@ -188,6 +226,15 @@ export const ICT_MODULE: CourseModule = {
       why: 'Nếu tiền lớn thực sự bán, cả hai phải giảm. Một bên không giảm = có người đang gom.',
       origin: 'Khác biệt dòng tiền giữa các tài sản liên quan.',
       example: 'NQ tạo đáy thấp hơn nhưng ES (S&P 500) không → khả năng NQ sắp bật tăng.',
+      diagram: {
+        candles: buildCandles(66, [63, { c: 60, l: 58 }, 62, 64, 61, { c: 57, l: 55 }, { o: 57, c: 62, l: 56 }, 66, 70]),
+        annotations: [
+          { kind: 'segment', from: 1, fromPrice: 58, to: 5, toPrice: 55, label: 'NQ: đáy thấp hơn', tone: 'bear' },
+          { kind: 'segment', from: 1, fromPrice: 50, to: 5, toPrice: 52, label: 'ES: đáy cao hơn', tone: 'accent' },
+        ],
+        caption: 'Nến là NQ, đường xanh là đáy của ES. Hai bên lệch nhau → phân kỳ SMT.',
+      },
+      mistakes: ['So hai tài sản không thực sự đi cùng nhau (ví dụ vàng với NQ).', 'So đỉnh/đáy ở hai thời điểm khác nhau trên hai biểu đồ.', 'Vào lệnh chỉ dựa vào SMT, không chờ CHoCH/MSS xác nhận.'],
       journalFactor: 'SMT divergence',
     },
     {
@@ -203,7 +250,50 @@ export const ICT_MODULE: CourseModule = {
       why: 'Giá luôn di chuyển từ thanh khoản này sang thanh khoản khác. Biết đích đến thì bớt đoán mò.',
       origin: 'Thanh khoản là "nam châm" (xem phần Thanh khoản).',
       example: 'Hôm qua vàng quét đáy tuần, còn đỉnh tuần 2060 chưa bị lấy → bias tăng, mục tiêu 2060.',
+      diagram: {
+        candles: buildCandles(60, [66, { c: 72, h: 74 }, 68, 64, 60, { c: 57, l: 54 }, { o: 57, c: 61, l: 55.5 }, 64, 67, 70, { c: 73, h: 74.5 }]),
+        annotations: [
+          { kind: 'line', price: 74, from: 1, label: 'Đỉnh cũ (BSL) = mục tiêu', tone: 'accent', dashed: true },
+          { kind: 'mark', at: 5, price: 54, label: 'Đã quét đáy', tone: 'bull', below: true },
+        ],
+        caption: 'Vừa lấy thanh khoản bên dưới → giá bị hút về thanh khoản bên trên.',
+      },
+      mistakes: ['Đổi bias liên tục trong ngày theo từng cây nến nhỏ.', 'Chọn mục tiêu là đỉnh/đáy đã bị quét — thanh khoản ở đó không còn.'],
       journalFactor: 'Daily bias',
+    },
+    {
+      id: 'opening-gap',
+      name: 'Khoảng trống mở cửa',
+      short: 'NWOG · NDOG',
+      summary: 'Khoảng giá bị "nhảy cóc" giữa lúc đóng cửa và lúc mở cửa lại. Giá hay quay về khoảng này.',
+      identify: [
+        'NWOG: giá đóng cửa thứ Sáu khác giá mở cửa đầu tuần (sáng thứ Hai giờ VN).',
+        'NDOG: giá đóng cửa 17:00 khác giá mở cửa 18:00 giờ New York — thấy rõ trên vàng và chỉ số Mỹ.',
+        'Đánh dấu vùng từ giá đóng đến giá mở, và điểm giữa 50% (CE).',
+      ],
+      parts: ['Mép trên và mép dưới của khoảng trống', 'CE — điểm giữa 50%'],
+      use: [
+        'Gap chưa lấp là nam châm: dùng làm mục tiêu chốt lời hoặc gợi ý hướng của ngày/tuần.',
+        'Giá quay về gap: canh phản ứng ở mép gần nhất hoặc CE, chờ CHoCH/FVG khung nhỏ.',
+        'Giữ vài NWOG gần nhất trên biểu đồ làm vùng tham chiếu.',
+      ],
+      why: 'Khi thị trường nghỉ, tin tức vẫn ra. Mở cửa lại, giá nhảy qua một vùng chưa ai giao dịch — giống FVG, giá thường quay lại để cân bằng.',
+      origin: 'Khoảng nghỉ cuối tuần/cuối ngày làm thanh khoản mỏng lúc mở cửa, nên giá mở lệch khỏi giá đóng.',
+      example: 'Vàng đóng cửa thứ Sáu 2.000, mở cửa thứ Hai 2.012 → NWOG 2.000–2.012, CE 2.006. Thứ Ba giá hồi về 2.006, M15 CHoCH tăng → mua, cắt lỗ dưới 2.000.',
+      mistakes: [
+        'Nghĩ gap nào cũng phải lấp ngay — có gap vài tuần mới lấp, hoặc không lấp.',
+        'Vào lệnh chỉ vì giá chạm gap, không chờ xác nhận khung nhỏ.',
+        'Tìm NDOG trên cặp tiền forex — gap ngày ở đó thường rất nhỏ.',
+      ],
+      diagram: {
+        candles: buildCandles(55, [57, 59, { c: 60, h: 61 }, { o: 64, c: 66, h: 67, l: 63.5 }, 67, 65, { c: 62.5, l: 61.8 }, 65, 68]),
+        annotations: [
+          { kind: 'zone', from: 2, top: 64, bottom: 60, label: 'NWOG', tone: 'accent' },
+          { kind: 'line', price: 62, from: 2, label: 'CE 50%', tone: 'accent', dashed: true },
+          { kind: 'mark', at: 6, price: 61.8, label: 'Quay về gap', tone: 'bull', below: true },
+        ],
+        caption: 'Đóng cửa thứ Sáu 60, mở cửa thứ Hai 64 → giá quay về lấp tới CE.',
+      },
     },
   ],
 };

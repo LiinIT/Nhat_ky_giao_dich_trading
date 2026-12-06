@@ -37,6 +37,30 @@ describe('course content integrity', () => {
     const broken = diagrams.filter(({ diagram }) => annotationIndexes(diagram).some((index) => index < 0 || index >= diagram.candles.length));
     expect(broken.map(({ id }) => id)).toEqual([]);
   });
+
+  it('draws candles whose wicks wrap the body', () => {
+    const diagrams = [...allConcepts, ...COMBOS].flatMap((item) => (item.diagram ? [{ id: item.id, diagram: item.diagram }] : []));
+    const broken = diagrams.filter(({ diagram }) =>
+      diagram.candles.some((candle) => candle.high < Math.max(candle.open, candle.close) || candle.low > Math.min(candle.open, candle.close)),
+    );
+    expect(broken.map(({ id }) => id)).toEqual([]);
+  });
+
+  it('gives every concept and combo a diagram, and every concept common mistakes', () => {
+    const withoutDiagram = [...allConcepts, ...COMBOS].filter((item) => !item.diagram).map((item) => item.id);
+    const withoutMistakes = allConcepts.filter((concept) => !concept.mistakes?.length).map((concept) => concept.id);
+    expect(withoutDiagram).toEqual([]);
+    expect(withoutMistakes).toEqual([]);
+  });
+
+  it('has no duplicated list items that would collide as React keys', () => {
+    const lists = [
+      ...allConcepts.flatMap((concept) => [concept.identify, concept.use, concept.parts ?? [], concept.mistakes ?? []]),
+      ...COMBOS.flatMap((combo) => [combo.steps, combo.ingredients, combo.avoid]),
+      GLOSSARY.map((term) => term.term),
+    ];
+    expect(lists.filter((list) => new Set(list).size !== list.length)).toEqual([]);
+  });
 });
 
 describe('course search', () => {
@@ -49,6 +73,12 @@ describe('course search', () => {
     expect(searchConcepts(COURSE_MODULES, 'fvg')[0]?.concept.id).toBe('fvg');
     expect(searchGlossary(GLOSSARY, 'cắt lỗ của phe bán').map((term) => term.term)).toContain('BSL');
     expect(searchGlossary(GLOSSARY, '')).toHaveLength(GLOSSARY.length);
+  });
+
+  it('searches inside usage and examples, ranking title matches first', () => {
+    const ids = searchConcepts(COURSE_MODULES, 'nwog').map((match) => match.concept.id);
+    expect(ids[0]).toBe('opening-gap');
+    expect(searchConcepts(COURSE_MODULES, 'CE').map((match) => match.concept.id)).toContain('opening-gap');
   });
 
   it('finds the module of a concept', () => {
