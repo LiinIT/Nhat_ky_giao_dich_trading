@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import schemaSql from '../../supabase/schema.sql?raw';
+import { EMOJI_GROUPS } from '../constants/vent';
 import { insertText, parseRichText, RICH_TAGS, stripRichText, wrapSelection } from './richText';
 
 describe('rich text', () => {
@@ -38,5 +39,10 @@ describe('rich text', () => {
   it('keeps the SQL blacklist tag stripper in sync with RICH_TAGS', () => {
     const sqlTags = schemaSql.match(/\\\[\/\?\(([a-z|]+)\)\\\]/)?.[1].split('|');
     expect(sqlTags).toEqual(RICH_TAGS);
+  });
+
+  it('has no duplicated emoji inside an emoji group (they are React keys)', () => {
+    const duplicated = EMOJI_GROUPS.filter((group) => new Set(group.emojis).size !== group.emojis.length).map((group) => group.label);
+    expect(duplicated).toEqual([]);
   });
 });
