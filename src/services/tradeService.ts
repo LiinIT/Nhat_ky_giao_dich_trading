@@ -1,0 +1,33 @@
+import { supabase } from '../lib/supabase';
+import { log } from '../lib/logger';
+import type { Trade, TradeInput } from '../types/trade';
+
+export async function fetchTrades(): Promise<Trade[]> {
+  log.d('[tradeService] fetchTrades');
+  const { data, error } = await supabase
+    .from('trades')
+    .select('*')
+    .order('traded_at', { ascending: false });
+  if (error) throw error;
+  return data as Trade[];
+}
+
+export async function createTrade(input: TradeInput): Promise<Trade> {
+  log.d(`[tradeService] createTrade asset=${input.asset}`);
+  const { data, error } = await supabase.from('trades').insert(input).select().single();
+  if (error) throw error;
+  return data as Trade;
+}
+
+export async function updateTrade(id: string, input: TradeInput): Promise<Trade> {
+  log.d(`[tradeService] updateTrade id=${id}`);
+  const { data, error } = await supabase.from('trades').update(input).eq('id', id).select().single();
+  if (error) throw error;
+  return data as Trade;
+}
+
+export async function deleteTrade(id: string): Promise<void> {
+  log.d(`[tradeService] deleteTrade id=${id}`);
+  const { error } = await supabase.from('trades').delete().eq('id', id);
+  if (error) throw error;
+}

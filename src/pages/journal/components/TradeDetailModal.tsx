@@ -1,0 +1,88 @@
+import { useState, type ReactNode } from 'react';
+import type { Trade } from '../../../types/trade';
+import { Modal } from '../../../components/Modal';
+import { CheckMark, ResultBadge, SideBadge } from '../../../components/Badges';
+import { useAccounts } from '../../../hooks/useAccounts';
+import { useDeleteTrade } from '../../../hooks/useTrades';
+import { formatDateTime, formatNumber, formatPercent, formatPrice, formatSigned, valueTone } from '../../../utils/format';
+import { TradeScreenshot } from './TradeScreenshot';
+
+interface TradeDetailModalProps {
+  trade: Trade;
+  onClose: () => void;
+  onEdit: () => void;
+}
+
+function DetailItem({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="mt-0.5 text-sm">{children ?? '—'}</dd>
+    </div>
+  );
+}
+
+export function TradeDetailModal({ trade, onClose, onEdit }: TradeDetailModalProps) {
+  const { data: accounts = [] } = useAccounts();
+  const deleteTrade = useDeleteTrade();
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const accountName = accounts.find((account) => account.id === trade.account_id)?.name;
+
+  const handleDelete = () => deleteTrade.mutate(trade, { onSuccess: onClose });
+
+  return (
+    <Modal
+      wide
+      title={`${trade.asset} · ${formatDateTime(trade.traded_at)}`}
+      onClose={onClose}
+      footer={
+        isConfirmingDelete ? (
+          <>
+            <span className="mr-auto self-center text-sm text-loss">Xoá vĩnh viễn lệnh này?</span>
+            <button className="btn-ghost" onClick={() => setIsConfirmingDelete(false)}>Không</button>
+            <button className="btn-danger" onClick={handleDelete} disabled={deleteTrade.isPending}>Xoá</button>
+          </>
+        ) : (
+          <>
+            <button className="btn-danger mr-auto" onClick={() => setIsConfirmingDelete(true)}>Xoá</button>
+            <button className="btn-primary" onClick={onEdit}>Sửa</button>
+          </>
+        )
+      }
+    >
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <SideBadge side={trade.side} />
+        <ResultBadge result={trade.result} />
+        <span className={`text-lg font-semibold ${valueTone(trade.rr_achieved)}`}>{formatSigned(trade.rr_achieved, 'R')}</span>
+        {trade.pnl !== null && <span className={valueTone(trade.pnl)}>{formatSigned(trade.pnl)}</span>}
+      </div>
+
+      <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <DetailItem label="Tài khoản">{accountName}</DetailItem>
+        <DetailItem label="TF">{trade.timeframe}</DetailItem>
+        <DetailItem label="Entry">{formatPrice(trade.entry)}</DetailItem>
+        <DetailItem label="SL / TP">{`${formatPrice(trade.stop_loss)} / ${formatPrice(trade.take_profit)}`}</DetailItem>
+        <DetailItem label="Xu hướng M15">{trade.trend_m15}</DetailItem>
+        <DetailItem label="Xu hướng">{trade.trend}</DetailItem>
+        <DetailItem label="Mô hình biến động">{trade.volatility_pattern}</DetailItem>
+        <DetailItem label="Tâm lý">{trade.psychology}</DetailItem>
+        <DetailItem label="Setup tiêu chuẩn"><CheckMark value={trade.is_standard_setup} /></DetailItem>
+        <DetailItem label="Xác suất">{formatPercent(trade.probability)}</DetailItem>
+        <DetailItem label="Risk/Reward">{trade.risk_reward === null ? '—' : `1:${formatNumber(trade.risk_reward)}`}</DetailItem>
+        <DetailItem label="R:R đạt">{formatSigned(trade.rr_achieved, 'R')}</DetailItem>
+        <DetailItem label="2R"><CheckMark value={trade.hit_2r} /></DetailItem>
+        <DetailItem label="3R"><CheckMark value={trade.hit_3r} /></DetailItem>
+        <DetailItem label="1,5R kéo entry"><CheckMark value={trade.moved_entry_at_1_5r} /></DetailItem>
+        <DetailItem label="Yếu tố vào lệnh">{trade.entry_factors.join(', ') || '—'}</DetailItem>
+      </dl>
+
+      {trade.note && (
+        <div className="mt-4">
+          <p className="text-xs text-muted">Ghi chú</p>
+          <p className="mt-1 whitespace-pre-wrap rounded-md bg-surface-2 p-3 text-sm">{trade.note}</p>
+        </div>
+      )}
+      {trade.screenshot_path && <TradeScreenshot path={trade.screenshot_path} />}
+    </Modal>
+  );
+}

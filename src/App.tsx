@@ -1,0 +1,42 @@
+import { lazy, Suspense } from 'react';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useAuth } from './hooks/authContext';
+import { AccountFilterProvider } from './hooks/accountFilter';
+import { isSupabaseConfigured } from './lib/supabase';
+import { AppLayout } from './components/AppLayout';
+import { LoadingState } from './components/StateViews';
+import { LoginPage } from './pages/auth/LoginPage';
+import { SetupMissingPage } from './pages/auth/SetupMissingPage';
+
+const OverviewPage = lazy(() => import('./pages/overview/OverviewPage').then((m) => ({ default: m.OverviewPage })));
+const JournalPage = lazy(() => import('./pages/journal/JournalPage').then((m) => ({ default: m.JournalPage })));
+const AnalysisPage = lazy(() => import('./pages/analysis/AnalysisPage').then((m) => ({ default: m.AnalysisPage })));
+const NewsPage = lazy(() => import('./pages/news/NewsPage').then((m) => ({ default: m.NewsPage })));
+const AccountsPage = lazy(() => import('./pages/accounts/AccountsPage').then((m) => ({ default: m.AccountsPage })));
+
+export function App() {
+  const { session, isLoading } = useAuth();
+
+  if (!isSupabaseConfigured) return <SetupMissingPage />;
+  if (isLoading) return <LoadingState label="Đang kiểm tra đăng nhập..." />;
+  if (!session) return <LoginPage />;
+
+  return (
+    <AccountFilterProvider>
+      <HashRouter>
+        <Suspense fallback={<LoadingState />}>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route index element={<OverviewPage />} />
+            <Route path="journal" element={<JournalPage />} />
+            <Route path="analysis" element={<AnalysisPage />} />
+            <Route path="news" element={<NewsPage />} />
+            <Route path="accounts" element={<AccountsPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+        </Suspense>
+      </HashRouter>
+    </AccountFilterProvider>
+  );
+}

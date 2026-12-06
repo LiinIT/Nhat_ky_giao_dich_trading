@@ -1,0 +1,37 @@
+export type NewsKind = 'article' | 'event' | 'market';
+export type Bias = 'bullish' | 'bearish' | 'neutral';
+
+export interface MarketOutcome {
+  label: string;
+  probability: number;
+}
+
+export interface NewsItem {
+  id: string;
+  source: string;
+  kind: NewsKind;
+  title: string;
+  url: string | null;
+  summary: string | null;
+  published_at: string | null;
+  currency: string | null;
+  impact: string | null;
+  auto_bias: Bias | null;
+  fetched_at: string;
+  data: {
+    forecast?: string;
+    previous?: string;
+    outcomes?: MarketOutcome[];
+    volume?: number;
+  };
+}
+
+export interface NewsReview {
+  id: string;
+  news_id: string;
+  asset: string | null;
+  bias: Bias;
+  note: string | null;
+}
+
+export type NewsReviewInput = Omit<NewsReview, 'id'>;
