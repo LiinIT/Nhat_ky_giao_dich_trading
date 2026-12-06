@@ -29,6 +29,9 @@ export const CSV_COLUMNS: [string, (trade: Trade) => unknown][] = [
   ['Quy tắc tuân thủ', (t) => t.rules_followed.join('; ')],
   ['Tổng quy tắc', (t) => t.rules_total],
   ['Theo tin', (t) => t.is_news_trade],
+  ['Giá thoát', (t) => t.exit_price],
+  ['Thời gian đóng', (t) => t.closed_at],
+  ['Kiểu thoát', (t) => t.exit_type],
   ['PnL', (t) => t.pnl],
   ['Ghi chú', (t) => t.note],
 ];

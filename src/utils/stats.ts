@@ -229,3 +229,10 @@ export function hourOf(iso: string): string {
   const hour = new Date(iso).getHours();
   return `${String(hour).padStart(2, '0')}:00–${String(hour + 1).padStart(2, '0')}:00`;
 }
+
+export function tradesInMonth(trades: Trade[], year: number, month: number): Trade[] {
+  return trades.filter((trade) => {
+    const date = new Date(trade.traded_at);
+    return date.getFullYear() === year && date.getMonth() === month;
+  });
+}

@@ -1,5 +1,6 @@
 export type TradeSide = 'buy' | 'sell';
 export type TradeResult = 'win' | 'loss' | 'breakeven' | 'open';
+export type ExitType = 'tp' | 'sl' | 'breakeven' | 'trailing_stop' | 'early_profit' | 'early_cut';
 
 export interface Trade {
   id: string;
@@ -32,6 +33,11 @@ export interface Trade {
   rules_followed: string[];
   rules_total: number;
   is_news_trade: boolean;
+  needs_review: boolean;
+  external_ticket: string | null;
+  exit_price: number | null;
+  closed_at: string | null;
+  exit_type: ExitType | null;
   pnl: number | null;
   note: string | null;
   screenshot_path: string | null;

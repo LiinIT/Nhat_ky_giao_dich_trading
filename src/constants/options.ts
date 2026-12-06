@@ -1,5 +1,5 @@
 import type { OptionLists } from '../types/profile';
-import type { TradeResult, TradeSide } from '../types/trade';
+import type { ExitType, TradeResult, TradeSide } from '../types/trade';
 import type { Bias } from '../types/news';
 
 export const DEFAULT_OPTIONS: OptionLists = {
@@ -31,6 +31,15 @@ export const RESULT_LABELS: Record<TradeResult, string> = {
   loss: 'Thua',
   breakeven: 'Hoà',
   open: 'Đang mở',
+};
+
+export const EXIT_TYPE_LABELS: Record<ExitType, string> = {
+  tp: 'Chạm TP',
+  sl: 'Chạm SL',
+  breakeven: 'Hoà vốn',
+  trailing_stop: 'SL dời – chốt lời',
+  early_profit: 'Chốt lời sớm',
+  early_cut: 'Cắt lỗ sớm',
 };
 
 export const SIDE_LABELS: Record<TradeSide, string> = { buy: 'BUY', sell: 'SELL' };

@@ -83,13 +83,35 @@ create table if not exists public.trades (
   rules_followed text[] not null default '{}',
   rules_total smallint not null default 0 check (rules_total >= 0),
   is_news_trade boolean not null default false,
+  needs_review boolean not null default false,
+  external_ticket text,
+  exit_price numeric(20, 8),
+  closed_at timestamptz,
+  exit_type text check (exit_type in ('tp', 'sl', 'breakeven', 'trailing_stop', 'early_profit', 'early_cut')),
   pnl numeric(18, 2),
   note text,
   screenshot_path text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint closed_trade_has_r check (result = 'open' or rr_achieved is not null)
+  constraint closed_trade_has_r check (result = 'open' or rr_achieved is not null or needs_review),
+  constraint trades_external_ticket_unique unique (user_id, account_id, external_ticket)
 );
+
+-- Nâng cấp cho DB đã chạy schema bản cũ (nhập lệnh từ báo cáo MT5)
+alter table public.trades add column if not exists needs_review boolean not null default false;
+alter table public.trades add column if not exists external_ticket text;
+alter table public.trades add column if not exists exit_price numeric(20, 8);
+alter table public.trades add column if not exists closed_at timestamptz;
+alter table public.trades add column if not exists exit_type text
+  check (exit_type in ('tp', 'sl', 'breakeven', 'trailing_stop', 'early_profit', 'early_cut'));
+alter table public.trades drop constraint if exists closed_trade_has_r;
+alter table public.trades add constraint closed_trade_has_r check (result = 'open' or rr_achieved is not null or needs_review);
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'trades_external_ticket_unique') then
+    alter table public.trades add constraint trades_external_ticket_unique unique (user_id, account_id, external_ticket);
+  end if;
+end $$;
 
 create index if not exists trades_user_traded_at_idx on public.trades (user_id, traded_at desc);
 create index if not exists trades_account_idx on public.trades (account_id);

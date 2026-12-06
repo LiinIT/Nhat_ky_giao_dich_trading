@@ -65,7 +65,8 @@ export function TradeFormModal({ mode, onClose }: TradeFormModalProps) {
         setIsUploading(true);
         screenshotPath = await uploadScreenshot(user.id, file);
       }
-      await saveTrade.mutateAsync({ id: editingTrade?.id, input: toTradeInput(values, screenshotPath, rules.length) });
+      const input = { ...toTradeInput(values, screenshotPath, rules.length), external_ticket: editingTrade?.external_ticket ?? null };
+      await saveTrade.mutateAsync({ id: editingTrade?.id, input });
       if (file && previousPath) {
         deleteScreenshot(previousPath).catch((error) => log.w('[TradeFormModal] old screenshot cleanup failed', error));
       }

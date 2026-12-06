@@ -1,6 +1,6 @@
-import { BIAS_LABELS, RESULT_LABELS, SIDE_LABELS } from '../constants/options';
+import { BIAS_LABELS, EXIT_TYPE_LABELS, RESULT_LABELS, SIDE_LABELS } from '../constants/options';
 import { Check, type LucideIcon, MoveRight, TrendingDown, TrendingUp } from 'lucide-react';
-import type { TradeResult, TradeSide } from '../types/trade';
+import type { ExitType, TradeResult, TradeSide } from '../types/trade';
 import type { Bias } from '../types/news';
 
 const RESULT_STYLES: Record<TradeResult, string> = {
@@ -50,4 +50,18 @@ export function TrendCell({ timeframe, trend }: { timeframe: string | null; tren
       {trend}
     </span>
   );
+}
+
+const EXIT_TYPE_STYLES: Record<ExitType, string> = {
+  tp: 'bg-profit/15 text-profit',
+  trailing_stop: 'bg-profit/10 text-profit',
+  early_profit: 'bg-warn/15 text-warn',
+  breakeven: 'bg-muted/15 text-muted',
+  early_cut: 'bg-tertiary/15 text-tertiary',
+  sl: 'bg-loss/15 text-loss',
+};
+
+export function ExitTypeBadge({ exitType }: { exitType: ExitType | null }) {
+  if (!exitType) return <span className="text-muted">—</span>;
+  return <span className={`${PILL} ${EXIT_TYPE_STYLES[exitType]}`}>{EXIT_TYPE_LABELS[exitType]}</span>;
 }

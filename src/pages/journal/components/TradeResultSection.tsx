@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
-import { AUTO_R_BY_RESULT, computeRiskReward, isValidDecimal, type TradeFormValues } from './tradeFormValues';
+import { AUTO_R_BY_RESULT, computeRiskReward, isValidDecimal, suggestExitType, type TradeFormValues } from './tradeFormValues';
 import type { OptionLists } from '../../../types/profile';
-import { RESULT_LABELS } from '../../../constants/options';
+import { EXIT_TYPE_LABELS, RESULT_LABELS } from '../../../constants/options';
 import { FormField } from '../../../components/form/FormField';
 import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
 import { useAddOption } from '../../../hooks/useProfile';
@@ -10,6 +10,7 @@ import { formatSigned } from '../../../utils/format';
 
 const INVALID_NUMBER = 'Số không hợp lệ';
 const RESULT_OPTIONS = Object.entries(RESULT_LABELS).map(([value, label]) => ({ value, label }));
+const EXIT_TYPE_OPTIONS = Object.entries(EXIT_TYPE_LABELS).map(([value, label]) => ({ value, label }));
 
 interface SectionProps {
   form: UseFormReturn<TradeFormValues>;
@@ -36,6 +37,13 @@ export function TradeResultSection({ form, options }: SectionProps) {
     }
   }, [result, getValues, setValue]);
 
+  const suggestedExit = suggestExitType({
+    side: watch('side'),
+    entry: watch('entry'),
+    stop_loss: watch('stop_loss'),
+    take_profit: watch('take_profit'),
+    exit_price: watch('exit_price'),
+  });
   const suggestedRiskReward = computeRiskReward(watch('entry'), watch('stop_loss'), watch('take_profit'));
 
   return (
@@ -77,6 +85,21 @@ export function TradeResultSection({ form, options }: SectionProps) {
       </FormField>
       <FormField label="PnL (tiền)" htmlFor="pnl" error={errors.pnl?.message}>
         <input id="pnl" inputMode="decimal" className="input" {...register('pnl', decimal)} />
+      </FormField>
+      <FormField label="Giá thoát" htmlFor="exit_price" error={errors.exit_price?.message}>
+        <input id="exit_price" inputMode="decimal" className="input" {...register('exit_price', decimal)} />
+      </FormField>
+      <FormField label="Thời gian đóng" htmlFor="closed_at">
+        <input id="closed_at" type="datetime-local" className="input" {...register('closed_at')} />
+      </FormField>
+      <FormField label="Kiểu thoát lệnh" htmlFor="exit_type" className="col-span-2">
+        <ControlledCombobox
+          control={control}
+          name="exit_type"
+          id="exit_type"
+          options={EXIT_TYPE_OPTIONS}
+          placeholder={suggestedExit ? `Tự động: ${EXIT_TYPE_LABELS[suggestedExit]}` : 'Tự xác định khi có giá thoát'}
+        />
       </FormField>
       <FormField label="MAE (R) — giá đi ngược tối đa" htmlFor="mae_r" error={errors.mae_r?.message} className="col-span-2">
         <input id="mae_r" inputMode="decimal" placeholder="vd 0.6" className="input" {...register('mae_r', nonNegative)} />

@@ -5,7 +5,7 @@ Dashboard nhật ký giao dịch: React + Vite + TypeScript, dữ liệu trên S
 | Trang | Nội dung |
 |---|---|
 | Tổng quan | KPI, tin nóng + sự kiện sắp diễn ra, đồng hồ phiên forex theo giờ VN, equity curve, lịch PnL, cảnh báo rủi ro |
-| Nhật ký lệnh | Ghi / sửa / nhân bản lệnh, bảng chọn cột, popup chi tiết, lọc, nhập & xuất CSV |
+| Nhật ký lệnh | Ghi / sửa / nhân bản lệnh, bảng chọn cột, popup chi tiết, lọc, **nhập báo cáo MT5 (HTML)**, nhập & xuất CSV |
 | Phân tích & Kiểm kê | Thống kê theo setup, tâm lý, phiên, giờ, tuân thủ quy tắc...; phân bố R; MAE/MFE; checklist; kiểm kê; tính khối lượng lệnh |
 | Tin tức | Lịch kinh tế 2 tuần (đếm ngược, kỳ vọng + Polymarket, thực tế, dự báo AI, ưu tiên BUY/SELL), tin bài RSS |
 | Cá cược theo tin | Kèo Polymarket cho từng lần ra tin, ghép với lịch kinh tế, so với kỳ vọng; kèo dài hạn |
@@ -78,6 +78,15 @@ Workflow `AI market analysis` chạy **Claude Code** trong GitHub Actions, đăn
 ## Vận hành
 - Workflow **Keepalive** bật lại các job theo lịch mỗi tuần (GitHub tự tắt sau 60 ngày repo không có commit). Job lấy tin 30 phút/lần cũng giữ Supabase free không bị pause.
 - PWA: mở web trên điện thoại → *Thêm vào màn hình chính*. Khi offline vẫn mở được giao diện, dữ liệu cần mạng.
+
+## Nhập lệnh từ MT5 (FTMO, Exness, ...)
+1. MT5 → Toolbox (Ctrl+T) → **History** → chuột phải → **Positions** → chọn khoảng thời gian.
+2. Chuột phải → **Report → HTML** → lưu file.
+3. Web → Nhật ký lệnh → **Nhập** → *Báo cáo MT5* → chọn tài khoản + giờ server (FTMO: GMT+2/+3 theo mùa, Exness: GMT+0) → tải file.
+- Nhập lại nhiều lần không bị trùng (theo số ticket + tài khoản).
+- R tính từ SL cuối cùng trong báo cáo; lệnh không có SL hoặc đã dời SL về hoà vốn sẽ không có R → cần nhập tay.
+- Lệnh nhập vào được đánh dấu **Cần bổ sung**; sửa và lưu lệnh sẽ bỏ đánh dấu.
+- Không cần và không lưu investor password.
 
 ## Quy ước dữ liệu
 - **R:R đạt được**: số R thực tế (thắng 2R → `2`, thua → `-1`, hoà → `0`). Bắt buộc khi lệnh đã có kết quả (tự điền -1 / 0 khi chọn Thua / Hoà). Mọi thống kê tính theo cột này.

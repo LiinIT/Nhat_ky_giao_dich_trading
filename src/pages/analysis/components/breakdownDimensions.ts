@@ -1,5 +1,5 @@
 import type { Trade } from '../../../types/trade';
-import { SIDE_LABELS } from '../../../constants/options';
+import { EXIT_TYPE_LABELS, SIDE_LABELS } from '../../../constants/options';
 import { complianceKey, hourOf, sessionOf } from '../../../utils/stats';
 
 const WEEKDAYS = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
@@ -26,6 +26,7 @@ export const BREAKDOWN_DIMENSIONS: BreakdownDimension[] = [
   { id: 'trend_small', label: 'Xu hướng khung nhỏ', keyOf: (t) => [trendKey(t.trend_small_tf, t.trend_small)] },
   { id: 'trend_large', label: 'Xu hướng khung lớn', keyOf: (t) => [trendKey(t.trend_large_tf, t.trend_large)] },
   { id: 'side', label: 'BUY/SELL', keyOf: (t) => [SIDE_LABELS[t.side]] },
+  { id: 'exit', label: 'Kiểu thoát lệnh', keyOf: (t) => [t.exit_type ? EXIT_TYPE_LABELS[t.exit_type] : NOT_SET] },
   { id: 'compliance', label: 'Tuân thủ quy tắc', keyOf: (t) => [complianceKey(t)] },
   { id: 'session', label: 'Phiên', keyOf: (t) => [sessionOf(t.traded_at)] },
   { id: 'hour', label: 'Giờ trong ngày', keyOf: (t) => [hourOf(t.traded_at)] },

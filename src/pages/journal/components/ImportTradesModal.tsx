@@ -1,79 +1,99 @@
-import { useState, type ChangeEvent } from 'react';
-import { CheckCircle2, FileSpreadsheet, XCircle } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { CopyX, Sparkles } from 'lucide-react';
+import { motion } from 'framer-motion';
+import type { TradeInput } from '../../../types/trade';
 import { Modal } from '../../../components/Modal';
 import { Combobox } from '../../../components/form/Combobox';
 import { FormField } from '../../../components/form/FormField';
 import { useAccounts } from '../../../hooks/useAccounts';
-import { useImportTrades } from '../../../hooks/useTrades';
-import { log } from '../../../lib/logger';
-import { buildImportPreview, type ImportPreview } from './importTrades';
+import { useAllTrades, useImportTrades } from '../../../hooks/useTrades';
+import { splitNewTrades } from '../../../utils/tradeDedupe';
+import { CsvImportPanel } from './CsvImportPanel';
+import { Mt5ImportPanel } from './Mt5ImportPanel';
 
-const MAX_VISIBLE_ERRORS = 8;
+type Source = 'mt5' | 'csv';
+const SOURCES: { value: Source; label: string }[] = [
+  { value: 'mt5', label: 'Báo cáo MT5' },
+  { value: 'csv', label: 'File CSV' },
+];
 
 export function ImportTradesModal({ onClose }: { onClose: () => void }) {
   const { data: accounts = [] } = useAccounts();
   const importTrades = useImportTrades();
+  const { data: existingTrades = [] } = useAllTrades();
+  const [source, setSource] = useState<Source>('mt5');
   const [accountId, setAccountId] = useState('');
-  const [csvText, setCsvText] = useState<string | null>(null);
-  const [fileName, setFileName] = useState('');
-  const preview: ImportPreview | null = csvText === null ? null : buildImportPreview(csvText, accountId || null);
-
-  const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    setFileName(file.name);
-    setCsvText(await file.text());
-    log.d(`[ImportTradesModal] loaded ${file.name}`);
-  };
+  const [pendingTrades, setPendingTrades] = useState<TradeInput[]>([]);
+  const isMt5 = source === 'mt5';
+  const split = useMemo(() => splitNewTrades(pendingTrades, existingTrades), [pendingTrades, existingTrades]);
+  const skipped = split.duplicateOfExisting + split.duplicateInFile;
+  const skippedDetail = [
+    split.duplicateOfExisting > 0 && `${split.duplicateOfExisting} đã có trong tài khoản`,
+    split.duplicateInFile > 0 && `${split.duplicateInFile} lặp trong file`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const canImport = split.fresh.length > 0 && (!isMt5 || Boolean(accountId));
 
   const handleImport = () => {
-    if (preview?.trades.length) importTrades.mutate(preview.trades, { onSuccess: onClose });
+    if (canImport) importTrades.mutate({ inputs: split.fresh, skipDuplicates: isMt5 }, { onSuccess: onClose });
   };
 
   return (
     <Modal
-      title="Nhập lệnh từ CSV"
+      title="Nhập lệnh"
       onClose={onClose}
       footer={
         <>
           {importTrades.error && <p className="mr-auto self-center text-sm text-loss">{importTrades.error.message}</p>}
           <button className="btn-ghost" onClick={onClose}>Huỷ</button>
-          <button className="btn-primary" onClick={handleImport} disabled={!preview?.trades.length || importTrades.isPending}>
-            {importTrades.isPending ? 'Đang nhập...' : `Nhập ${preview?.trades.length ?? 0} lệnh`}
+          <button className="btn-primary" onClick={handleImport} disabled={!canImport || importTrades.isPending}>
+            {importTrades.isPending ? 'Đang nhập...' : `Nhập ${split.fresh.length} lệnh mới`}
           </button>
         </>
       }
     >
       <div className="space-y-4 text-sm">
-        <p className="text-muted">
-          Excel/Google Sheets: <b>File → Tải xuống / Lưu thành CSV</b>. Tiêu đề cột nhận diện tự động theo tên tiếng Việt như file xuất CSV
-          (Tài sản, Ngày, TF, Kết quả, BUY/SELL, Entry, Xu hướng M15, R:R, Ghi chú...). Ngày dạng <code>dd/mm/yyyy hh:mm</code> hoặc ISO.
-        </p>
-        <FormField label="Gán vào tài khoản">
+        <div className="inline-flex gap-1 rounded-full bg-surface-2 p-1">
+          {SOURCES.map((item) => (
+            <button
+              key={item.value}
+              onClick={() => {
+                setSource(item.value);
+                setPendingTrades([]);
+              }}
+              className={`relative rounded-full px-4 py-1.5 text-sm transition-colors ${source === item.value ? 'text-on-accent' : 'text-muted hover:text-text'}`}
+            >
+              {source === item.value && (
+                <motion.span layoutId="import-source" className="absolute inset-0 rounded-full bg-accent" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />
+              )}
+              <span className="relative">{item.label}</span>
+            </button>
+          ))}
+        </div>
+        <FormField label={isMt5 ? 'Tài khoản MT5 *' : 'Gán vào tài khoản'}>
           <Combobox
             value={accountId}
             onChange={setAccountId}
             options={accounts.map((account) => ({ value: account.id, label: account.name }))}
-            placeholder="— Không gán —"
+            placeholder={isMt5 ? '— Chọn tài khoản —' : '— Không gán —'}
           />
         </FormField>
-        <label className="flex cursor-pointer flex-col items-center gap-2 rounded-3xl border-2 border-dashed border-border px-4 py-8 text-center transition-colors hover:border-accent/60 hover:bg-accent/5">
-          <FileSpreadsheet className="h-8 w-8 text-accent" />
-          <span>{fileName || 'Chọn file .csv'}</span>
-          <input type="file" accept=".csv,text/csv" className="hidden" onChange={handleFile} />
-        </label>
-        {preview && (
-          <div className="space-y-2 rounded-2xl bg-surface-2/60 p-3">
-            <p>
-              <span className="inline-flex items-center gap-1 text-profit"><CheckCircle2 className="h-4 w-4" /> {preview.trades.length} lệnh hợp lệ</span>
-              {preview.errors.length > 0 && <span className="ml-3 inline-flex items-center gap-1 text-loss"><XCircle className="h-4 w-4" /> {preview.errors.length} dòng lỗi</span>}
-            </p>
-            <p className="text-xs text-muted">Cột nhận diện: {preview.mappedHeaders.join(', ') || 'không có'}</p>
-            {preview.errors.slice(0, MAX_VISIBLE_ERRORS).map((error) => (
-              <p key={error} className="text-xs text-loss">{error}</p>
-            ))}
-            {preview.errors.length > MAX_VISIBLE_ERRORS && (
-              <p className="text-xs text-muted">… và {preview.errors.length - MAX_VISIBLE_ERRORS} lỗi khác</p>
+        {isMt5 && !accounts.length && <p className="text-xs text-warn">Tạo tài khoản ở trang Tài khoản trước (vd “FTMO 100K”, “Exness Pro”).</p>}
+        {isMt5 ? (
+          <Mt5ImportPanel accountId={accountId} onTradesChange={setPendingTrades} />
+        ) : (
+          <CsvImportPanel accountId={accountId} onTradesChange={setPendingTrades} />
+        )}
+        {pendingTrades.length > 0 && (
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border/70 px-3 py-2 text-xs">
+            <span className="inline-flex items-center gap-1 font-medium text-profit">
+              <Sparkles className="h-3.5 w-3.5" /> {split.fresh.length} lệnh mới sẽ được nhập
+            </span>
+            {skipped > 0 && (
+              <span className="inline-flex items-center gap-1 text-muted">
+                <CopyX className="h-3.5 w-3.5" /> Bỏ qua {skipped} lệnh trùng ({skippedDetail})
+              </span>
             )}
           </div>
         )}

@@ -1,78 +1,50 @@
-import { ArrowRight } from 'lucide-react';
-import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useFilteredTrades } from '../../hooks/useTrades';
-import { breakdownBy, buildEquityCurve, computeStats, monthlyR } from '../../utils/stats';
 import { PageHeader } from '../../components/PageHeader';
 import { Card } from '../../components/Card';
-import { BreakdownTable } from '../../components/BreakdownTable';
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews';
-import { OverviewStats } from './components/OverviewStats';
-import { EquityCurveChart } from './components/EquityCurveChart';
-import { MonthlyRChart } from './components/MonthlyRChart';
-import { ResultPieChart } from './components/ResultPieChart';
-import { RecentTrades } from './components/RecentTrades';
-import { PnlCalendar } from './components/PnlCalendar';
-import { HotNewsPanel } from './components/HotNewsPanel';
-import { MarketSessionsClock } from './components/MarketSessionsClock';
 import { RiskAlert } from '../../components/RiskAlert';
+import { MarketSessionsClock } from './components/MarketSessionsClock';
+import { AccountTabs } from './components/AccountTabs';
+import { MonthlySummary } from './components/MonthlySummary';
+import { RecentTrades } from './components/RecentTrades';
+import { HotNewsPanel } from './components/HotNewsPanel';
 
-const TOP_ASSETS = 6;
-const RECENT_TRADES = 8;
+const RECENT_TRADES = 5;
 
 export function OverviewPage() {
   const { trades, isLoading, error, refetch } = useFilteredTrades();
 
-  const stats = useMemo(() => computeStats(trades), [trades]);
-  const equityCurve = useMemo(() => buildEquityCurve(trades), [trades]);
-  const months = useMemo(() => monthlyR(trades), [trades]);
-  const assetRows = useMemo(() => breakdownBy(trades, (trade) => [trade.asset]), [trades]);
-
-  if (isLoading) return <LoadingState />;
-  if (error) return <ErrorState error={error} onRetry={refetch} />;
-
   return (
     <>
-      <PageHeader title="Tổng quan" subtitle="Hiệu suất giao dịch tính theo R (bội số rủi ro)" />
+      <PageHeader title="Tổng quan" />
       <RiskAlert />
-      <section className="mb-4">
-        <HotNewsPanel />
-      </section>
       <MarketSessionsClock />
-      {trades.length === 0 ? (
-        <Card>
-          <EmptyState
-            message="Chưa có lệnh nào. Hãy ghi lệnh đầu tiên để xem thống kê."
-            action={<Link to="/journal" className="btn-primary">Ghi lệnh</Link>}
-          />
-        </Card>
-      ) : (
-        <div className="space-y-4">
-          <OverviewStats stats={stats} />
-          <div className="grid gap-4 xl:grid-cols-3">
-            <Card title="Equity curve (R tích luỹ)" className="xl:col-span-2">
-              <EquityCurveChart points={equityCurve} />
-            </Card>
-            <Card title="Phân bố kết quả">
-              <ResultPieChart stats={stats} />
-            </Card>
-          </div>
-          <div className="grid gap-4 xl:grid-cols-2">
-            <Card title="Lịch PnL">
-              <PnlCalendar trades={trades} />
-            </Card>
-            <Card title="R theo tháng">
-              <MonthlyRChart months={months} />
-            </Card>
-          </div>
-          <Card title="Hiệu suất theo tài sản">
-            <BreakdownTable rows={assetRows} keyLabel="Tài sản" limit={TOP_ASSETS} />
-          </Card>
-          <Card title="Lệnh gần đây" actions={<Link to="/journal" className="inline-flex items-center gap-1 text-xs text-accent hover:underline">Xem tất cả <ArrowRight className="h-3 w-3" /></Link>}>
-            <RecentTrades trades={trades.slice(0, RECENT_TRADES)} />
-          </Card>
+
+      <section className="mb-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-semibold">Giao dịch của tôi</h2>
+          <AccountTabs />
         </div>
-      )}
+        {isLoading && <LoadingState />}
+        {error && <ErrorState error={error} onRetry={refetch} />}
+        {!isLoading && !error && trades.length === 0 && (
+          <Card>
+            <EmptyState
+              message="Chưa có lệnh nào trong tài khoản này."
+              action={<Link to="/journal?new=1" className="btn-primary">Ghi lệnh</Link>}
+            />
+          </Card>
+        )}
+        {!isLoading && !error && trades.length > 0 && (
+          <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
+            <MonthlySummary trades={trades} />
+            <RecentTrades trades={trades.slice(0, RECENT_TRADES)} />
+          </div>
+        )}
+      </section>
+
+      <HotNewsPanel />
     </>
   );
 }

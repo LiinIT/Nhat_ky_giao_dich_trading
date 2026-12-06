@@ -15,9 +15,10 @@ export interface TradeFilterValues {
   side: TradeSide | '';
   fromDate: string;
   toDate: string;
+  needsReviewOnly: boolean;
 }
 
-export const EMPTY_FILTERS: TradeFilterValues = { search: '', result: '', side: '', fromDate: '', toDate: '' };
+export const EMPTY_FILTERS: TradeFilterValues = { search: '', result: '', side: '', fromDate: '', toDate: '', needsReviewOnly: false };
 
 interface TradeFiltersProps {
   value: TradeFilterValues;
@@ -45,6 +46,10 @@ export function TradeFilters({ value, onChange, searchInputRef }: TradeFiltersPr
       </div>
       <input type="date" className="input w-40" value={value.fromDate} onChange={(e) => set('fromDate', e.target.value)} aria-label="Từ ngày" />
       <input type="date" className="input w-40" value={value.toDate} onChange={(e) => set('toDate', e.target.value)} aria-label="Đến ngày" />
+      <label className="flex items-center gap-1.5 text-xs text-muted">
+        <input type="checkbox" className="checkbox" checked={value.needsReviewOnly} onChange={(e) => set('needsReviewOnly', e.target.checked)} />
+        Cần bổ sung
+      </label>
       <button className="text-xs text-muted hover:text-text" onClick={() => onChange(EMPTY_FILTERS)}>
         Xoá lọc
       </button>

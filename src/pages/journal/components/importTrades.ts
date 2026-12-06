@@ -1,12 +1,13 @@
 import type { TradeInput, TradeResult, TradeSide } from '../../../types/trade';
 import { parseCsv } from '../../../utils/csv';
 import { parseDecimal } from '../../../utils/number';
+import { classifyExit } from '../../../utils/exitAnalysis';
 
 type FieldKey =
   | 'asset' | 'traded_at' | 'trend_small_tf' | 'trend_small' | 'trend_m15' | 'timeframe' | 'result' | 'side'
   | 'entry' | 'stop_loss' | 'take_profit' | 'trend_large_tf' | 'trend_large' | 'volatility_pattern' | 'psychology'
   | 'is_standard_setup' | 'entry_factors' | 'probability' | 'hit_2r' | 'hit_3r' | 'moved_entry_at_1_5r'
-  | 'risk_reward' | 'rr_achieved' | 'mae_r' | 'mfe_r' | 'is_news_trade' | 'pnl' | 'note';
+  | 'risk_reward' | 'rr_achieved' | 'mae_r' | 'mfe_r' | 'is_news_trade' | 'pnl' | 'note' | 'exit_price' | 'closed_at';
 
 const HEADER_ALIASES: Record<FieldKey, string[]> = {
   asset: ['tài sản', 'asset', 'symbol', 'mã', 'cặp'],
@@ -37,6 +38,8 @@ const HEADER_ALIASES: Record<FieldKey, string[]> = {
   is_news_trade: ['theo tin'],
   pnl: ['pnl', 'lãi/lỗ', 'profit'],
   note: ['ghi chú', 'note', 'notes'],
+  exit_price: ['giá thoát', 'exit', 'exit price', 'close price', 'giá đóng'],
+  closed_at: ['thời gian đóng', 'close time', 'giờ đóng'],
 };
 
 const RESULT_ALIASES: Record<string, TradeResult> = {
@@ -98,6 +101,10 @@ function rowToTrade(row: Partial<Record<FieldKey, string>>, accountId: string | 
   if (result !== 'open' && rrAchieved === null) return 'lệnh đã đóng nhưng thiếu R:R';
   const probability = parseDecimal(row.probability?.replace('%', '') ?? '');
   const legacyTrend = textOrNull(row.trend_m15);
+  const entry = parseDecimal(row.entry ?? '');
+  const stopLoss = parseDecimal(row.stop_loss ?? '');
+  const takeProfit = parseDecimal(row.take_profit ?? '');
+  const exitPrice = parseDecimal(row.exit_price ?? '');
 
   return {
     account_id: accountId,
@@ -106,9 +113,9 @@ function rowToTrade(row: Partial<Record<FieldKey, string>>, accountId: string | 
     side,
     result,
     timeframe: textOrNull(row.timeframe),
-    entry: parseDecimal(row.entry ?? ''),
-    stop_loss: parseDecimal(row.stop_loss ?? ''),
-    take_profit: parseDecimal(row.take_profit ?? ''),
+    entry,
+    stop_loss: stopLoss,
+    take_profit: takeProfit,
     trend_small_tf: textOrNull(row.trend_small_tf) ?? (legacyTrend ? 'M15' : null),
     trend_small: textOrNull(row.trend_small) ?? legacyTrend,
     trend_large_tf: textOrNull(row.trend_large_tf),
@@ -128,6 +135,11 @@ function rowToTrade(row: Partial<Record<FieldKey, string>>, accountId: string | 
     rules_followed: [],
     rules_total: 0,
     is_news_trade: isTrue(row.is_news_trade ?? ''),
+    needs_review: false,
+    external_ticket: null,
+    exit_price: exitPrice,
+    closed_at: row.closed_at ? parseTradeDate(row.closed_at) : null,
+    exit_type: classifyExit({ side, entry, stopLoss, takeProfit, exitPrice }),
     pnl: parseDecimal(row.pnl ?? ''),
     note: textOrNull(row.note),
     screenshot_path: null,

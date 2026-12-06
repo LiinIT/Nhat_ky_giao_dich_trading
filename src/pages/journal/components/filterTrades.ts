@@ -7,6 +7,7 @@ export function filterTrades(trades: Trade[], filters: TradeFilterValues): Trade
   return trades.filter((trade) => {
     if (filters.result && trade.result !== filters.result) return false;
     if (filters.side && trade.side !== filters.side) return false;
+    if (filters.needsReviewOnly && !trade.needs_review) return false;
     const day = localDateKey(trade.traded_at);
     if (filters.fromDate && day < filters.fromDate) return false;
     if (filters.toDate && day > filters.toDate) return false;

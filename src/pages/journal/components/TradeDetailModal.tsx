@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import type { Trade } from '../../../types/trade';
 import { Modal } from '../../../components/Modal';
-import { CheckMark, ResultBadge, SideBadge, TrendCell } from '../../../components/Badges';
+import { CheckMark, ExitTypeBadge, ResultBadge, SideBadge, TrendCell } from '../../../components/Badges';
+import { formatHolding, holdingMinutes } from '../../../utils/exitAnalysis';
 import { useAccounts } from '../../../hooks/useAccounts';
 import { useDeleteTrade } from '../../../hooks/useTrades';
 import { formatDateTime, formatNumber, formatPercent, formatPrice, formatSigned, valueTone } from '../../../utils/format';
@@ -52,6 +53,11 @@ export function TradeDetailModal({ trade, onClose, onEdit, onDuplicate }: TradeD
         )
       }
     >
+      {trade.needs_review && (
+        <p className="mb-3 rounded-2xl bg-warn/10 px-3 py-2 text-xs text-warn">
+          Lệnh nhập từ MT5{trade.external_ticket ? ` (#${trade.external_ticket})` : ''} — bấm Sửa để bổ sung thông tin. Lưu xong sẽ bỏ đánh dấu.
+        </p>
+      )}
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <SideBadge side={trade.side} />
         <ResultBadge result={trade.result} />
@@ -64,6 +70,10 @@ export function TradeDetailModal({ trade, onClose, onEdit, onDuplicate }: TradeD
         <DetailItem label="TF">{trade.timeframe}</DetailItem>
         <DetailItem label="Entry">{formatPrice(trade.entry)}</DetailItem>
         <DetailItem label="SL / TP">{`${formatPrice(trade.stop_loss)} / ${formatPrice(trade.take_profit)}`}</DetailItem>
+        <DetailItem label="Thoát lệnh"><ExitTypeBadge exitType={trade.exit_type} /></DetailItem>
+        <DetailItem label="Giá thoát">{formatPrice(trade.exit_price)}</DetailItem>
+        <DetailItem label="Thời gian đóng">{formatDateTime(trade.closed_at)}</DetailItem>
+        <DetailItem label="Thời gian giữ lệnh">{formatHolding(holdingMinutes(trade.traded_at, trade.closed_at))}</DetailItem>
         <DetailItem label="Xu hướng khung nhỏ"><TrendCell timeframe={trade.trend_small_tf} trend={trade.trend_small} /></DetailItem>
         <DetailItem label="Xu hướng khung lớn"><TrendCell timeframe={trade.trend_large_tf} trend={trade.trend_large} /></DetailItem>
         <DetailItem label="Mô hình biến động">{trade.volatility_pattern}</DetailItem>

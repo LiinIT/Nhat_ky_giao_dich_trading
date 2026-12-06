@@ -1,4 +1,4 @@
-import { Download, Plus, Upload } from 'lucide-react';
+import { AlertTriangle, CopyX, Download, Plus, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FOCUS_SEARCH_EVENT } from '../../hooks/useKeyboardShortcuts';
@@ -22,6 +22,7 @@ import { TradeDetailModal } from './components/TradeDetailModal';
 import { exportTradesCsv } from './components/exportTradesCsv';
 import { RiskAlert } from '../../components/RiskAlert';
 import { ImportTradesModal } from './components/ImportTradesModal';
+import { DedupeModal } from './components/DedupeModal';
 
 const PAGE_SIZE = 50;
 const COLUMN_STORAGE_KEY = 'journal-columns';
@@ -30,6 +31,7 @@ const DEFAULT_COLUMN_IDS = TRADE_COLUMNS.filter((column) => column.defaultVisibl
 type ModalState =
   | { kind: 'none' }
   | { kind: 'import' }
+  | { kind: 'dedupe' }
   | { kind: 'detail'; trade: Trade }
   | { kind: 'form'; mode: TradeFormMode };
 
@@ -55,6 +57,7 @@ export function JournalPage() {
   }, []);
 
   const stats = useMemo(() => computeStats(trades), [trades]);
+  const needsReviewCount = useMemo(() => trades.filter((trade) => trade.needs_review).length, [trades]);
   const numberedRows = useMemo(() => {
     const ordinalById = new Map(trades.map((trade, i) => [trade.id, trades.length - i]));
     return filterTrades(trades, filters).map((trade) => ({ trade, index: ordinalById.get(trade.id) ?? 0 }));
@@ -79,6 +82,9 @@ export function JournalPage() {
         subtitle="Click vào một dòng để xem chi tiết lệnh"
         actions={
           <>
+            <button className="btn-ghost" onClick={() => setModal({ kind: 'dedupe' })} disabled={!trades.length}>
+              <CopyX className="h-4 w-4" /> Dọn trùng
+            </button>
             <button className="btn-ghost" onClick={() => setModal({ kind: 'import' })}><Upload className="h-4 w-4" /> Nhập CSV</button>
             <button className="btn-ghost" onClick={() => exportTradesCsv(numberedRows.map((row) => row.trade))} disabled={!numberedRows.length}>
               <Download className="h-4 w-4" /> Xuất CSV
@@ -94,6 +100,16 @@ export function JournalPage() {
       {!isLoading && !error && (
         <>
           <DrawdownStrip stats={stats} />
+          {needsReviewCount > 0 && !filters.needsReviewOnly && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-warn/10 px-4 py-2.5 text-sm text-warn">
+              <span className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4" /> {needsReviewCount} lệnh nhập từ MT5 cần bổ sung xu hướng, tâm lý, setup...
+              </span>
+              <button className="btn-ghost px-3 py-1 text-xs" onClick={() => handleFiltersChange({ ...filters, needsReviewOnly: true })}>
+                Xem các lệnh này
+              </button>
+            </div>
+          )}
           <Card>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <TradeFilters value={filters} onChange={handleFiltersChange} searchInputRef={searchInputRef} />
@@ -122,6 +138,7 @@ export function JournalPage() {
           />
         )}
         {modal.kind === 'import' && <ImportTradesModal key="import" onClose={closeModal} />}
+        {modal.kind === 'dedupe' && <DedupeModal key="dedupe" trades={trades} onClose={closeModal} />}
         {modal.kind === 'form' && <TradeFormModal key={`form-${modal.mode.kind}`} mode={modal.mode} onClose={closeModal} />}
       </AnimatePresence>
     </>

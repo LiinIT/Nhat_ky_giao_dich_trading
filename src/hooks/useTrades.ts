@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createTrade, createTrades, deleteTrade, fetchTrades, updateTrade } from '../services/tradeService';
+import { createTrade, createTrades, deleteTrade, deleteTrades, fetchTrades, updateTrade, upsertImportedTrades } from '../services/tradeService';
 import { deleteScreenshot } from '../services/storageService';
 import { useAccountFilter } from './accountFilter';
 import { ALL_ACCOUNTS } from '../constants/options';
@@ -56,11 +56,27 @@ export function useDeleteTrade() {
 export function useImportTrades() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (inputs: TradeInput[]) => createTrades(inputs),
+    mutationFn: ({ inputs, skipDuplicates }: { inputs: TradeInput[]; skipDuplicates: boolean }) =>
+      skipDuplicates ? upsertImportedTrades(inputs).then(() => inputs.length) : createTrades(inputs),
     onSuccess: (count) => {
       log.i(`[useImportTrades] imported ${count} trades`);
       queryClient.invalidateQueries({ queryKey: TRADES_KEY });
     },
     onError: (error) => log.e('[useImportTrades] failed', error),
+  });
+}
+
+export function useDeleteTrades() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (trades: Trade[]) => {
+      await deleteTrades(trades.map((trade) => trade.id));
+      const screenshots = trades.flatMap((trade) => (trade.screenshot_path ? [trade.screenshot_path] : []));
+      await Promise.all(
+        screenshots.map((path) => deleteScreenshot(path).catch((error) => log.w('[useDeleteTrades] screenshot cleanup failed', error))),
+      );
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: TRADES_KEY }),
+    onError: (error) => log.e('[useDeleteTrades] failed', error),
   });
 }

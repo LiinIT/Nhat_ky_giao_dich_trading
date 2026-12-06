@@ -68,8 +68,16 @@ function offsetMs(instant: number, timeZone: string): number {
   return asUtc - Math.floor(instant / MINUTE_MS) * MINUTE_MS;
 }
 
-export function zonedTimeToUtc(year: number, month: number, day: number, hour: number, timeZone: string): number {
-  const guess = Date.UTC(year, month - 1, day, hour);
+export function zonedTimeToUtc(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  timeZone: string,
+  minute = 0,
+  second = 0,
+): number {
+  const guess = Date.UTC(year, month - 1, day, hour, minute, second);
   const firstOffset = offsetMs(guess, timeZone);
   const candidate = guess - firstOffset;
   const secondOffset = offsetMs(candidate, timeZone);

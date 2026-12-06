@@ -26,11 +26,25 @@ export async function createTrades(inputs: TradeInput[]): Promise<number> {
   return count ?? inputs.length;
 }
 
+export async function upsertImportedTrades(inputs: TradeInput[]): Promise<void> {
+  log.d(`[tradeService] upsertImportedTrades count=${inputs.length}`);
+  const { error } = await supabase
+    .from('trades')
+    .upsert(inputs, { onConflict: 'user_id,account_id,external_ticket', ignoreDuplicates: true });
+  if (error) throw error;
+}
+
 export async function updateTrade(id: string, input: TradeInput): Promise<Trade> {
   log.d(`[tradeService] updateTrade id=${id}`);
   const { data, error } = await supabase.from('trades').update(input).eq('id', id).select().single();
   if (error) throw error;
   return data as Trade;
+}
+
+export async function deleteTrades(ids: string[]): Promise<void> {
+  log.i(`[tradeService] deleteTrades count=${ids.length}`);
+  const { error } = await supabase.from('trades').delete().in('id', ids);
+  if (error) throw error;
 }
 
 export async function deleteTrade(id: string): Promise<void> {

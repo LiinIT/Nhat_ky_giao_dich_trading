@@ -1,4 +1,5 @@
-import type { Trade, TradeInput, TradeResult, TradeSide } from '../../../types/trade';
+import type { ExitType, Trade, TradeInput, TradeResult, TradeSide } from '../../../types/trade';
+import { classifyExit } from '../../../utils/exitAnalysis';
 import { toDateTimeLocal } from '../../../utils/format';
 import { parseDecimal } from '../../../utils/number';
 
@@ -30,6 +31,9 @@ export interface TradeFormValues {
   hit_2r: boolean;
   hit_3r: boolean;
   moved_entry_at_1_5r: boolean;
+  exit_price: string;
+  closed_at: string;
+  exit_type: ExitType | '';
   pnl: string;
   note: string;
 }
@@ -77,6 +81,9 @@ export function toFormValues(trade: Trade | null, defaultAccountId: string): Tra
     hit_2r: trade?.hit_2r ?? false,
     hit_3r: trade?.hit_3r ?? false,
     moved_entry_at_1_5r: trade?.moved_entry_at_1_5r ?? false,
+    exit_price: numberToText(trade?.exit_price ?? null),
+    closed_at: trade?.closed_at ? toDateTimeLocal(trade.closed_at) : '',
+    exit_type: trade?.exit_type ?? '',
     pnl: numberToText(trade?.pnl ?? null),
     note: trade?.note ?? '',
   };
@@ -112,9 +119,14 @@ export function toTradeInput(values: TradeFormValues, screenshotPath: string | n
     rules_followed: values.rules_followed,
     rules_total: Math.max(rulesTotal, values.rules_followed.length),
     is_news_trade: values.is_news_trade,
+    needs_review: false,
+    external_ticket: null,
     hit_2r: values.hit_2r,
     hit_3r: values.hit_3r,
     moved_entry_at_1_5r: values.moved_entry_at_1_5r,
+    exit_price: parseDecimal(values.exit_price),
+    closed_at: values.closed_at ? new Date(values.closed_at).toISOString() : null,
+    exit_type: values.exit_type || suggestExitType(values),
     pnl: parseDecimal(values.pnl),
     note: emptyToNull(values.note),
     screenshot_path: screenshotPath,
@@ -135,6 +147,9 @@ export function toDuplicateFormValues(trade: Trade): TradeFormValues {
     hit_2r: false,
     hit_3r: false,
     moved_entry_at_1_5r: false,
+    exit_price: '',
+    closed_at: '',
+    exit_type: '',
     pnl: '',
     note: '',
     rules_followed: [],
@@ -142,3 +157,13 @@ export function toDuplicateFormValues(trade: Trade): TradeFormValues {
 }
 
 export const AUTO_R_BY_RESULT: Partial<Record<TradeResult, string>> = { loss: '-1', breakeven: '0' };
+
+export function suggestExitType(values: Pick<TradeFormValues, 'side' | 'entry' | 'stop_loss' | 'take_profit' | 'exit_price'>): ExitType | null {
+  return classifyExit({
+    side: values.side,
+    entry: parseDecimal(values.entry),
+    stopLoss: parseDecimal(values.stop_loss),
+    takeProfit: parseDecimal(values.take_profit),
+    exitPrice: parseDecimal(values.exit_price),
+  });
+}

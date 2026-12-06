@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeTrade } from '../test/tradeFactory';
-import { breakdownBy, buildEquityCurve, complianceKey, computeStats, excursionSummary, rDistribution } from './stats';
+import { breakdownBy, buildEquityCurve, complianceKey, computeStats, excursionSummary, rDistribution, tradesInMonth } from './stats';
 
 const at = (day: number) => `2026-03-${String(day).padStart(2, '0')}T10:00:00.000Z`;
 
@@ -93,5 +93,16 @@ describe('complianceKey', () => {
     expect(complianceKey(makeTrade({ rules_total: 0 }))).toBe('(Không có checklist)');
     expect(complianceKey(makeTrade({ rules_total: 2, rules_followed: ['a', 'b'] }))).toBe('Tuân thủ 100%');
     expect(complianceKey(makeTrade({ rules_total: 3, rules_followed: ['a'] }))).toBe('Có vi phạm quy tắc');
+  });
+});
+
+describe('tradesInMonth', () => {
+  it('filters by local calendar month', () => {
+    const trades = [
+      makeTrade({ traded_at: new Date(2026, 11, 1, 0, 30).toISOString() }),
+      makeTrade({ traded_at: new Date(2026, 10, 30, 23, 30).toISOString() }),
+    ];
+    expect(tradesInMonth(trades, 2026, 11)).toHaveLength(1);
+    expect(tradesInMonth(trades, 2026, 10)).toHaveLength(1);
   });
 });

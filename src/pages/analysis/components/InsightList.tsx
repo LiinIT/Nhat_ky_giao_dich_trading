@@ -5,6 +5,7 @@ import { Card } from '../../../components/Card';
 import { formatPercent, formatSigned } from '../../../utils/format';
 
 const MIN_SAMPLE = 5;
+const EARLY_EXIT_WARNING_RATIO = 0.4;
 
 function buildInsights(trades: Trade[]): string[] {
   const insights: string[] = [];
@@ -27,6 +28,17 @@ function buildInsights(trades: Trade[]): string[] {
   const bestAsset = assetRows[0];
   if (bestAsset && bestAsset.totalR > 0) {
     insights.push(`Tài sản hiệu quả nhất: ${bestAsset.key} (${formatSigned(bestAsset.totalR, 'R')}, win rate ${formatPercent(bestAsset.winRate)}).`);
+  }
+
+  const winsWithExit = trades.filter((t) => t.result === 'win' && t.exit_type);
+  const earlyProfits = winsWithExit.filter((t) => t.exit_type === 'early_profit').length;
+  if (winsWithExit.length >= MIN_SAMPLE && earlyProfits / winsWithExit.length >= EARLY_EXIT_WARNING_RATIO) {
+    insights.push(`${formatPercent((earlyProfits / winsWithExit.length) * 100)} lệnh thắng bị chốt lời sớm trước TP. Cân nhắc để lệnh chạy tới TP hoặc đặt TP gần hơn.`);
+  }
+  const lossesWithExit = trades.filter((t) => t.result === 'loss' && t.exit_type);
+  const earlyCuts = lossesWithExit.filter((t) => t.exit_type === 'early_cut').length;
+  if (lossesWithExit.length >= MIN_SAMPLE && earlyCuts / lossesWithExit.length >= EARLY_EXIT_WARNING_RATIO) {
+    insights.push(`${formatPercent((earlyCuts / lossesWithExit.length) * 100)} lệnh thua bị cắt trước SL. Kiểm tra lại có phải do cảm xúc không.`);
   }
 
   const stats = computeStats(trades);

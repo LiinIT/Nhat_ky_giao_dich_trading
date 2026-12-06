@@ -1,5 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
 import type { Trade } from '../../../types/trade';
 import { dailyResults, localDateKey } from '../../../utils/stats';
@@ -25,50 +24,40 @@ function buildMonthCells(year: number, month: number): (Date | null)[] {
   ];
 }
 
-export function PnlCalendar({ trades }: { trades: Trade[] }) {
-  const [cursor, setCursor] = useState(() => new Date());
+interface PnlCalendarProps {
+  trades: Trade[];
+  year: number;
+  month: number;
+}
+
+export function PnlCalendar({ trades, year, month }: PnlCalendarProps) {
   const days = useMemo(() => dailyResults(trades), [trades]);
-  const year = cursor.getFullYear();
-  const month = cursor.getMonth();
   const cells = useMemo(() => buildMonthCells(year, month), [year, month]);
   const todayKey = localDateKey(new Date().toISOString());
-  const monthTotal = cells.reduce((sum, date) => sum + (date ? days.get(localDateKey(date.toISOString()))?.totalR ?? 0 : 0), 0);
-
-  const shiftMonth = (delta: number) => setCursor(new Date(year, month + delta, 1));
 
   return (
-    <div>
-      <div className="mb-3 flex items-center justify-between">
-        <button className="btn-ghost h-8 w-8 p-0" onClick={() => shiftMonth(-1)} aria-label="Tháng trước"><ChevronLeft className="h-4 w-4" /></button>
-        <div className="text-center">
-          <p className="text-sm font-medium">Tháng {month + 1}/{year}</p>
-          <p className={`text-xs ${monthTotal >= 0 ? 'text-profit' : 'text-loss'}`}>{formatSigned(Math.round(monthTotal * 100) / 100, 'R')}</p>
-        </div>
-        <button className="btn-ghost h-8 w-8 p-0" onClick={() => shiftMonth(1)} aria-label="Tháng sau"><ChevronRight className="h-4 w-4" /></button>
-      </div>
-      <motion.div key={`${year}-${month}`} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} className="grid grid-cols-7 gap-1.5">
-        {WEEKDAY_HEADERS.map((day) => (
-          <span key={day} className="pb-1 text-center text-[11px] text-muted">{day}</span>
-        ))}
-        {cells.map((date, index) => {
-          if (!date) return <span key={`empty-${index}`} />;
-          const key = localDateKey(date.toISOString());
-          const day = days.get(key);
-          return (
-            <div
-              key={key}
-              title={day ? `${day.trades} lệnh · ${formatSigned(day.totalR, 'R')}` : undefined}
-              style={cellStyle(day?.totalR)}
-              className={`flex aspect-square flex-col items-center justify-center rounded-xl bg-surface-2/60 text-[11px] transition-transform hover:scale-105 ${
-                key === todayKey ? 'ring-1 ring-accent' : ''
-              }`}
-            >
-              <span className="text-muted">{date.getDate()}</span>
-              {day && <span className="font-semibold text-text">{formatSigned(day.totalR, '')}</span>}
-            </div>
-          );
-        })}
-      </motion.div>
-    </div>
+    <motion.div key={`${year}-${month}`} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} className="grid grid-cols-7 gap-1.5">
+      {WEEKDAY_HEADERS.map((day) => (
+        <span key={day} className="pb-1 text-center text-[11px] text-muted">{day}</span>
+      ))}
+      {cells.map((date, index) => {
+        if (!date) return <span key={`empty-${index}`} />;
+        const key = localDateKey(date.toISOString());
+        const day = days.get(key);
+        return (
+          <div
+            key={key}
+            title={day ? `${day.trades} lệnh · ${formatSigned(day.totalR, 'R')}` : undefined}
+            style={cellStyle(day?.totalR)}
+            className={`flex aspect-[4/3] flex-col items-center justify-center rounded-xl bg-surface-2/60 text-[11px] transition-transform hover:scale-105 ${
+              key === todayKey ? 'ring-1 ring-accent' : ''
+            }`}
+          >
+            <span className="text-muted">{date.getDate()}</span>
+            {day && <span className="font-semibold text-text">{formatSigned(day.totalR, '')}</span>}
+          </div>
+        );
+      })}
+    </motion.div>
   );
 }
