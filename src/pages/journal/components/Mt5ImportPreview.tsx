@@ -3,7 +3,9 @@ import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import type { TradeInput } from '../../../types/trade';
 import { Combobox } from '../../../components/form/Combobox';
 import { FormField } from '../../../components/form/FormField';
-import { buildMt5Preview, SERVER_TIME_ZONES } from '../../../utils/mt5Report';
+import { buildMt5Preview, parseBalanceInfo, planAccountFunding, SERVER_TIME_ZONES, type AccountFundingPlan } from '../../../utils/mt5Report';
+import { useAccounts } from '../../../hooks/useAccounts';
+import { Mt5FundingSummary } from './Mt5FundingSummary';
 import { formatSigned, valueTone } from '../../../utils/format';
 
 const ZONE_STORAGE_KEY = 'mt5-server-zone';
@@ -20,9 +22,13 @@ interface Mt5ImportPreviewProps {
   rows: string[][];
   accountId: string;
   onTradesChange: (trades: TradeInput[]) => void;
+  onFundingChange: (funding: { plan: AccountFundingPlan; overwriteInitial: boolean } | null) => void;
 }
 
-export function Mt5ImportPreview({ rows, accountId, onTradesChange }: Mt5ImportPreviewProps) {
+export function Mt5ImportPreview({ rows, accountId, onTradesChange, onFundingChange }: Mt5ImportPreviewProps) {
+  const { data: accounts = [] } = useAccounts();
+  const [isSyncEnabled, setIsSyncEnabled] = useState(true);
+  const [isOverwrite, setIsOverwrite] = useState(false);
   const [serverTimeZone, setServerTimeZone] = useState(readStoredZone);
   const [stripSymbolSuffix, setStripSymbolSuffix] = useState(true);
   const preview = useMemo(
@@ -30,7 +36,13 @@ export function Mt5ImportPreview({ rows, accountId, onTradesChange }: Mt5ImportP
     [rows, accountId, serverTimeZone, stripSymbolSuffix],
   );
 
+  const balanceInfo = useMemo(() => parseBalanceInfo(rows), [rows]);
+  const fundingPlan = useMemo(() => planAccountFunding(balanceInfo, serverTimeZone), [balanceInfo, serverTimeZone]);
+
   useEffect(() => onTradesChange(preview?.trades ?? []), [preview, onTradesChange]);
+  useEffect(() => {
+    onFundingChange(isSyncEnabled && fundingPlan && accountId ? { plan: fundingPlan, overwriteInitial: isOverwrite } : null);
+  }, [isSyncEnabled, fundingPlan, accountId, isOverwrite, onFundingChange]);
 
   const handleZone = (zone: string) => {
     if (!zone) return;
@@ -65,6 +77,18 @@ export function Mt5ImportPreview({ rows, accountId, onTradesChange }: Mt5ImportP
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               {preview.withoutR} lệnh không tính được R (không có SL hoặc SL đã dời). Cần nhập R:R sau khi nhập.
             </p>
+          )}
+          {fundingPlan && (
+            <Mt5FundingSummary
+              info={balanceInfo}
+              plan={fundingPlan}
+              tradesPnl={preview.totalPnl}
+              account={accounts.find((account) => account.id === accountId)}
+              isSyncEnabled={isSyncEnabled}
+              onSyncChange={setIsSyncEnabled}
+              isOverwrite={isOverwrite}
+              onOverwriteChange={setIsOverwrite}
+            />
           )}
           <p className="text-xs text-muted">Lệnh được đánh dấu “Cần bổ sung”. PnL đã gồm hoa hồng và phí qua đêm; kiểu thoát lệnh được tự xác định.</p>
         </div>

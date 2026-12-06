@@ -1,11 +1,20 @@
 import { useMemo, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
 import type { Trade } from '../../../types/trade';
-import { dailyResults, localDateKey } from '../../../utils/stats';
-import { formatSigned } from '../../../utils/format';
+import { dailyResults, localDateKey, type DailyResult } from '../../../utils/stats';
+import { formatCompactMoney, formatSigned, formatSignedMoney } from '../../../utils/format';
 
 const WEEKDAY_HEADERS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const MAX_INTENSITY_R = 3;
+
+function dayTone(day: DailyResult): number {
+  return day.missingR === day.trades ? day.pnl : day.totalR;
+}
+
+function rLabel(day: DailyResult): string {
+  if (day.missingR === day.trades) return '-R';
+  return `${formatSigned(day.totalR, 'R')}${day.missingR ? '*' : ''}`;
+}
 
 function cellStyle(totalR: number | undefined): CSSProperties {
   if (totalR === undefined) return {};
@@ -28,9 +37,10 @@ interface PnlCalendarProps {
   trades: Trade[];
   year: number;
   month: number;
+  currency: string;
 }
 
-export function PnlCalendar({ trades, year, month }: PnlCalendarProps) {
+export function PnlCalendar({ trades, year, month, currency }: PnlCalendarProps) {
   const days = useMemo(() => dailyResults(trades), [trades]);
   const cells = useMemo(() => buildMonthCells(year, month), [year, month]);
   const todayKey = localDateKey(new Date().toISOString());
@@ -47,14 +57,19 @@ export function PnlCalendar({ trades, year, month }: PnlCalendarProps) {
         return (
           <div
             key={key}
-            title={day ? `${day.trades} lệnh · ${formatSigned(day.totalR, 'R')}` : undefined}
-            style={cellStyle(day?.totalR)}
-            className={`flex aspect-[4/3] flex-col items-center justify-center rounded-xl bg-surface-2/60 text-[11px] transition-transform hover:scale-105 ${
+            title={day ? `${day.trades} lệnh · ${rLabel(day)} · ${formatSignedMoney(day.pnl, currency)}${day.missingR ? ` · ${day.missingR} lệnh chưa có R` : ''}` : undefined}
+            style={cellStyle(day ? dayTone(day) : undefined)}
+            className={`flex min-h-14 flex-col items-center justify-center rounded-xl bg-surface-2/60 px-0.5 py-1 text-[11px] leading-tight transition-transform hover:scale-105 ${
               key === todayKey ? 'ring-1 ring-accent' : ''
             }`}
           >
             <span className="text-muted">{date.getDate()}</span>
-            {day && <span className="font-semibold text-text">{formatSigned(day.totalR, '')}</span>}
+            {day && (
+              <>
+                <span className={`font-semibold ${day.missingR === day.trades ? 'text-warn' : 'text-text'}`}>{rLabel(day)}</span>
+                <span className="text-[10px] text-text/80">{formatCompactMoney(day.pnl, currency)}</span>
+              </>
+            )}
           </div>
         );
       })}

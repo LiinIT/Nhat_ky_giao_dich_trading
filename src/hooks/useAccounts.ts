@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createTransaction,
+  createTransactions,
+  updateInitialBalance,
   deleteAccount,
   deleteTransaction,
   fetchAccounts,
@@ -9,6 +11,8 @@ import {
 } from '../services/accountService';
 import { log } from '../lib/logger';
 import type { AccountTransactionInput, TradingAccountInput } from '../types/account';
+import type { AccountFundingPlan } from '../utils/mt5Report';
+import { fundingChanges } from '../utils/accountFunding';
 
 const ACCOUNTS_KEY = ['accounts'];
 const TRANSACTIONS_KEY = ['account-transactions'];
@@ -58,5 +62,25 @@ export function useDeleteTransaction() {
     mutationFn: deleteTransaction,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: TRANSACTIONS_KEY }),
     onError: (error) => log.e('[useDeleteTransaction] failed', error),
+  });
+}
+
+export function useApplyAccountFunding() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ accountId, plan, overwriteInitial }: { accountId: string; plan: AccountFundingPlan; overwriteInitial: boolean }) => {
+      const [accounts, transactions] = await Promise.all([fetchAccounts(), fetchTransactions()]);
+      const account = accounts.find((item) => item.id === accountId);
+      if (!account) throw new Error('Không tìm thấy tài khoản');
+      const changes = fundingChanges(account, transactions, plan, overwriteInitial);
+      if (changes.initialBalance !== null) await updateInitialBalance(accountId, changes.initialBalance);
+      await createTransactions(changes.newTransfers);
+      return changes;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ACCOUNTS_KEY });
+      queryClient.invalidateQueries({ queryKey: TRANSACTIONS_KEY });
+    },
+    onError: (error) => log.e('[useApplyAccountFunding] failed', error),
   });
 }

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type RefObject } from 'react';
+import { blurActiveElement, useOutsideClick } from '../../../hooks/useOutsideClick';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { TradeColumn } from './tradeColumns';
 
@@ -11,16 +12,22 @@ interface ColumnPickerProps {
 
 export function ColumnPicker({ columns, visibleIds, onToggle, onReset }: ColumnPickerProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const dismiss = useCallback(() => {
+    setIsOpen(false);
+    blurActiveElement();
+  }, []);
+  const outsideRefs = useMemo(() => [containerRef] as RefObject<HTMLElement>[], []);
+  useOutsideClick(outsideRefs, dismiss, isOpen);
 
   return (
-    <div className="relative">
+    <div ref={containerRef} className="relative">
       <button className="btn-ghost" onClick={() => setIsOpen(!isOpen)}>
         Cột hiển thị ({visibleIds.length})
       </button>
       <AnimatePresence>
       {isOpen && (
         <>
-          <div className="fixed inset-0 z-10" onClick={() => setIsOpen(false)} />
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: -6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}

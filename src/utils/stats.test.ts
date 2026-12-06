@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeTrade } from '../test/tradeFactory';
-import { breakdownBy, buildEquityCurve, complianceKey, computeStats, excursionSummary, rDistribution, tradesInMonth } from './stats';
+import { breakdownBy, buildDailyEquityCurve, buildEquityCurve, complianceKey, dailyResults, computeStats, excursionSummary, rDistribution, tradesInMonth } from './stats';
 
 const at = (day: number) => `2026-03-${String(day).padStart(2, '0')}T10:00:00.000Z`;
 
@@ -104,5 +104,31 @@ describe('tradesInMonth', () => {
     ];
     expect(tradesInMonth(trades, 2026, 11)).toHaveLength(1);
     expect(tradesInMonth(trades, 2026, 10)).toHaveLength(1);
+  });
+});
+
+describe('buildDailyEquityCurve', () => {
+  it('aggregates R per local day and tracks drawdown', () => {
+    const at = (day: number, hour: number) => new Date(2026, 11, day, hour).toISOString();
+    const points = buildDailyEquityCurve([
+      makeTrade({ traded_at: at(1, 9), rr_achieved: 2 }),
+      makeTrade({ traded_at: at(1, 15), rr_achieved: -1, result: 'loss' }),
+      makeTrade({ traded_at: at(2, 10), rr_achieved: -2, result: 'loss' }),
+    ]);
+    expect(points.map((point) => [point.label, point.dailyR, point.cumulativeR, point.drawdownR, point.trades])).toEqual([
+      ['01/12', 1, 1, 0, 2],
+      ['02/12', -2, -1, -2, 1],
+    ]);
+  });
+});
+
+describe('dailyResults', () => {
+  it('sums R and money per day and counts trades without R', () => {
+    const at = (hour: number) => new Date(2026, 11, 3, hour).toISOString();
+    const [day] = [...dailyResults([
+      makeTrade({ traded_at: at(9), rr_achieved: 2, pnl: 200 }),
+      makeTrade({ traded_at: at(11), rr_achieved: null, pnl: -50, result: 'loss', needs_review: true }),
+    ]).values()];
+    expect(day).toMatchObject({ totalR: 2, pnl: 150, trades: 2, missingR: 1 });
   });
 });

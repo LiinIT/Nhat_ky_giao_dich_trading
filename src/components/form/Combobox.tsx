@@ -1,4 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { blurActiveElement, useOutsideClick } from '../../hooks/useOutsideClick';
 import { Check, ChevronDown, Plus, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -48,6 +49,7 @@ export function Combobox({
   const listId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -95,6 +97,14 @@ export function Combobox({
     setQuery('');
     triggerRef.current?.focus();
   };
+
+  const dismiss = useCallback(() => {
+    setIsOpen(false);
+    setQuery('');
+    blurActiveElement();
+  }, []);
+  const outsideRefs = useMemo(() => [triggerRef, listRef] as RefObject<HTMLElement>[], []);
+  useOutsideClick(outsideRefs, dismiss, isOpen);
 
   const commit = (index: number) => {
     if (index < filtered.length) {
@@ -160,8 +170,8 @@ export function Combobox({
         <AnimatePresence>
           {isOpen && position && (
             <>
-              <div className="fixed inset-0 z-[60]" onMouseDown={close} />
               <motion.div
+                ref={listRef}
                 id={listId}
                 role="listbox"
                 initial={{ opacity: 0, scale: 0.96, y: position.placeAbove ? 6 : -6 }}

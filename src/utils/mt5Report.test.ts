@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMt5Preview, parseHtmlRows, computeRMultiple, decodeReportBuffer, normalizeSymbol, parsePositions, parseReportNumber, positionToTrade, serverTimeToIso } from './mt5Report';
+import { buildMt5Preview, parseBalanceInfo, parseHtmlRows, planAccountFunding, computeRMultiple, decodeReportBuffer, normalizeSymbol, parsePositions, parseReportNumber, positionToTrade, serverTimeToIso } from './mt5Report';
 
 const row = (cells: string[]) => `<tr bgcolor="#F7F7F7" align="right">${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`;
 
@@ -104,5 +104,46 @@ describe('exit analysis on import', () => {
       accountId: 'acc', serverTimeZone: 'UTC', stripSymbolSuffix: true,
     });
     expect(trade).toMatchObject({ exit_type: 'breakeven', rr_achieved: 0, moved_entry_at_1_5r: true });
+  });
+});
+
+const dealRow = (cells: string[]) => `<tr>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`;
+const DEALS_REPORT = `<table>
+<tr><th colspan="13"><b>Deals</b></th></tr>
+<tr><td>Time</td><td>Deal</td><td>Symbol</td><td>Type</td><td>Direction</td><td>Volume</td><td>Price</td><td>Order</td><td>Commission</td><td>Fee</td><td>Swap</td><td>Profit</td><td>Balance</td><td>Comment</td></tr>
+${dealRow(['2026.11.30 09:00:00', '1', '', 'balance', '', '', '', '', '0.00', '0.00', '0.00', '100 000.00', '100 000.00', 'Initial deposit'])}
+${dealRow(['2026.12.01 10:15:00', '2', 'XAUUSD', 'buy', 'in', '0.10', '2 650.50', '7001', '-0.70', '0.00', '0.00', '0.00', '99 999.30', ''])}
+${dealRow(['2026.12.01 14:20:11', '3', 'XAUUSD', 'sell', 'out', '0.10', '2 670.50', '7002', '0.00', '0.00', '0.00', '200.00', '100 199.30', ''])}
+${dealRow(['2026.12.02 08:00:00', '4', '', 'balance', '', '', '', '', '', '', '', '-500.00', '99 699.30', 'Withdrawal'])}
+</table>`;
+
+describe('parseBalanceInfo', () => {
+  it('reads starting balance, operations and ending balance from deals', () => {
+    const info = parseBalanceInfo(parseHtmlRows(DEALS_REPORT));
+    expect(info.startingBalance).toBe(0);
+    expect(info.endingBalance).toBe(99699.3);
+    expect(info.operations).toEqual([
+      { time: '2026.11.30 09:00:00', amount: 100000, comment: 'Initial deposit' },
+      { time: '2026.12.02 08:00:00', amount: -500, comment: 'Withdrawal' },
+    ]);
+  });
+
+  it('derives the balance before the first deal when the report starts mid-history', () => {
+    const partial = DEALS_REPORT.replace(/<tr><td>2026\.11\.30[\s\S]*?<\/tr>/, '');
+    expect(parseBalanceInfo(parseHtmlRows(partial)).startingBalance).toBe(100000);
+  });
+
+  it('ignores position and order rows (two timestamps)', () => {
+    expect(parseBalanceInfo(parseHtmlRows(REPORT)).operations).toEqual([]);
+  });
+});
+
+describe('planAccountFunding', () => {
+  it('uses the first deposit as initial balance and the rest as transfers', () => {
+    const plan = planAccountFunding(parseBalanceInfo(parseHtmlRows(DEALS_REPORT)), 'UTC');
+    expect(plan).toEqual({
+      initialBalance: 100000,
+      transfers: [{ occurredAt: '2026-12-02', type: 'withdraw', amount: 500, note: 'Withdrawal' }],
+    });
   });
 });

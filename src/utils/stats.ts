@@ -20,6 +20,7 @@ export interface TradeStats {
 
 export interface EquityPoint {
   label: string;
+  tradeNumber: number;
   cumulativeR: number;
   drawdownR: number;
 }
@@ -61,7 +62,8 @@ export function buildEquityCurve(trades: Trade[]): EquityPoint[] {
     cumulativeR += rOf(trade);
     peakR = Math.max(peakR, cumulativeR);
     return {
-      label: `#${index + 1} ${new Date(trade.traded_at).toLocaleDateString('vi-VN')}`,
+      label: new Date(trade.traded_at).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }),
+      tradeNumber: index + 1,
       cumulativeR: round(cumulativeR),
       drawdownR: round(cumulativeR - peakR),
     };
@@ -139,7 +141,9 @@ function round(value: number): number {
 export interface DailyResult {
   date: string;
   totalR: number;
+  pnl: number;
   trades: number;
+  missingR: number;
 }
 
 export function localDateKey(iso: string): string {
@@ -151,9 +155,11 @@ export function dailyResults(trades: Trade[]): Map<string, DailyResult> {
   const days = new Map<string, DailyResult>();
   for (const trade of closedTradesOf(trades)) {
     const date = localDateKey(trade.traded_at);
-    const day = days.get(date) ?? { date, totalR: 0, trades: 0 };
+    const day = days.get(date) ?? { date, totalR: 0, pnl: 0, trades: 0, missingR: 0 };
     day.totalR = round(day.totalR + rOf(trade));
+    day.pnl = round(day.pnl + (trade.pnl ?? 0));
     day.trades += 1;
+    day.missingR += trade.rr_achieved === null ? 1 : 0;
     days.set(date, day);
   }
   return days;
@@ -235,4 +241,33 @@ export function tradesInMonth(trades: Trade[], year: number, month: number): Tra
     const date = new Date(trade.traded_at);
     return date.getFullYear() === year && date.getMonth() === month;
   });
+}
+
+export interface DailyEquityPoint {
+  date: string;
+  label: string;
+  dailyR: number;
+  cumulativeR: number;
+  drawdownR: number;
+  trades: number;
+}
+
+export function buildDailyEquityCurve(trades: Trade[]): DailyEquityPoint[] {
+  let cumulativeR = 0;
+  let peakR = 0;
+  return [...dailyResults(trades).values()]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((day) => {
+      cumulativeR = round(cumulativeR + day.totalR);
+      peakR = Math.max(peakR, cumulativeR);
+      const [, month, dayOfMonth] = day.date.split('-');
+      return {
+        date: day.date,
+        label: `${dayOfMonth}/${month}`,
+        dailyR: day.totalR,
+        cumulativeR,
+        drawdownR: round(cumulativeR - peakR),
+        trades: day.trades,
+      };
+    });
 }

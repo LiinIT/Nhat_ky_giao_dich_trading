@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useFilteredTrades } from '../../hooks/useTrades';
-import { breakdownBy, buildEquityCurve, computeStats, monthlyR } from '../../utils/stats';
+import { breakdownBy, computeStats, monthlyR } from '../../utils/stats';
 import { Card } from '../../components/Card';
 import { BreakdownTable } from '../../components/BreakdownTable';
 import { OverviewStats } from './components/OverviewStats';
@@ -22,7 +22,6 @@ const TOP_ASSETS = 8;
 export function AnalysisPage() {
   const { trades, isLoading, error, refetch } = useFilteredTrades();
   const stats = useMemo(() => computeStats(trades), [trades]);
-  const equityCurve = useMemo(() => buildEquityCurve(trades), [trades]);
   const months = useMemo(() => monthlyR(trades), [trades]);
   const assetRows = useMemo(() => breakdownBy(trades, (trade) => [trade.asset]), [trades]);
 
@@ -36,7 +35,7 @@ export function AnalysisPage() {
         <OverviewStats stats={stats} />
         <div className="grid gap-4 xl:grid-cols-3">
           <Card title="Equity curve (R tích luỹ)" className="xl:col-span-2">
-            <EquityCurveChart points={equityCurve} />
+            <EquityCurveChart trades={trades} />
           </Card>
           <Card title="Phân bố kết quả">
             <ResultPieChart stats={stats} />

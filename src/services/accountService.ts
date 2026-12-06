@@ -49,3 +49,16 @@ export async function deleteTransaction(id: string): Promise<void> {
   const { error } = await supabase.from('account_transactions').delete().eq('id', id);
   if (error) throw error;
 }
+
+export async function updateInitialBalance(id: string, initialBalance: number): Promise<void> {
+  log.i(`[accountService] updateInitialBalance id=${id} amount=${initialBalance}`);
+  const { error } = await supabase.from('trading_accounts').update({ initial_balance: initialBalance }).eq('id', id);
+  if (error) throw error;
+}
+
+export async function createTransactions(inputs: AccountTransactionInput[]): Promise<void> {
+  if (!inputs.length) return;
+  log.i(`[accountService] createTransactions count=${inputs.length}`);
+  const { error } = await supabase.from('account_transactions').insert(inputs);
+  if (error) throw error;
+}

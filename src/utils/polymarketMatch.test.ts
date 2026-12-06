@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { consensusAgreement, isOutcomeMatchingForecast, topOutcome } from './polymarketMatch';
+import { consensusAgreement, isOutcomeMatchingForecast, marketLean, topOutcome } from './polymarketMatch';
 
 const outcomes = [
   { label: '≤0.1%', probability: 0.05 },
@@ -24,5 +24,24 @@ describe('polymarketMatch', () => {
     expect(consensusAgreement(outcomes, '0.3%')).toBe('agree');
     expect(consensusAgreement(outcomes, '0.2%')).toBe('disagree');
     expect(consensusAgreement([{ label: 'No change', probability: 0.9 }], '4.25%')).toBe('unknown');
+  });
+});
+
+describe('marketLean', () => {
+  const brackets = (top: string) => [{ label: '0.2%', probability: 0.2 }, { label: top, probability: 0.6 }];
+
+  it('uses the crowd favourite before release', () => {
+    expect(marketLean({ eventTitle: 'CPI m/m', forecast: '0.2%', actual: undefined, outcomes: brackets('0.3%') })).toEqual({ lean: 'stronger', basis: 'crowd' });
+    expect(marketLean({ eventTitle: 'CPI m/m', forecast: '0.4%', actual: undefined, outcomes: brackets('0.3%') })).toEqual({ lean: 'weaker', basis: 'crowd' });
+    expect(marketLean({ eventTitle: 'CPI m/m', forecast: '0.3%', actual: undefined, outcomes: brackets('0.3%') }).lean).toBe('inline');
+  });
+
+  it('switches to the actual value once released and inverts unemployment', () => {
+    expect(marketLean({ eventTitle: 'Unemployment Rate', forecast: '4.1%', actual: '4.3%', outcomes: [] })).toEqual({ lean: 'weaker', basis: 'actual' });
+  });
+
+  it('stays neutral for non-numeric outcomes or ranges', () => {
+    expect(marketLean({ eventTitle: 'Federal Funds Rate', forecast: '4.25%', actual: undefined, outcomes: [{ label: '25 bps increase', probability: 0.9 }] }).lean).toBe('inline');
+    expect(marketLean({ eventTitle: 'CPI y/y', forecast: '3%', actual: undefined, outcomes: [{ label: '≥3.5%', probability: 0.9 }] }).basis).toBeNull();
   });
 });

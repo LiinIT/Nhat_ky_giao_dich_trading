@@ -238,3 +238,92 @@ export function buildMt5Preview(rows: string[][], options: Mt5ImportOptions): Mt
     totalPnl: Math.round(trades.reduce((sum, trade) => sum + (trade.pnl ?? 0), 0) * 100) / 100,
   };
 }
+
+export interface Mt5BalanceOperation {
+  time: string;
+  amount: number;
+  comment: string;
+}
+
+export interface Mt5BalanceInfo {
+  startingBalance: number | null;
+  endingBalance: number | null;
+  operations: Mt5BalanceOperation[];
+}
+
+const BALANCE_TYPES = /^(balance|credit|deposit|withdrawal|số dư|tín dụng|nạp|rút)$/i;
+const MIN_TRADE_DEAL_NUMBERS = 5;
+
+interface DealRow {
+  time: string;
+  isBalanceOperation: boolean;
+  profit: number;
+  balance: number;
+  fees: number;
+  comment: string;
+}
+
+function parseDealRow(cells: string[]): DealRow | null {
+  const dateIndexes = cells.flatMap((cell, index) => (isDateTime(cell) ? [index] : []));
+  if (dateIndexes.length !== 1) return null;
+  const timeIndex = dateIndexes[0];
+  const after = cells.slice(timeIndex + 1);
+  if (!/^\d+$/.test(after[0] ?? '')) return null;
+
+  const symbol = after[1] ?? '';
+  const type = after[2] ?? '';
+  const numericIndexes = after.flatMap((cell, index) => (index > 2 && parseReportNumber(cell) !== null ? [index] : []));
+  if (numericIndexes.length < 2) return null;
+  const balanceIndex = numericIndexes[numericIndexes.length - 1];
+  const profitIndex = numericIndexes[numericIndexes.length - 2];
+  const isBalanceOperation = BALANCE_TYPES.test(type) || (!symbol && !toSide(type));
+  if (!isBalanceOperation && !toSide(type)) return null;
+
+  const feeIndexes = numericIndexes.length >= MIN_TRADE_DEAL_NUMBERS + 3 ? numericIndexes.slice(-5, -2) : numericIndexes.slice(-4, -2);
+  const fees = isBalanceOperation ? 0 : feeIndexes.reduce((sum, index) => sum + (parseReportNumber(after[index]) ?? 0), 0);
+  return {
+    time: cells[timeIndex],
+    isBalanceOperation,
+    profit: parseReportNumber(after[profitIndex]) ?? 0,
+    balance: parseReportNumber(after[balanceIndex]) ?? 0,
+    fees,
+    comment: after.slice(balanceIndex + 1).filter(Boolean).join(' '),
+  };
+}
+
+const round2 = (value: number) => Math.round(value * 100) / 100;
+
+export function parseBalanceInfo(rows: string[][]): Mt5BalanceInfo {
+  const deals = rows.map(parseDealRow).filter((deal): deal is DealRow => deal !== null);
+  if (!deals.length) return { startingBalance: null, endingBalance: null, operations: [] };
+  const first = deals[0];
+  return {
+    startingBalance: round2(first.balance - first.profit - first.fees),
+    endingBalance: deals[deals.length - 1].balance,
+    operations: deals
+      .filter((deal) => deal.isBalanceOperation && deal.profit !== 0)
+      .map((deal) => ({ time: deal.time, amount: deal.profit, comment: deal.comment })),
+  };
+}
+
+export interface AccountFundingPlan {
+  initialBalance: number;
+  transfers: { occurredAt: string; type: 'deposit' | 'withdraw'; amount: number; note: string | null }[];
+}
+
+export function planAccountFunding(info: Mt5BalanceInfo, timeZone: string): AccountFundingPlan | null {
+  if (info.startingBalance === null) return null;
+  const startsFromZero = info.startingBalance <= 0;
+  const [firstOperation, ...laterOperations] = info.operations;
+  const initialBalance = startsFromZero ? Math.max(firstOperation?.amount ?? 0, 0) : info.startingBalance;
+  const transferOperations = startsFromZero ? laterOperations : info.operations;
+  return {
+    initialBalance,
+    transfers: transferOperations.map((operation) => ({
+      occurredAt: serverTimeToIso(operation.time, timeZone).slice(0, 10),
+      type: operation.amount > 0 ? 'deposit' : 'withdraw',
+      amount: Math.abs(operation.amount),
+      note: operation.comment || 'MT5',
+    })),
+  };
+}

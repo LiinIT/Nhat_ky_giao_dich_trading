@@ -45,11 +45,19 @@ function signOf(value: number): string {
   return value < 0 ? '-' : '';
 }
 
-const moneyFormatter = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const moneyFormatter = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function formatSignedMoney(value: number | null | undefined, currency = 'USD'): string {
   if (value === null || value === undefined) return '—';
   const amount = moneyFormatter.format(Math.abs(value));
   const sign = signOf(value);
-  return currency.toUpperCase() === 'USD' ? `${sign}$${amount}` : `${sign}${amount} ${currency.toUpperCase()}`;
+  return currency.toUpperCase() === 'USD' ? `${sign}${amount}$` : `${sign}${amount} ${currency.toUpperCase()}`;
+}
+
+const compactFormatter = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+
+export function formatCompactMoney(value: number, currency = 'USD'): string {
+  const amount = compactFormatter.format(Math.abs(value));
+  const sign = signOf(value);
+  return currency.toUpperCase() === 'USD' ? `${sign}${amount}$` : `${sign}${amount} ${currency.toUpperCase()}`;
 }

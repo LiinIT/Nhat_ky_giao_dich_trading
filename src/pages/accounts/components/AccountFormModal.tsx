@@ -95,7 +95,7 @@ export function AccountFormModal({ account, onClose }: AccountFormModalProps) {
         <FormField label="Đơn vị tiền" htmlFor="acc-currency">
           <input id="acc-currency" className="input uppercase" {...register('currency', { required: true })} />
         </FormField>
-        <FormField label="Vốn ban đầu" htmlFor="acc-balance">
+        <FormField label="Vốn ban đầu (bỏ trống nếu nhập báo cáo MT5)" htmlFor="acc-balance">
           <input id="acc-balance" inputMode="decimal" className="input" {...register('initial_balance')} />
         </FormField>
         <label className="col-span-2 flex items-center gap-2 text-sm">

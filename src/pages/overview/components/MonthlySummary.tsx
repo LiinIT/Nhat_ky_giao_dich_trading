@@ -2,9 +2,11 @@ import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, TrendingDown, TrendingUp } from 'lucide-react';
 import type { Trade } from '../../../types/trade';
 import { computeStats, tradesInMonth } from '../../../utils/stats';
-import { formatNumber, formatPercent, formatSigned, valueTone } from '../../../utils/format';
+import { formatNumber, formatPercent, formatSigned, formatSignedMoney, valueTone } from '../../../utils/format';
 import { Card } from '../../../components/Card';
 import { PnlCalendar } from './PnlCalendar';
+import { useAccountFilter } from '../../../hooks/accountFilter';
+import { useAccounts } from '../../../hooks/useAccounts';
 
 interface MetricProps {
   label: string;
@@ -31,6 +33,9 @@ function Metric({ label, value, tone = 'text-text', delta, deltaSuffix = '' }: M
 }
 
 export function MonthlySummary({ trades }: { trades: Trade[] }) {
+  const { selectedAccountId } = useAccountFilter();
+  const { data: accounts = [] } = useAccounts();
+  const currency = accounts.find((account) => account.id === selectedAccountId)?.currency ?? 'USD';
   const [cursor, setCursor] = useState(() => new Date());
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
@@ -57,11 +62,12 @@ export function MonthlySummary({ trades }: { trades: Trade[] }) {
         <Metric label="Số lệnh" value={String(current.totalTrades)} delta={hasPrevious ? current.totalTrades - previous.totalTrades : null} />
         <Metric label="Win rate" value={formatPercent(current.winRate)} delta={hasPrevious ? current.winRate - previous.winRate : null} deltaSuffix="%" />
         <Metric label="Tổng R" value={formatSigned(current.totalR, 'R')} tone={valueTone(current.totalR)} delta={hasPrevious ? current.totalR - previous.totalR : null} deltaSuffix="R" />
-        <Metric label="PnL" value={formatSigned(current.totalPnl)} tone={valueTone(current.totalPnl)} />
+        <Metric label="PnL" value={formatSignedMoney(current.totalPnl, currency)} tone={valueTone(current.totalPnl)} />
         <Metric label="Profit factor" value={current.profitFactor === null ? '—' : formatNumber(current.profitFactor)} />
         <Metric label="Max DD" value={formatSigned(current.maxDrawdownR, 'R')} tone={current.maxDrawdownR < 0 ? 'text-loss' : 'text-muted'} />
       </div>
-      <PnlCalendar trades={trades} year={year} month={month} />
+      <PnlCalendar trades={trades} year={year} month={month} currency={currency} />
+      <p className="mt-2 text-[10px] text-muted">Mỗi ô: R trong ngày (dòng trên) · lãi/lỗ theo tiền (dòng dưới). -R = chưa xác định được R:R; * = có lệnh chưa có R.</p>
     </Card>
   );
 }

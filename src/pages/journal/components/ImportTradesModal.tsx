@@ -5,9 +5,11 @@ import type { LoadedImportFile } from '../../../utils/importFile';
 import { Modal } from '../../../components/Modal';
 import { Combobox } from '../../../components/form/Combobox';
 import { FormField } from '../../../components/form/FormField';
-import { useAccounts } from '../../../hooks/useAccounts';
+import { useAccounts, useApplyAccountFunding } from '../../../hooks/useAccounts';
+import type { AccountFundingPlan } from '../../../utils/mt5Report';
 import { useAllTrades, useImportTrades } from '../../../hooks/useTrades';
 import { splitNewTrades } from '../../../utils/tradeDedupe';
+import { log } from '../../../lib/logger';
 import { ImportDropzone } from './ImportDropzone';
 import { Mt5ImportPreview } from './Mt5ImportPreview';
 import { JournalImportPreview } from './JournalImportPreview';
@@ -18,6 +20,8 @@ export function ImportTradesModal({ onClose }: { onClose: () => void }) {
   const { data: accounts = [] } = useAccounts();
   const { data: existingTrades = [] } = useAllTrades();
   const importTrades = useImportTrades();
+  const applyFunding = useApplyAccountFunding();
+  const [funding, setFunding] = useState<{ plan: AccountFundingPlan; overwriteInitial: boolean } | null>(null);
   const [accountId, setAccountId] = useState('');
   const [loaded, setLoaded] = useState<LoadedImportFile | null>(null);
   const [pendingTrades, setPendingTrades] = useState<TradeInput[]>([]);
@@ -31,15 +35,25 @@ export function ImportTradesModal({ onClose }: { onClose: () => void }) {
   ]
     .filter(Boolean)
     .join(', ');
-  const canImport = split.fresh.length > 0 && (!isMt5 || Boolean(accountId));
+  const hasFunding = isMt5 && funding !== null;
+  const canImport = (split.fresh.length > 0 || hasFunding) && (!isMt5 || Boolean(accountId));
+  const isSaving = importTrades.isPending || applyFunding.isPending;
 
   const handleLoaded = (file: LoadedImportFile | null) => {
     setLoaded(file);
     setPendingTrades([]);
+    setFunding(null);
   };
 
-  const handleImport = () => {
-    if (canImport) importTrades.mutate({ inputs: split.fresh, skipDuplicates: isMt5 }, { onSuccess: onClose });
+  const handleImport = async () => {
+    if (!canImport) return;
+    try {
+      if (split.fresh.length) await importTrades.mutateAsync({ inputs: split.fresh, skipDuplicates: isMt5 });
+      if (hasFunding && funding) await applyFunding.mutateAsync({ accountId, ...funding });
+      onClose();
+    } catch (error) {
+      log.w('[ImportTradesModal] import failed', error);
+    }
   };
 
   return (
@@ -48,10 +62,12 @@ export function ImportTradesModal({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <>
-          {importTrades.error && <p className="mr-auto self-center text-sm text-loss">{importTrades.error.message}</p>}
+          {(importTrades.error ?? applyFunding.error) && (
+            <p className="mr-auto self-center text-sm text-loss">{(importTrades.error ?? applyFunding.error)?.message}</p>
+          )}
           <button className="btn-ghost" onClick={onClose}>Huỷ</button>
-          <button className="btn-primary" onClick={handleImport} disabled={!canImport || importTrades.isPending}>
-            {importTrades.isPending ? 'Đang nhập...' : `Nhập ${split.fresh.length} lệnh mới`}
+          <button className="btn-primary" onClick={handleImport} disabled={!canImport || isSaving}>
+            {isSaving ? 'Đang nhập...' : `Nhập ${split.fresh.length} lệnh mới${hasFunding ? ' + cập nhật vốn' : ''}`}
           </button>
         </>
       }
@@ -76,7 +92,7 @@ export function ImportTradesModal({ onClose }: { onClose: () => void }) {
               Đã nhận diện: <b>{FORMAT_LABELS[loaded.format]}</b> · file {loaded.source} · {loaded.rows.length} dòng
             </p>
             {isMt5 ? (
-              <Mt5ImportPreview rows={loaded.rows} accountId={accountId} onTradesChange={setPendingTrades} />
+              <Mt5ImportPreview rows={loaded.rows} accountId={accountId} onTradesChange={setPendingTrades} onFundingChange={setFunding} />
             ) : (
               <JournalImportPreview rows={loaded.rows} accountId={accountId} onTradesChange={setPendingTrades} />
             )}

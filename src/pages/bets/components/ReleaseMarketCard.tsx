@@ -1,6 +1,6 @@
 import { CalendarClock, ExternalLink } from 'lucide-react';
 import type { NewsItem } from '../../../types/news';
-import { consensusAgreement } from '../../../utils/polymarketMatch';
+import { consensusAgreement, marketLean, type MarketLean } from '../../../utils/polymarketMatch';
 import { formatCountdown } from '../../../utils/newsRanking';
 import { formatDateTime, formatNumber } from '../../../utils/format';
 import { OutcomeBars } from './OutcomeBars';
@@ -12,6 +12,22 @@ const AGREEMENT_STYLES = {
   disagree: { label: 'Lệch kỳ vọng', className: 'bg-warn/15 text-warn' },
   unknown: null,
 } as const;
+
+const LEAN_STYLES: Record<MarketLean, string> = {
+  stronger: 'border-profit/40 bg-profit/10',
+  weaker: 'border-loss/40 bg-loss/10',
+  inline: 'border-border/70 bg-surface-2/40',
+};
+
+const LEAN_TEXT_TONES: Record<MarketLean, string> = { stronger: 'text-profit', weaker: 'text-loss', inline: 'text-muted' };
+
+function leanLabel(lean: MarketLean, basis: 'actual' | 'crowd' | null, currency: string | null | undefined): string | null {
+  if (!basis) return null;
+  const subject = currency ?? 'Đồng tiền';
+  const source = basis === 'actual' ? 'Thực tế' : 'Đám đông cược';
+  if (lean === 'inline') return `${source}: đúng kỳ vọng`;
+  return `${source}: ${lean === 'stronger' ? 'tốt hơn' : 'xấu hơn'} kỳ vọng → ${subject} ${lean === 'stronger' ? 'mạnh' : 'yếu'}`;
+}
 
 interface ReleaseMarketCardProps {
   market: NewsItem;
@@ -26,9 +42,11 @@ export function ReleaseMarketCard({ market, event, now }: ReleaseMarketCardProps
   const agreement = AGREEMENT_STYLES[consensusAgreement(outcomes, forecast)];
   const resolvesAt = event?.published_at ?? market.published_at;
   const isUpcoming = new Date(resolvesAt ?? 0).getTime() > now;
+  const { lean, basis } = marketLean({ eventTitle: event?.title ?? '', forecast, actual: event?.data.actual, outcomes });
+  const leanText = leanLabel(lean, basis, event?.currency);
 
   return (
-    <article className="flex flex-col rounded-2xl border border-border/70 bg-surface-2/30 p-4">
+    <article className={`flex flex-col rounded-2xl border p-4 transition-colors ${LEAN_STYLES[lean]}`}>
       <header className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <a href={market.url ?? '#'} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1.5 text-sm font-semibold hover:text-accent">
@@ -70,6 +88,9 @@ export function ReleaseMarketCard({ market, event, now }: ReleaseMarketCardProps
         </div>
       )}
 
+      {leanText && (
+        <p className={`mb-2 text-xs font-medium ${LEAN_TEXT_TONES[lean]}`}>{leanText}</p>
+      )}
       <OutcomeBars outcomes={outcomes} forecast={forecast} />
 
       <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 text-[11px] text-muted">

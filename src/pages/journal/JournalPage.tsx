@@ -10,7 +10,7 @@ import { computeStats } from '../../utils/stats';
 import { PageHeader } from '../../components/PageHeader';
 import { Card } from '../../components/Card';
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews';
-import { TRADE_COLUMNS } from './components/tradeColumns';
+import { DEFAULT_COLUMN_IDS, TRADE_COLUMNS } from './components/tradeColumns';
 import { TradeTable } from './components/TradeTable';
 import { TradeFilters, EMPTY_FILTERS, type TradeFilterValues } from './components/TradeFilters';
 import { filterTrades } from './components/filterTrades';
@@ -25,8 +25,7 @@ import { ImportTradesModal } from './components/ImportTradesModal';
 import { DedupeModal } from './components/DedupeModal';
 
 const PAGE_SIZE = 50;
-const COLUMN_STORAGE_KEY = 'journal-columns';
-const DEFAULT_COLUMN_IDS = TRADE_COLUMNS.filter((column) => column.defaultVisible).map((column) => column.id);
+const COLUMN_STORAGE_KEY = 'journal-columns-v2';
 
 type ModalState =
   | { kind: 'none' }

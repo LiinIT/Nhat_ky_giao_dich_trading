@@ -9,16 +9,17 @@ interface TradeOutcomeProps {
 
 export function TradeOutcome({ trade, className = 'font-medium' }: TradeOutcomeProps) {
   const { data: accounts = [] } = useAccounts();
+  const hasR = trade.rr_achieved !== null;
+  const rLabel = hasR ? formatSigned(trade.rr_achieved, 'R') : '-R';
 
-  if (trade.rr_achieved !== null) {
-    return <span className={`${className} ${valueTone(trade.rr_achieved)}`}>{formatSigned(trade.rr_achieved, 'R')}</span>;
+  if (trade.pnl === null) {
+    return hasR ? <span className={`${className} ${valueTone(trade.rr_achieved)}`}>{rLabel}</span> : <span className="text-muted">—</span>;
   }
-  if (trade.pnl === null) return <span className="text-muted">—</span>;
 
   const currency = accounts.find((account) => account.id === trade.account_id)?.currency ?? 'USD';
   return (
-    <span className={`${className} ${valueTone(trade.pnl)}`} title="Chưa tính được R — hiển thị lãi/lỗ theo tiền">
-      {formatSignedMoney(trade.pnl, currency)}
+    <span className={`${className} whitespace-nowrap ${valueTone(trade.pnl)}`} title={hasR ? undefined : 'Chưa xác định được R:R'}>
+      {formatSignedMoney(trade.pnl, currency)} <span className={hasR ? 'opacity-80' : 'text-warn'}>({rLabel})</span>
     </span>
   );
 }
