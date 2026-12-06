@@ -1,4 +1,5 @@
 import { EMOTION_TAGS, VENT_MAX_EMOTIONS } from '../../../constants/vent';
+import { displayValue } from '../../../i18n/valueLabels';
 
 export function EmotionTagPicker({ value, onChange }: { value: string[]; onChange: (tags: string[]) => void }) {
   const isFull = value.length >= VENT_MAX_EMOTIONS;
@@ -17,7 +18,7 @@ export function EmotionTagPicker({ value, onChange }: { value: string[]; onChang
             onClick={() => toggle(tag)}
             className={`rounded-full px-2.5 py-0.5 text-xs ring-1 transition-colors disabled:opacity-40 ${isActive ? 'bg-tertiary/20 text-text ring-tertiary' : 'text-muted ring-border/50 hover:text-text'}`}
           >
-            {tag}
+            {displayValue(tag)}
           </button>
         );
       })}

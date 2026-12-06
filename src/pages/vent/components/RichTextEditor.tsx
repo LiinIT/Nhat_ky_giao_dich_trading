@@ -5,6 +5,7 @@ import { insertText, stripRichText, wrapSelection, type TextEdit } from '../../.
 import { EmojiPanel } from './EmojiPanel';
 import { RichText } from './RichText';
 import { RichTextToolbar } from './RichTextToolbar';
+import { i18n } from '../../../i18n';
 
 interface RichTextEditorProps {
   value: string;
@@ -54,16 +55,16 @@ export function RichTextEditor({ value, placeholder, onChange }: RichTextEditorP
         placeholder={placeholder}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        aria-label="Nội dung trải lòng"
+        aria-label={i18n.t('social.ventContent')}
       />
       {hasFormatting && (
         <div className="rounded-2xl bg-surface-2/60 p-3 ring-1 ring-border/50">
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted">Xem trước</p>
+          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted">{i18n.t('social.preview')}</p>
           <RichText content={value} />
         </div>
       )}
       <p className="flex justify-between gap-2 text-[11px] text-muted">
-        <span>Bôi đen chữ rồi bấm màu hoặc B / I để định dạng.</span>
+        <span>{i18n.t('social.selectTextThenClick')}</span>
         <span className="tabular-nums">
           {value.length}/{VENT_MAX_LENGTH}
         </span>

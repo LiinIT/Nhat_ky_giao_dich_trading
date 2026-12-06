@@ -6,6 +6,7 @@ import { BanForm } from './components/BanForm';
 import { BansTable } from './components/BansTable';
 import { SecurityEventsCard } from './components/SecurityEventsCard';
 import { VentBlocklistCard } from './components/VentBlocklistCard';
+import { i18n } from '../../i18n';
 
 export function AdminPage() {
   const { data: access, isLoading } = useAccessStatus();
@@ -14,7 +15,7 @@ export function AdminPage() {
 
   return (
     <>
-      <PageHeader title="Quản trị" subtitle="Ban / gỡ ban theo IP hoặc tài khoản, lịch sử và nhật ký bảo mật" />
+      <PageHeader title={i18n.t('social.admin')} subtitle={i18n.t('social.banUnbanIpAccount')} />
       <div className="grid items-start gap-4 xl:grid-cols-[1fr_2fr]">
         <BanForm />
         <BansTable />

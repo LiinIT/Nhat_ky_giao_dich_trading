@@ -1,6 +1,8 @@
 import { EmptyState, ErrorState, LoadingState } from '../../../components/StateViews';
 import { useVentFeed } from '../../../hooks/useVent';
 import { VentPostCard } from './VentPostCard';
+import { i18n } from '../../../i18n';
+import { displayValue } from '../../../i18n/valueLabels';
 
 export function VentFeed({ emotion, canModerate }: { emotion: string | null; canModerate: boolean }) {
   const { data, isLoading, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useVentFeed(emotion);
@@ -8,7 +10,7 @@ export function VentFeed({ emotion, canModerate }: { emotion: string | null; can
 
   if (isLoading) return <LoadingState />;
   if (error) return <ErrorState error={error} onRetry={() => refetch()} />;
-  if (!posts.length) return <EmptyState message={emotion ? `Chưa có bài nào gắn cảm xúc "${emotion}".` : 'Chưa có ai trải lòng. Bạn có thể là người đầu tiên.'} />;
+  if (!posts.length) return <EmptyState message={emotion ? i18n.t('social.noPostsTaggedYet', { emotion: displayValue(emotion) }) : i18n.t('social.nobodyHasVentedYet')} />;
 
   return (
     <div className="space-y-3">
@@ -18,7 +20,7 @@ export function VentFeed({ emotion, canModerate }: { emotion: string | null; can
       {hasNextPage && (
         <div className="flex justify-center">
           <button type="button" className="btn-ghost" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>
-            {isFetchingNextPage ? 'Đang tải…' : 'Xem thêm'}
+            {isFetchingNextPage ? i18n.t('social.loading') : i18n.t('social.loadMore')}
           </button>
         </div>
       )}

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { ENTRY_FACTOR_GROUPS } from '../constants/entryFactorGroups';
 import { DEFAULT_OPTIONS } from '../constants/options';
+import { EMOTION_TAGS } from '../constants/vent';
 import { CUSTOM_PATTERN_GROUP, PATTERN_GROUPS } from '../constants/volatilityPatterns';
 import { i18n } from '.';
 import { displayValue, hasEnglishLabel } from './valueLabels';
@@ -24,6 +25,7 @@ describe('displayValue', () => {
       ...DEFAULT_OPTIONS.psychology,
       ...PATTERN_GROUPS.flatMap((group) => [group.label, ...group.patterns]),
       CUSTOM_PATTERN_GROUP,
+      ...EMOTION_TAGS,
     ];
     expect(builtIn.filter((value) => VIETNAMESE_LETTERS.test(value) && !hasEnglishLabel(value))).toEqual([]);
   });

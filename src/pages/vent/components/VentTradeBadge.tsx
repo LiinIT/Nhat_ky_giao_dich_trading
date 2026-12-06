@@ -3,6 +3,7 @@ import { SIDE_LABELS } from '../../../constants/options';
 import { resultLabel } from '../../../i18n/labels';
 import type { VentPost } from '../../../types/vent';
 import { formatDate, formatSigned, valueTone } from '../../../utils/format';
+import { i18n } from '../../../i18n';
 
 export function VentTradeBadge({ post }: { post: VentPost }) {
   if (post.trade_asset && post.trade_side && post.trade_result) {
@@ -20,7 +21,7 @@ export function VentTradeBadge({ post }: { post: VentPost }) {
   if (!post.trade_date) return null;
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-3 px-2.5 py-0.5 text-[11px] text-muted">
-      <CalendarDays className="h-3 w-3" /> Ngày giao dịch {formatDate(post.trade_date)}
+      <CalendarDays className="h-3 w-3" /> {i18n.t('social.tradingDay', { tradeDate: formatDate(post.trade_date) })}
     </span>
   );
 }

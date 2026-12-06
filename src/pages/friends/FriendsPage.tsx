@@ -10,6 +10,7 @@ import { FriendList } from './components/FriendList';
 import { FriendRequests } from './components/FriendRequests';
 import { Leaderboard } from './components/Leaderboard';
 import { FriendJournalModal } from './components/FriendJournalModal';
+import { i18n } from '../../i18n';
 
 type Tab = 'search' | 'friends' | 'requests' | 'leaderboard';
 
@@ -21,15 +22,15 @@ export function FriendsPage() {
   const friendCount = friendships.filter((item) => item.status === 'accepted').length;
 
   const tabs: PillTab<Tab>[] = [
-    { value: 'search', label: 'Tìm kiếm' },
-    { value: 'friends', label: 'Bạn bè', badge: friendCount },
-    { value: 'requests', label: 'Lời mời', badge: incomingCount },
-    { value: 'leaderboard', label: 'Xếp hạng' },
+    { value: 'search', label: i18n.t('social.search') },
+    { value: 'friends', label: i18n.t('social.friends'), badge: friendCount },
+    { value: 'requests', label: i18n.t('social.requests'), badge: incomingCount },
+    { value: 'leaderboard', label: i18n.t('social.leaderboard') },
   ];
 
   return (
     <>
-      <PageHeader title="Bạn bè" subtitle="Tìm bạn theo @username, kết bạn, xem nhật ký (chỉ đọc) và so tài hàng tháng" />
+      <PageHeader title={i18n.t('social.friends')} subtitle={i18n.t('social.findFriendsUsernameConnect')} />
       <div className="mb-4">
         <PillTabs tabs={tabs} value={tab} onChange={setTab} layoutId="friends-tab" />
       </div>

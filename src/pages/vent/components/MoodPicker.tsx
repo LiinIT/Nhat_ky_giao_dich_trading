@@ -1,9 +1,10 @@
 import { MOODS } from '../../../constants/vent';
 import type { Mood } from '../../../types/vent';
+import { i18n } from '../../../i18n';
 
 export function MoodPicker({ value, onChange }: { value: Mood | null; onChange: (mood: Mood) => void }) {
   return (
-    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Tâm trạng">
+    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={i18n.t('social.mood')}>
       {MOODS.map((mood) => {
         const isActive = value === mood.value;
         return (

@@ -11,12 +11,13 @@ import { computeStats } from '../../../utils/stats';
 import { disciplineScore } from '../../../utils/discipline';
 import { personLabel, sharedToTrade } from '../../../utils/sharedTrades';
 import { formatPercent, formatSigned, valueTone } from '../../../utils/format';
+import { i18n } from '../../../i18n';
 
 type Metric = 'totalR' | 'winRate' | 'discipline';
 const METRICS: { value: Metric; label: string }[] = [
-  { value: 'totalR', label: 'Tổng R' },
+  { value: 'totalR', label: i18n.t('social.totalR') },
   { value: 'winRate', label: 'Win rate' },
-  { value: 'discipline', label: 'Kỷ luật' },
+  { value: 'discipline', label: i18n.t('social.discipline') },
 ];
 const MEDAL_COLORS = ['text-warn', 'text-muted', 'text-tertiary'];
 const LEADERBOARD_LIMIT = 2000;
@@ -34,8 +35,9 @@ export function Leaderboard({ friendships }: { friendships: FriendshipRow[] }) {
   const { data: shared = [], isLoading, error, refetch } = useSharedTrades(ownerIds, monthStart, LEADERBOARD_LIMIT);
 
   const rows = useMemo(() => {
+    const myName = profile?.display_name ?? i18n.t('social.you');
     const people = [
-      { id: user.id, label: `${profile?.display_name ?? 'Bạn'} (bạn)`, isMe: true },
+      { id: user.id, label: i18n.t('social.you2', { myName }), isMe: true },
       ...sharing.map((item) => ({ id: item.other_id, label: personLabel(item), isMe: false })),
     ];
     return people
@@ -49,7 +51,7 @@ export function Leaderboard({ friendships }: { friendships: FriendshipRow[] }) {
 
   return (
     <Card
-      title={`Bảng xếp hạng tháng ${new Date().getMonth() + 1}`}
+      title={i18n.t('social.leaderboardMonth', { getMonth: new Date().getMonth() + 1 })}
       actions={
         <div className="inline-flex rounded-full bg-surface-2 p-1">
           {METRICS.map((item) => (
@@ -68,7 +70,7 @@ export function Leaderboard({ friendships }: { friendships: FriendshipRow[] }) {
     >
       {isLoading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={refetch} />}
-      {!isLoading && !error && rows.length <= 1 && <EmptyState message="Kết bạn để so tài cùng nhau. Chỉ bạn bè bật chia sẻ mới xuất hiện." />}
+      {!isLoading && !error && rows.length <= 1 && <EmptyState message={i18n.t('social.addFriendsCompeteTogether')} />}
       {rows.length > 1 && (
         <ol className="space-y-2">
           {rows.map((row, index) => (
@@ -81,7 +83,7 @@ export function Leaderboard({ friendships }: { friendships: FriendshipRow[] }) {
                 {index < 3 ? <Medal className={`h-5 w-5 ${MEDAL_COLORS[index]}`} /> : index + 1}
               </span>
               <span className="truncate font-medium">{row.label}</span>
-              <span className="hidden text-right text-xs text-muted sm:block">{row.trades} lệnh</span>
+              <span className="hidden text-right text-xs text-muted sm:block">{i18n.t('social.trades2', { trades: row.trades })}</span>
               <span className={`text-right font-semibold tabular-nums ${valueTone(row.totalR)}`}>{formatSigned(row.totalR, 'R')}</span>
               <span className="hidden text-right tabular-nums sm:block">{formatPercent(row.winRate)}</span>
               <span className="text-right tabular-nums">{row.discipline}<span className="text-[10px] text-muted">/100</span></span>
@@ -89,7 +91,7 @@ export function Leaderboard({ friendships }: { friendships: FriendshipRow[] }) {
           ))}
         </ol>
       )}
-      <p className="mt-3 text-[11px] text-muted">Tính trên lệnh đã đóng từ đầu tháng. Không dùng số tiền để xếp hạng.</p>
+      <p className="mt-3 text-[11px] text-muted">{i18n.t('social.basedTradesClosedSince')}</p>
     </Card>
   );
 }

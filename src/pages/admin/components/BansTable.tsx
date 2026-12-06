@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../../components/StateV
 import { useBans } from '../../../hooks/useSecurity';
 import { formatDateTime } from '../../../utils/format';
 import { UnbanModal } from './UnbanModal';
+import { i18n } from '../../../i18n';
 
 type View = 'active' | 'history';
 
@@ -14,9 +15,9 @@ function isActive(ban: Ban, now: number): boolean {
 }
 
 function statusOf(ban: Ban, now: number): { label: string; className: string } {
-  if (ban.revoked_at) return { label: 'Đã gỡ', className: 'bg-profit/15 text-profit' };
-  if (!isActive(ban, now)) return { label: 'Hết hạn', className: 'bg-surface-3 text-muted' };
-  return { label: 'Đang hiệu lực', className: 'bg-loss/15 text-loss' };
+  if (ban.revoked_at) return { label: i18n.t('social.revoked'), className: 'bg-profit/15 text-profit' };
+  if (!isActive(ban, now)) return { label: i18n.t('social.expired'), className: 'bg-surface-3 text-muted' };
+  return { label: i18n.t('social.active'), className: 'bg-loss/15 text-loss' };
 }
 
 export function BansTable() {
@@ -28,7 +29,7 @@ export function BansTable() {
 
   return (
     <Card
-      title="Danh sách ban"
+      title={i18n.t('social.banList')}
       actions={
         <div className="inline-flex rounded-full bg-surface-2 p-1">
           {(['active', 'history'] as View[]).map((item) => (
@@ -39,7 +40,7 @@ export function BansTable() {
               className={`relative rounded-full px-3 py-1 text-xs transition-colors ${view === item ? 'text-on-accent' : 'text-muted hover:text-text'}`}
             >
               {view === item && <motion.span layoutId="bans-view" className="absolute inset-0 rounded-full bg-accent" />}
-              <span className="relative">{item === 'active' ? 'Đang hiệu lực' : 'Lịch sử'}</span>
+              <span className="relative">{item === 'active' ? i18n.t('social.active') : i18n.t('social.history')}</span>
             </button>
           ))}
         </div>
@@ -47,17 +48,17 @@ export function BansTable() {
     >
       {isLoading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={refetch} />}
-      {!isLoading && !error && rows.length === 0 && <EmptyState message={view === 'active' ? 'Không có ban nào đang hiệu lực.' : 'Chưa có lịch sử ban.'} />}
+      {!isLoading && !error && rows.length === 0 && <EmptyState message={view === 'active' ? i18n.t('social.noActiveBans') : i18n.t('social.noBanHistoryYet')} />}
       {rows.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-muted">
               <tr className="border-b border-border">
-                <th className="py-2 pr-3 font-medium">Đối tượng</th>
-                <th className="py-2 pr-3 font-medium">Lý do</th>
-                <th className="py-2 pr-3 font-medium">Nguồn</th>
-                <th className="py-2 pr-3 font-medium">Thời gian</th>
-                <th className="py-2 pr-3 font-medium">Trạng thái</th>
+                <th className="py-2 pr-3 font-medium">{i18n.t('social.target')}</th>
+                <th className="py-2 pr-3 font-medium">{i18n.t('social.reason')}</th>
+                <th className="py-2 pr-3 font-medium">{i18n.t('social.source')}</th>
+                <th className="py-2 pr-3 font-medium">{i18n.t('social.time')}</th>
+                <th className="py-2 pr-3 font-medium">{i18n.t('social.status')}</th>
                 <th className="py-2" />
               </tr>
             </thead>
@@ -68,24 +69,24 @@ export function BansTable() {
                   <tr key={ban.id} className="border-b border-border/50 align-top">
                     <td className="py-2 pr-3">
                       <p className="font-medium">{ban.target_type === 'ip' ? ban.ip : ban.user_email}</p>
-                      <p className="text-[11px] text-muted">{ban.target_type === 'ip' ? 'IP' : 'Tài khoản'}</p>
+                      <p className="text-[11px] text-muted">{ban.target_type === 'ip' ? 'IP' : i18n.t('social.account')}</p>
                     </td>
                     <td className="max-w-[260px] py-2 pr-3">
                       <p>{ban.reason}</p>
-                      {ban.revoke_reason && <p className="mt-1 text-[11px] text-profit">Gỡ: {ban.revoke_reason}</p>}
+                      {ban.revoke_reason && <p className="mt-1 text-[11px] text-profit">{i18n.t('social.revoked2', { revokeReason: ban.revoke_reason })}</p>}
                     </td>
-                    <td className="py-2 pr-3 text-xs">{ban.source === 'auto' ? 'Tự động' : 'Admin'}</td>
+                    <td className="py-2 pr-3 text-xs">{ban.source === 'auto' ? i18n.t('social.automatic') : 'Admin'}</td>
                     <td className="whitespace-nowrap py-2 pr-3 text-xs text-muted">
-                      <p>Từ {formatDateTime(ban.created_at)}</p>
-                      <p>{ban.expires_at ? `Đến ${formatDateTime(ban.expires_at)}` : 'Vĩnh viễn'}</p>
-                      {ban.revoked_at && <p className="text-profit">Gỡ {formatDateTime(ban.revoked_at)}</p>}
+                      <p>{i18n.t('social.from', { createdAt: formatDateTime(ban.created_at) })}</p>
+                      <p>{ban.expires_at ? i18n.t('social.until', { expiresAt: formatDateTime(ban.expires_at) }) : i18n.t('social.permanent')}</p>
+                      {ban.revoked_at && <p className="text-profit">{i18n.t('social.revoked3', { revokedAt: formatDateTime(ban.revoked_at) })}</p>}
                     </td>
                     <td className="py-2 pr-3">
                       <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${status.className}`}>{status.label}</span>
                     </td>
                     <td className="py-2 text-right">
                       {isActive(ban, now) && (
-                        <button className="text-xs text-accent hover:underline" onClick={() => setUnbanning(ban)}>Gỡ ban</button>
+                        <button className="text-xs text-accent hover:underline" onClick={() => setUnbanning(ban)}>{i18n.t('social.unban')}</button>
                       )}
                     </td>
                   </tr>

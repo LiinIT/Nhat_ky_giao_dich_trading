@@ -6,6 +6,8 @@ import type { VentPost } from '../../../types/vent';
 import { formatDateTime } from '../../../utils/format';
 import { RichText } from './RichText';
 import { VentTradeBadge } from './VentTradeBadge';
+import { i18n } from '../../../i18n';
+import { displayValue } from '../../../i18n/valueLabels';
 
 export function VentPostCard({ post, canModerate }: { post: VentPost; canModerate: boolean }) {
   const deletePost = useDeleteVentPost();
@@ -23,9 +25,9 @@ export function VentPostCard({ post, canModerate }: { post: VentPost; canModerat
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold">
             <AuthorIcon className="h-3.5 w-3.5 text-muted" />
-            {post.is_anonymous ? 'Ẩn danh' : post.author_name}
+            {post.is_anonymous ? i18n.t('social.anonymous') : post.author_name}
             {post.is_anonymous && post.author_name && <span className="text-xs font-normal text-muted">({post.author_name})</span>}
-            {post.is_mine && <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-medium text-accent">Của bạn</span>}
+            {post.is_mine && <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-medium text-accent">{i18n.t('social.yours')}</span>}
           </p>
           <p className="text-xs text-muted">{formatDateTime(post.created_at)}</p>
         </div>
@@ -36,9 +38,9 @@ export function VentPostCard({ post, canModerate }: { post: VentPost; canModerat
             disabled={deletePost.isPending}
             onClick={() => (isConfirming ? deletePost.mutate(post.id) : setIsConfirming(true))}
             onBlur={() => setIsConfirming(false)}
-            aria-label="Xoá bài"
+            aria-label={i18n.t('social.deletePost')}
           >
-            {isConfirming ? 'Bấm lần nữa để xoá' : <Trash2 className="h-3.5 w-3.5" />}
+            {isConfirming ? i18n.t('social.clickAgainDelete') : <Trash2 className="h-3.5 w-3.5" />}
           </button>
         )}
       </header>
@@ -47,7 +49,7 @@ export function VentPostCard({ post, canModerate }: { post: VentPost; canModerat
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {post.emotions.map((emotion) => (
             <span key={emotion} className="rounded-full bg-tertiary/15 px-2 py-0.5 text-[11px]">
-              {emotion}
+              {displayValue(emotion)}
             </span>
           ))}
           <VentTradeBadge post={post} />

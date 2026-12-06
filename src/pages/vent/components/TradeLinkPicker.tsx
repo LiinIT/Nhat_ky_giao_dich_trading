@@ -3,6 +3,7 @@ import { resultLabel } from '../../../i18n/labels';
 import { VENT_TRADE_CHOICES } from '../../../constants/vent';
 import type { Trade } from '../../../types/trade';
 import { formatDate } from '../../../utils/format';
+import { i18n } from '../../../i18n';
 
 export interface TradeLink {
   tradeId: string | null;
@@ -22,11 +23,11 @@ export function TradeLinkPicker({ trades, value, onChange }: TradeLinkPickerProp
     <div className="grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <select
         className="input"
-        aria-label="Gắn lệnh"
+        aria-label={i18n.t('social.linkTrade')}
         value={value.tradeId ?? ''}
         onChange={(event) => onChange({ tradeId: event.target.value || null, tradeDate: null })}
       >
-        <option value="">Không gắn lệnh</option>
+        <option value="">{i18n.t('social.noLinkedTrade')}</option>
         {recentTrades.map((trade) => (
           <option key={trade.id} value={trade.id}>
             {formatDate(trade.traded_at)} · {trade.asset} {SIDE_LABELS[trade.side]} · {resultLabel(trade.result)}
@@ -36,8 +37,8 @@ export function TradeLinkPicker({ trades, value, onChange }: TradeLinkPickerProp
       <input
         type="date"
         className="input"
-        aria-label="Hoặc gắn ngày giao dịch"
-        title="Hoặc gắn ngày giao dịch"
+        aria-label={i18n.t('social.linkTradingDay')}
+        title={i18n.t('social.linkTradingDay')}
         disabled={Boolean(value.tradeId)}
         value={value.tradeDate ?? ''}
         onChange={(event) => onChange({ tradeId: null, tradeDate: event.target.value || null })}

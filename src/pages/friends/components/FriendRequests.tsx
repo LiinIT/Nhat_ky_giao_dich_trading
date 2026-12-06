@@ -6,6 +6,7 @@ import { useRemoveFriend, useRespondFriendRequest } from '../../../hooks/useFrie
 import { personLabel } from '../../../utils/sharedTrades';
 import { formatDateTime } from '../../../utils/format';
 import { PersonAvatar } from './PersonAvatar';
+import { i18n } from '../../../i18n';
 
 export function FriendRequests({ friendships }: { friendships: FriendshipRow[] }) {
   const respond = useRespondFriendRequest();
@@ -26,29 +27,29 @@ export function FriendRequests({ friendships }: { friendships: FriendshipRow[] }
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Card title={`Lời mời đến (${incoming.length})`}>
+      <Card title={i18n.t('social.incomingRequests', { count: incoming.length })}>
         {incoming.length === 0 ? (
-          <EmptyState message="Không có lời mời nào." />
+          <EmptyState message={i18n.t('social.noRequests')} />
         ) : (
           <ul className="space-y-2">
             {incoming.map((item) =>
               row(
                 item,
                 <>
-                  <button className="btn-primary px-3 py-1 text-xs" onClick={() => respond.mutate({ id: item.friendship_id, accept: true })}>Chấp nhận</button>
-                  <button className="btn-ghost px-3 py-1 text-xs" onClick={() => respond.mutate({ id: item.friendship_id, accept: false })}>Từ chối</button>
+                  <button className="btn-primary px-3 py-1 text-xs" onClick={() => respond.mutate({ id: item.friendship_id, accept: true })}>{i18n.t('social.accept')}</button>
+                  <button className="btn-ghost px-3 py-1 text-xs" onClick={() => respond.mutate({ id: item.friendship_id, accept: false })}>{i18n.t('social.decline')}</button>
                 </>,
               ),
             )}
           </ul>
         )}
       </Card>
-      <Card title={`Đã gửi (${outgoing.length})`}>
+      <Card title={i18n.t('social.sent', { count: outgoing.length })}>
         {outgoing.length === 0 ? (
-          <EmptyState message="Chưa gửi lời mời nào." />
+          <EmptyState message={i18n.t('social.noRequestsSent')} />
         ) : (
           <ul className="space-y-2">
-            {outgoing.map((item) => row(item, <button className="btn-ghost px-3 py-1 text-xs" onClick={() => remove.mutate(item.other_id)}>Huỷ</button>))}
+            {outgoing.map((item) => row(item, <button className="btn-ghost px-3 py-1 text-xs" onClick={() => remove.mutate(item.other_id)}>{i18n.t('social.cancel')}</button>))}
           </ul>
         )}
       </Card>

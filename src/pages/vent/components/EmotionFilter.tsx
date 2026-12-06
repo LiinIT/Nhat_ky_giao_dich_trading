@@ -1,4 +1,6 @@
 import { EMOTION_TAGS } from '../../../constants/vent';
+import { i18n } from '../../../i18n';
+import { displayValue } from '../../../i18n/valueLabels';
 
 export function EmotionFilter({ value, onChange }: { value: string | null; onChange: (emotion: string | null) => void }) {
   const chip = (label: string, emotion: string | null) => {
@@ -18,8 +20,8 @@ export function EmotionFilter({ value, onChange }: { value: string | null; onCha
 
   return (
     <div className="flex gap-1.5 overflow-x-auto pb-1">
-      {chip('Tất cả', null)}
-      {EMOTION_TAGS.map((tag) => chip(tag, tag))}
+      {chip(i18n.t('social.all'), null)}
+      {EMOTION_TAGS.map((tag) => chip(displayValue(tag), tag))}
     </div>
   );
 }

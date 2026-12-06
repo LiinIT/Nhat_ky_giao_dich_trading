@@ -5,12 +5,13 @@ import { Combobox } from '../../../components/form/Combobox';
 import { EmptyState, ErrorState, LoadingState } from '../../../components/StateViews';
 import { useSecurityEvents } from '../../../hooks/useSecurity';
 import { formatDateTime } from '../../../utils/format';
+import { i18n } from '../../../i18n';
 
 const KIND_LABELS: Record<SecurityEvent['kind'], { label: string; className: string }> = {
-  rate_limit: { label: 'Vượt giới hạn ghi', className: 'bg-warn/15 text-warn' },
-  failed_login: { label: 'Đăng nhập sai', className: 'bg-tertiary/15 text-tertiary' },
-  auto_ban: { label: 'Tự động ban', className: 'bg-loss/15 text-loss' },
-  blocked_request: { label: 'Bị chặn', className: 'bg-surface-3 text-muted' },
+  rate_limit: { label: i18n.t('social.writeLimitExceeded'), className: 'bg-warn/15 text-warn' },
+  failed_login: { label: i18n.t('social.failedSign'), className: 'bg-tertiary/15 text-tertiary' },
+  auto_ban: { label: i18n.t('social.autoBan'), className: 'bg-loss/15 text-loss' },
+  blocked_request: { label: i18n.t('social.blocked'), className: 'bg-surface-3 text-muted' },
 };
 const KIND_OPTIONS = Object.entries(KIND_LABELS).map(([value, { label }]) => ({ value, label }));
 
@@ -27,16 +28,16 @@ export function SecurityEventsCard() {
 
   return (
     <Card
-      title="Nhật ký sự kiện bảo mật"
+      title={i18n.t('social.securityEventLog')}
       actions={
         <div className="w-44">
-          <Combobox value={kind} onChange={setKind} options={KIND_OPTIONS} placeholder="Mọi loại" />
+          <Combobox value={kind} onChange={setKind} options={KIND_OPTIONS} placeholder={i18n.t('social.allTypes')} />
         </div>
       }
     >
       {isLoading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={refetch} />}
-      {!isLoading && !error && rows.length === 0 && <EmptyState message="Chưa có sự kiện." />}
+      {!isLoading && !error && rows.length === 0 && <EmptyState message={i18n.t('social.noEventsYet')} />}
       <ul className="max-h-[420px] divide-y divide-border/50 overflow-y-auto text-sm">
         {rows.map((event) => (
           <li key={event.id} className="flex flex-wrap items-center gap-2 py-2">

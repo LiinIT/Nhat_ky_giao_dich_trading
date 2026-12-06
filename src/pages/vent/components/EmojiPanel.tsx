@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { EMOJI_GROUPS } from '../../../constants/vent';
+import { i18n } from '../../../i18n';
 
 export function EmojiPanel({ onPick }: { onPick: (emoji: string) => void }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -7,7 +8,7 @@ export function EmojiPanel({ onPick }: { onPick: (emoji: string) => void }) {
 
   return (
     <div className="rounded-2xl bg-surface-2 p-2 ring-1 ring-border/50">
-      <div className="mb-1.5 flex gap-1 overflow-x-auto border-b border-border/50 pb-1.5" role="tablist" aria-label="Bộ emoji">
+      <div className="mb-1.5 flex gap-1 overflow-x-auto border-b border-border/50 pb-1.5" role="tablist" aria-label={i18n.t('social.emojiSet')}>
         {EMOJI_GROUPS.map((item, index) => (
           <button
             key={item.label}
@@ -32,7 +33,7 @@ export function EmojiPanel({ onPick }: { onPick: (emoji: string) => void }) {
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onPick(emoji)}
             className="rounded-lg p-1 text-xl leading-none transition-transform hover:scale-125 hover:bg-surface-3"
-            aria-label={`Chèn ${emoji}`}
+            aria-label={i18n.t('social.insert', { emoji })}
           >
             {emoji}
           </button>

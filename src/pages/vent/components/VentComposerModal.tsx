@@ -12,6 +12,7 @@ import { MoodPicker } from './MoodPicker';
 import { RichTextEditor } from './RichTextEditor';
 import { TradeLinkPicker } from './TradeLinkPicker';
 import { WritingPromptHint } from './WritingPromptHint';
+import { i18n } from '../../../i18n';
 
 const FORM_ID = 'vent-composer-form';
 
@@ -48,26 +49,26 @@ export function VentComposerModal({ draft, onChange, onPosted, onClose }: VentCo
     <div className="flex w-full flex-wrap items-center justify-between gap-3">
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={draft.isAnonymous} onChange={(event) => onChange({ isAnonymous: event.target.checked })} />
-        Đăng ẩn danh
+        {i18n.t('social.postAnonymously')}
       </label>
       <button type="submit" form={FORM_ID} className="btn-primary inline-flex items-center gap-1.5" disabled={!canSubmit}>
-        <Send className="h-4 w-4" /> {createPost.isPending ? 'Đang đăng…' : 'Đăng'}
+        <Send className="h-4 w-4" /> {createPost.isPending ? i18n.t('social.posting') : i18n.t('social.post')}
       </button>
     </div>
   );
 
   return (
-    <Modal title="Viết ra điều bạn đang nghĩ" onClose={onClose} footer={footer} wide>
+    <Modal title={i18n.t('social.writeWhatMind')} onClose={onClose} footer={footer} wide>
       <form id={FORM_ID} onSubmit={submit} className="space-y-4">
         <WritingPromptHint prompt={WRITING_PROMPTS[promptIndex]} onNext={() => setPromptIndex((index) => (index + 1) % WRITING_PROMPTS.length)} />
         <RichTextEditor value={draft.content} placeholder={WRITING_PROMPTS[promptIndex]} onChange={(content) => onChange({ content })} />
-        <ComposerField label="Tâm trạng lúc này">
+        <ComposerField label={i18n.t('social.moodRightNow')}>
           <MoodPicker value={draft.mood} onChange={(mood) => onChange({ mood })} />
         </ComposerField>
-        <ComposerField label="Cảm xúc (tuỳ chọn)">
+        <ComposerField label={i18n.t('social.emotionsOptional')}>
           <EmotionTagPicker value={draft.emotions} onChange={(emotions) => onChange({ emotions })} />
         </ComposerField>
-        <ComposerField label="Gắn với lệnh hoặc ngày giao dịch (tuỳ chọn)">
+        <ComposerField label={i18n.t('social.linkTradeTradingDay')}>
           <TradeLinkPicker
             trades={trades}
             value={{ tradeId: draft.tradeId, tradeDate: draft.tradeDate }}

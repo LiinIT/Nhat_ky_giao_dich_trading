@@ -1,3 +1,4 @@
+import { social } from './social';
 import { news } from './news';
 import { accounts } from './accounts';
 import { diagnostics } from './diagnostics';
@@ -269,5 +270,6 @@ export const common: Translation<typeof vi> = {
   diagnostics,
   accounts,
   news,
+  social,
   captchaLoadFailed: 'Could not load the captcha',
 };

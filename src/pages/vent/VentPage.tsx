@@ -10,6 +10,7 @@ import { VentComposerModal } from './components/VentComposerModal';
 import { VentCreateBar } from './components/VentCreateBar';
 import { VentFeed } from './components/VentFeed';
 import { VentNotice } from './components/VentNotice';
+import { i18n } from '../../i18n';
 
 export function VentPage() {
   const { data: access } = useAccessStatus();
@@ -29,7 +30,7 @@ export function VentPage() {
 
   return (
     <>
-      <PageHeader title="Góc trải lòng" subtitle="Thắng hay thua, viết ra cho nhẹ lòng. Mọi người cùng đọc, cùng hiểu nhau hơn." />
+      <PageHeader title={i18n.t('social.ventCorner')} subtitle={i18n.t('social.winLoseWriteDown')} />
       <VentAbout />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-3">

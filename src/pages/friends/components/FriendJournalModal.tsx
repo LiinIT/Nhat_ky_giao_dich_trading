@@ -10,6 +10,8 @@ import { computeStats } from '../../../utils/stats';
 import { disciplineScore } from '../../../utils/discipline';
 import { personLabel, sharedToTrade } from '../../../utils/sharedTrades';
 import { formatDateTime, formatPercent, formatPrice, formatSigned, valueTone } from '../../../utils/format';
+import { i18n } from '../../../i18n';
+import { displayValue } from '../../../i18n/valueLabels';
 
 const JOURNAL_LIMIT = 200;
 
@@ -22,17 +24,17 @@ export function FriendJournalModal({ friend, onClose }: { friend: FriendshipRow;
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
-    <Modal wide title={`Nhật ký của ${personLabel(friend)}`} onClose={onClose}>
+    <Modal wide title={i18n.t('social.sJournal', { friend: personLabel(friend) })} onClose={onClose}>
       {isLoading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {!isLoading && !error && (
         <>
           <div className="mb-4 grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">
             {[
-              ['Số lệnh', String(stats.totalTrades), 'text-text'],
+              [i18n.t('social.trades'), String(stats.totalTrades), 'text-text'],
               ['Win rate', formatPercent(stats.winRate), 'text-text'],
-              ['Tổng R', formatSigned(stats.totalR, 'R'), valueTone(stats.totalR)],
-              ['Điểm kỷ luật', discipline ? String(discipline.score) : '—', 'text-text'],
+              [i18n.t('social.totalR'), formatSigned(stats.totalR, 'R'), valueTone(stats.totalR)],
+              [i18n.t('social.disciplineScore'), discipline ? String(discipline.score) : '—', 'text-text'],
             ].map(([label, value, tone]) => (
               <div key={label} className="rounded-xl bg-surface-2/60 p-2">
                 <p className="text-[10px] text-muted">{label}</p>
@@ -41,7 +43,7 @@ export function FriendJournalModal({ friend, onClose }: { friend: FriendshipRow;
             ))}
           </div>
           {trades.length === 0 ? (
-            <EmptyState message="Chưa có lệnh nào được chia sẻ." />
+            <EmptyState message={i18n.t('social.noSharedTradesYet')} />
           ) : (
             <ul className="space-y-2">
               {trades.map((trade) => {
@@ -65,8 +67,8 @@ export function FriendJournalModal({ friend, onClose }: { friend: FriendshipRow;
                         <EntryReasons trade={trade} />
                         <p className="text-xs text-muted">
                           Entry {formatPrice(trade.entry)} · SL {formatPrice(trade.stop_loss)} · TP {formatPrice(trade.take_profit)}
-                          {trade.exit_price !== null && ` · Thoát ${formatPrice(trade.exit_price)}`}
-                          {trade.psychology && ` · Tâm lý: ${trade.psychology}`}
+                          {trade.exit_price !== null && i18n.t('social.exit', { exitPrice: formatPrice(trade.exit_price) })}
+                          {trade.psychology && i18n.t('social.psychology', { psychology: displayValue(trade.psychology) })}
                         </p>
                       </div>
                     )}
@@ -75,7 +77,7 @@ export function FriendJournalModal({ friend, onClose }: { friend: FriendshipRow;
               })}
             </ul>
           )}
-          <p className="mt-3 text-[11px] text-muted">Chỉ đọc. Không hiển thị số tiền, vốn, tài khoản, ghi chú và ảnh của bạn bè.</p>
+          <p className="mt-3 text-[11px] text-muted">{i18n.t('social.readOnlyAmountsCapital')}</p>
         </>
       )}
     </Modal>

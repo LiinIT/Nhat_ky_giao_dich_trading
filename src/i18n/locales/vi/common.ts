@@ -1,3 +1,4 @@
+import { social } from './social';
 import { news } from './news';
 import { accounts } from './accounts';
 import { diagnostics } from './diagnostics';
@@ -266,5 +267,6 @@ export const common = {
   diagnostics,
   accounts,
   news,
+  social,
   captchaLoadFailed: 'Không tải được captcha',
 };
