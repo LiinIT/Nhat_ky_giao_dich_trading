@@ -1,10 +1,11 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 import type { Deviation, Move, ReleaseScenarios as Scenarios, ScenarioImpact } from '../../../utils/releaseImpact';
+import { i18n } from '../../../i18n';
 
 const MOVE_STYLES: Record<Move, { Icon: typeof ArrowUpRight; className: string; label: string }> = {
-  up: { Icon: ArrowUpRight, className: 'bg-profit/20 text-profit', label: 'tăng' },
-  down: { Icon: ArrowDownRight, className: 'bg-loss/20 text-loss', label: 'giảm' },
-  flat: { Icon: Minus, className: 'bg-surface-3 text-muted', label: 'ít ảnh hưởng' },
+  up: { Icon: ArrowUpRight, className: 'bg-profit/20 text-profit', label: i18n.t('news.up') },
+  down: { Icon: ArrowDownRight, className: 'bg-loss/20 text-loss', label: i18n.t('news.down') },
+  flat: { Icon: Minus, className: 'bg-surface-3 text-muted', label: i18n.t('news.littleImpact') },
 };
 
 function MoveChip({ asset, move }: { asset: string; move: Move }) {
@@ -46,16 +47,16 @@ interface ReleaseScenariosProps {
 }
 
 export function ReleaseScenarios({ scenarios, deviation }: ReleaseScenariosProps) {
-  const highlightLabel = deviation?.basis === 'actual' ? 'Đã xảy ra' : 'Đám đông nghiêng';
+  const highlightLabel = deviation?.basis === 'actual' ? i18n.t('news.happened') : i18n.t('news.crowdLeans');
   return (
     <div className="mb-3 space-y-1.5">
       <p className="text-[11px] font-semibold text-muted">
-        Kịch bản XAUUSD &amp; NQ {scenarios.isDirect ? '' : `(tin ${scenarios.currency} — gián tiếp)`}
+        {i18n.t('news.xauusdNqScenarios')} {scenarios.isDirect ? '' : i18n.t('news.newsIndirect', { currency: scenarios.currency })}
       </p>
-      <ScenarioRow label="Cao hơn kỳ vọng" impact={scenarios.higher} isHighlighted={deviation?.deviation === 'higher'} highlightLabel={highlightLabel} />
-      <ScenarioRow label="Thấp hơn kỳ vọng" impact={scenarios.lower} isHighlighted={deviation?.deviation === 'lower'} highlightLabel={highlightLabel} />
+      <ScenarioRow label={i18n.t('news.higherThanForecast')} impact={scenarios.higher} isHighlighted={deviation?.deviation === 'higher'} highlightLabel={highlightLabel} />
+      <ScenarioRow label={i18n.t('news.lowerThanForecast')} impact={scenarios.lower} isHighlighted={deviation?.deviation === 'lower'} highlightLabel={highlightLabel} />
       {deviation?.deviation === 'inline' && (
-        <p className="text-[10px] text-muted">{deviation.basis === 'actual' ? 'Số liệu ra đúng kỳ vọng — thường ít biến động.' : 'Đám đông cược đúng kỳ vọng — rủi ro bất ngờ thấp.'}</p>
+        <p className="text-[10px] text-muted">{deviation.basis === 'actual' ? i18n.t('news.figureLineForecastUsually') : i18n.t('news.crowdBetsForecastLow')}</p>
       )}
     </div>
   );

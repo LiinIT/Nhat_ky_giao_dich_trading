@@ -3,6 +3,7 @@
 import type { TradeInput, TradeResult, TradeSide } from '../types/trade';
 import { zonedTimeToUtc } from './marketSessions';
 import { classifyExit, isStopAtEntry } from './exitAnalysis';
+import { i18n } from '../i18n';
 
 export interface Mt5Position {
   ticket: string;
@@ -27,11 +28,11 @@ export interface Mt5ImportOptions {
 }
 
 export const SERVER_TIME_ZONES = [
-  { value: 'Europe/Athens', label: 'GMT+2/+3 theo mùa (FTMO, IC Markets, Pepperstone...)' },
+  { value: 'Europe/Athens', label: i18n.t('accounts.gmt23Seasonal') },
   { value: 'UTC', label: 'GMT+0 (Exness)' },
-  { value: 'Etc/GMT-2', label: 'GMT+2 cố định' },
-  { value: 'Etc/GMT-3', label: 'GMT+3 cố định' },
-  { value: 'Asia/Ho_Chi_Minh', label: 'Giờ Việt Nam (GMT+7)' },
+  { value: 'Etc/GMT-2', label: i18n.t('accounts.fixedGmt2') },
+  { value: 'Etc/GMT-3', label: i18n.t('accounts.fixedGmt3') },
+  { value: 'Asia/Ho_Chi_Minh', label: i18n.t('accounts.vietnamTimeGmt7') },
 ];
 
 const DATE_TIME = /^(\d{4})\.(\d{2})\.(\d{2})(?: (\d{2}):(\d{2})(?::(\d{2}))?)?$/;
@@ -147,7 +148,7 @@ export function parsePositionsFromRows(rows: string[][]): Mt5Position[] {
 
 export function serverTimeToIso(text: string, timeZone: string): string {
   const match = text.match(DATE_TIME);
-  if (!match) throw new Error(`Thời gian không hợp lệ: ${text}`);
+  if (!match) throw new Error(i18n.t('accounts.invalidTime', { text }));
   const [, year, month, day, hour = '0', minute = '0', second = '0'] = match;
   return new Date(
     zonedTimeToUtc(Number(year), Number(month), Number(day), Number(hour), timeZone, Number(minute), Number(second)),

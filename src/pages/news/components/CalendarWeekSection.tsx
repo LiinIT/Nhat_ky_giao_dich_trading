@@ -2,10 +2,11 @@ import type { NewsItem, NewsReview } from '../../../types/news';
 import type { CalendarWeek } from '../../../utils/eventPriority';
 import { EconomicEventRow } from './EconomicEventRow';
 import { currentIntlLocale } from '../../../i18n';
+import { i18n } from '../../../i18n';
 
 const DAY_MS = 86_400_000;
-const COLUMNS = ['Thời gian', 'Tiền tệ', 'Sự kiện', 'Kỳ trước', 'Kỳ vọng', 'Thực tế', 'Dự báo (AI)', 'Mạnh / Yếu', 'XAUUSD / NQ100', ''];
-const RIGHT_ALIGNED = new Set(['Kỳ trước', 'Kỳ vọng', 'Thực tế']);
+const COLUMNS = [i18n.t('news.time'), i18n.t('news.currency'), i18n.t('news.event'), i18n.t('news.previous'), i18n.t('news.forecast'), i18n.t('news.actual'), i18n.t('news.aiForecast'), i18n.t('news.strongWeak'), 'XAUUSD / NQ100', ''];
+const RIGHT_ALIGNED = new Set([i18n.t('news.previous'), i18n.t('news.forecast'), i18n.t('news.actual')]);
 
 interface CalendarWeekSectionProps {
   week: CalendarWeek;
@@ -28,12 +29,12 @@ export function CalendarWeekSection({ week, now, isAiUnlocked, reviewsByNewsId, 
       <header className="mb-2 flex items-baseline gap-3">
         <h3 className="text-base font-semibold">{week.label}</h3>
         <span className="text-xs text-muted">
-          {shortDate(week.start)} – {shortDate(weekEnd)} · {eventCount} sự kiện
+          {i18n.t('news.events', { start: shortDate(week.start), weekEnd: shortDate(weekEnd), eventCount })}
         </span>
       </header>
       {eventCount === 0 ? (
         <p className="rounded-2xl bg-surface-2/50 px-4 py-6 text-center text-sm text-muted">
-          Chưa có lịch. ForexFactory thường công bố lịch tuần sau vào cuối tuần.
+          {i18n.t('news.noCalendarYetForexfactory')}
         </p>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border/60">
@@ -52,7 +53,7 @@ export function CalendarWeekSection({ week, now, isAiUnlocked, reviewsByNewsId, 
                 <tr className={day.key === todayKey ? 'bg-accent/10' : 'bg-surface/60'}>
                   <td colSpan={COLUMNS.length} className="px-4 py-1.5 text-xs font-semibold capitalize">
                     {dayLabel(day.date)}
-                    {day.key === todayKey && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[10px] text-on-accent">Hôm nay</span>}
+                    {day.key === todayKey && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[10px] text-on-accent">{i18n.t('news.today')}</span>}
                   </td>
                 </tr>
                 {day.events.map((event) => (

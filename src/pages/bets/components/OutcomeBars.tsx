@@ -1,5 +1,6 @@
 import type { MarketOutcome } from '../../../types/news';
 import { isOutcomeMatchingForecast, topOutcome } from '../../../utils/polymarketMatch';
+import { i18n } from '../../../i18n';
 
 interface OutcomeBarsProps {
   outcomes: MarketOutcome[];
@@ -22,7 +23,7 @@ export function OutcomeBars({ outcomes, forecast, limit }: OutcomeBarsProps) {
             <div>
               <span className={`flex items-center gap-1.5 truncate ${isTop ? 'font-semibold text-accent' : ''}`}>
                 {outcome.label}
-                {isForecast && <span className="rounded bg-warn/15 px-1 text-[9px] font-medium text-warn">kỳ vọng</span>}
+                {isForecast && <span className="rounded bg-warn/15 px-1 text-[9px] font-medium text-warn">{i18n.t('news.forecast3')}</span>}
               </span>
               <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-surface-3">
                 <div

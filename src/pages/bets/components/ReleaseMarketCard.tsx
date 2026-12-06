@@ -6,12 +6,13 @@ import { formatDateTime, formatNumber } from '../../../utils/format';
 import { OutcomeBars } from './OutcomeBars';
 import { ReleaseScenarios } from './ReleaseScenarios';
 import { rawDeviation, releaseScenarios } from '../../../utils/releaseImpact';
+import { i18n } from '../../../i18n';
 
 const LOW_VOLUME_USD = 20_000;
 
 const AGREEMENT_STYLES = {
-  agree: { label: 'Đồng thuận với kỳ vọng', className: 'bg-profit/15 text-profit' },
-  disagree: { label: 'Lệch kỳ vọng', className: 'bg-warn/15 text-warn' },
+  agree: { label: i18n.t('news.agreesForecast'), className: 'bg-profit/15 text-profit' },
+  disagree: { label: i18n.t('news.deviatesFromForecast'), className: 'bg-warn/15 text-warn' },
   unknown: null,
 } as const;
 
@@ -28,10 +29,11 @@ const LEAN_BADGES: Record<MarketLean, string> = {
 
 function leanLabel(lean: MarketLean, basis: 'actual' | 'crowd' | null, currency: string | null | undefined): string | null {
   if (!basis) return null;
-  const subject = currency ?? 'Đồng tiền';
-  const source = basis === 'actual' ? 'Thực tế' : 'Đám đông cược';
-  if (lean === 'inline') return `${source}: đúng kỳ vọng`;
-  return `${source}: ${lean === 'stronger' ? 'tốt hơn' : 'xấu hơn'} kỳ vọng → ${subject} ${lean === 'stronger' ? 'mạnh' : 'yếu'}`;
+  const subject = currency ?? i18n.t('news.currency2');
+  const source = basis === 'actual' ? i18n.t('news.actual') : i18n.t('news.crowdBets2');
+  if (lean === 'inline') return i18n.t('news.lineForecast', { source });
+  if (lean === 'stronger') return i18n.t('news.betterThanForecastStrong', { source, subject });
+  return i18n.t('news.worseThanForecastWeak', { source, subject });
 }
 
 interface ReleaseMarketCardProps {
@@ -62,10 +64,10 @@ export function ReleaseMarketCard({ market, event, now }: ReleaseMarketCardProps
           </a>
           {event ? (
             <p className="mt-0.5 text-xs text-muted">
-              Lịch: <span className="font-medium text-text">{event.currency}</span> {event.title}
+              {i18n.t('news.calendar')} <span className="font-medium text-text">{event.currency}</span> {event.title}
             </p>
           ) : (
-            <p className="mt-0.5 text-xs text-muted">Chưa khớp sự kiện trong lịch</p>
+            <p className="mt-0.5 text-xs text-muted">{i18n.t('news.notMatchedCalendarEvent')}</p>
           )}
         </div>
         <span
@@ -74,22 +76,22 @@ export function ReleaseMarketCard({ market, event, now }: ReleaseMarketCardProps
           }`}
         >
           <CalendarClock className="h-3.5 w-3.5" />
-          {isUpcoming ? formatCountdown(resolvesAt, now) : 'Đã ra'}
+          {isUpcoming ? formatCountdown(resolvesAt, now) : i18n.t('news.released')}
         </span>
       </header>
 
       {event && (
         <div className="mb-3 grid grid-cols-3 gap-2 text-center text-xs">
           <div className="rounded-xl bg-surface/80 p-2 ring-1 ring-border/50">
-            <p className="text-[10px] text-muted">Kỳ trước</p>
+            <p className="text-[10px] text-muted">{i18n.t('news.previous')}</p>
             <p className="font-medium tabular-nums">{event.data.previous || '—'}</p>
           </div>
           <div className="rounded-xl bg-surface/80 p-2 ring-1 ring-border/50">
-            <p className="text-[10px] text-muted">Kỳ vọng</p>
+            <p className="text-[10px] text-muted">{i18n.t('news.forecast')}</p>
             <p className="font-medium tabular-nums">{forecast || '—'}</p>
           </div>
           <div className="rounded-xl bg-surface/80 p-2 ring-1 ring-border/50">
-            <p className="text-[10px] text-muted">Thực tế</p>
+            <p className="text-[10px] text-muted">{i18n.t('news.actual')}</p>
             <p className="font-semibold tabular-nums">{event.data.actual || '—'}</p>
           </div>
         </div>
@@ -104,7 +106,7 @@ export function ReleaseMarketCard({ market, event, now }: ReleaseMarketCardProps
       <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 text-[11px] text-muted">
         <span className={volume < LOW_VOLUME_USD ? 'text-warn' : ''}>
           Vol ${formatNumber(volume)}
-          {volume < LOW_VOLUME_USD && ' · thanh khoản thấp'}
+          {volume < LOW_VOLUME_USD && i18n.t('news.lowLiquidity')}
         </span>
         {agreement && <span className={`rounded-full px-2 py-0.5 font-medium ${agreement.className}`}>{agreement.label}</span>}
         <span>{formatDateTime(resolvesAt)}</span>

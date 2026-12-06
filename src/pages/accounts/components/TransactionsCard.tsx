@@ -7,6 +7,7 @@ import { ControlledCombobox } from '../../../components/form/ControlledCombobox'
 import { EmptyState, ErrorState, LoadingState } from '../../../components/StateViews';
 import { formatDate, formatNumber } from '../../../utils/format';
 import { parseDecimal } from '../../../utils/number';
+import { i18n } from '../../../i18n';
 
 interface FormValues {
   account_id: string;
@@ -18,8 +19,8 @@ interface FormValues {
 
 const VISIBLE_TRANSACTIONS = 20;
 const TYPE_OPTIONS = [
-  { value: 'deposit', label: 'Nạp' },
-  { value: 'withdraw', label: 'Rút' },
+  { value: 'deposit', label: i18n.t('accounts.deposit') },
+  { value: 'withdraw', label: i18n.t('accounts.withdrawal') },
 ];
 
 export function TransactionsCard() {
@@ -42,9 +43,9 @@ export function TransactionsCard() {
   });
 
   return (
-    <Card title="Nạp / Rút">
+    <Card title={i18n.t('accounts.depositsWithdrawals')}>
       {accounts.length === 0 ? (
-        <EmptyState message="Tạo tài khoản trước khi ghi nạp/rút." />
+        <EmptyState message={i18n.t('accounts.createAccountBeforeRecording')} />
       ) : (
         <form onSubmit={onSubmit} className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-6">
           <div className="md:col-span-2">
@@ -52,15 +53,15 @@ export function TransactionsCard() {
               control={control}
               name="account_id"
               options={accounts.map((account) => ({ value: account.id, label: account.name }))}
-              placeholder="— Tài khoản —"
-              rules={{ required: 'Chọn tài khoản' }}
+              placeholder={i18n.t('accounts.account2')}
+              rules={{ required: i18n.t('accounts.chooseAccount') }}
             />
           </div>
           <ControlledCombobox control={control} name="type" options={TYPE_OPTIONS} allowClear={false} />
-          <input className="input" inputMode="decimal" placeholder="Số tiền" {...register('amount', { required: true })} />
+          <input className="input" inputMode="decimal" placeholder={i18n.t('accounts.amount')} {...register('amount', { required: true })} />
           <input type="date" className="input" {...register('occurred_at', { required: true })} />
           <button className="btn-primary" disabled={createTransaction.isPending}>Ghi</button>
-          <input className="input col-span-full" placeholder="Ghi chú (tuỳ chọn)" {...register('note')} />
+          <input className="input col-span-full" placeholder={i18n.t('accounts.noteOptional')} {...register('note')} />
         </form>
       )}
       {isLoading && <LoadingState />}
@@ -73,7 +74,7 @@ export function TransactionsCard() {
             <span className={tx.type === 'deposit' ? 'text-profit' : 'text-loss'}>
               {tx.type === 'deposit' ? '+' : '-'}{formatNumber(tx.amount)}
             </span>
-            <button className="text-xs text-muted opacity-0 hover:text-loss group-hover:opacity-100" onClick={() => deleteTransaction.mutate(tx.id)} aria-label="Xoá">
+            <button className="text-xs text-muted opacity-0 hover:text-loss group-hover:opacity-100" onClick={() => deleteTransaction.mutate(tx.id)} aria-label={i18n.t('accounts.delete')}>
               <X className="h-3.5 w-3.5" />
             </button>
           </li>

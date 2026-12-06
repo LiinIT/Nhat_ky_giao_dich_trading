@@ -8,6 +8,7 @@ import { EventCountdown } from './EventCountdown';
 import { PriorityChip } from './PriorityChip';
 import { ReviewCell } from './ReviewCell';
 import { PolymarketHint } from './PolymarketHint';
+import { i18n } from '../../../i18n';
 
 const IMPACT_DOT: Record<string, string> = { High: 'bg-loss', Medium: 'bg-warn', Low: 'bg-profit' };
 const INVERSE_INDICATORS = ['unemployment', 'jobless', 'claims'];
@@ -29,7 +30,7 @@ function actualTone(event: NewsItem): string {
 }
 
 function AiForecastCell({ event, isAiUnlocked }: { event: NewsItem; isAiUnlocked: boolean }) {
-  if (!isAiUnlocked) return <Lock className="h-3.5 w-3.5 text-muted" aria-label="Đã khoá" />;
+  if (!isAiUnlocked) return <Lock className="h-3.5 w-3.5 text-muted" aria-label={i18n.t('news.locked')} />;
   if (!event.ai_bias) return <span className="text-muted">—</span>;
   return (
     <div className="max-w-[220px]" title={event.ai_summary ?? undefined}>

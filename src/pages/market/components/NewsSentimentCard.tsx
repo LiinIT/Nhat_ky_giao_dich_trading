@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { NewsItem } from '../../../types/news';
 import { Card } from '../../../components/Card';
 import { newsSentimentBySubject } from '../../../utils/marketPulse';
+import { i18n } from '../../../i18n';
 
 const MAX_ROWS = 8;
 
@@ -9,9 +10,9 @@ export function NewsSentimentCard({ news, now }: { news: NewsItem[]; now: number
   const rows = useMemo(() => newsSentimentBySubject(news, now).slice(0, MAX_ROWS), [news, now]);
 
   return (
-    <Card title="Nhiệt kế tin tức 24h">
+    <Card title={i18n.t('news.n24hNewsThermometer')}>
       {rows.length === 0 ? (
-        <p className="text-sm text-muted">Chưa có tin nhắc tới tài sản cụ thể trong 24h qua.</p>
+        <p className="text-sm text-muted">{i18n.t('news.noNewsMentioningSpecific')}</p>
       ) : (
         <ul className="space-y-2.5">
           {rows.map((row) => {
@@ -21,7 +22,7 @@ export function NewsSentimentCard({ news, now }: { news: NewsItem[]; now: number
                 <div className="mb-1 flex justify-between">
                   <span className="font-medium">{row.label}</span>
                   <span className="text-muted">
-                    <span className="text-profit">{row.up} tăng</span> · <span className="text-loss">{row.down} giảm</span> · {row.total} tin
+                    <span className="text-profit">{i18n.t('news.up2', { up: row.up })}</span> · <span className="text-loss">{i18n.t('news.down2', { down: row.down })}</span> · {row.total} tin
                   </span>
                 </div>
                 <div className="flex h-2 overflow-hidden rounded-full bg-surface-3/60">
@@ -34,7 +35,7 @@ export function NewsSentimentCard({ news, now }: { news: NewsItem[]; now: number
           })}
         </ul>
       )}
-      <p className="mt-3 text-[11px] text-muted">Đếm theo tiêu đề tin (từ khoá tăng/giảm + đối tượng). Không dùng AI.</p>
+      <p className="mt-3 text-[11px] text-muted">{i18n.t('news.countedFromHeadlinesUp')}</p>
     </Card>
   );
 }

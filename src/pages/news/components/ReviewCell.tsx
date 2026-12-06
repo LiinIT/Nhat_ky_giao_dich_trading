@@ -1,5 +1,6 @@
 import type { NewsItem, NewsReview } from '../../../types/news';
 import { BiasBadge } from '../../../components/Badges';
+import { i18n } from '../../../i18n';
 
 interface ReviewCellProps {
   item: NewsItem;
@@ -16,7 +17,7 @@ export function ReviewCell({ item, review, onReview }: ReviewCellProps) {
           {review.asset && <span className="text-muted">{review.asset}</span>}
         </>
       ) : (
-        'Đánh giá'
+        i18n.t('news.review')
       )}
     </button>
   );

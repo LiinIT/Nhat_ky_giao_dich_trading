@@ -8,6 +8,7 @@ import { Card } from '../../../components/Card';
 import { EmptyState, ErrorState, LoadingState } from '../../../components/StateViews';
 import { AccountRow } from './AccountRow';
 import { AccountFormModal } from './AccountFormModal';
+import { i18n } from '../../../i18n';
 
 type FormState = { isOpen: false } | { isOpen: true; account: TradingAccount | null };
 
@@ -19,25 +20,25 @@ export function AccountsCard() {
 
   return (
     <Card
-      title="Tài khoản giao dịch"
-      actions={<button className="btn-primary px-2 py-1 text-xs" onClick={() => setForm({ isOpen: true, account: null })}><Plus className="h-3.5 w-3.5" /> Tài khoản</button>}
+      title={i18n.t('accounts.tradingAccounts')}
+      actions={<button className="btn-primary px-2 py-1 text-xs" onClick={() => setForm({ isOpen: true, account: null })}><Plus className="h-3.5 w-3.5" /> {i18n.t('accounts.account')}</button>}
     >
       {isLoading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {!isLoading && !error && !accounts.length && (
-        <EmptyState message="Chưa có tài khoản. Tạo tài khoản để theo dõi số dư và lọc lệnh theo tài khoản." />
+        <EmptyState message={i18n.t('accounts.noAccountsYetCreate')} />
       )}
       {accounts.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-muted">
               <tr className="border-b border-border">
-                <th className="py-2 pr-3 font-medium">Tên</th>
-                <th className="py-2 pr-3 font-medium">Thị trường</th>
-                <th className="py-2 pr-3 text-right font-medium">Vốn ban đầu</th>
-                <th className="py-2 pr-3 text-right font-medium">Nạp / Rút</th>
+                <th className="py-2 pr-3 font-medium">{i18n.t('accounts.name')}</th>
+                <th className="py-2 pr-3 font-medium">{i18n.t('accounts.market')}</th>
+                <th className="py-2 pr-3 text-right font-medium">{i18n.t('accounts.initialCapital')}</th>
+                <th className="py-2 pr-3 text-right font-medium">{i18n.t('accounts.depositsWithdrawals')}</th>
                 <th className="py-2 pr-3 text-right font-medium">PnL</th>
-                <th className="py-2 pr-3 text-right font-medium">Số dư</th>
+                <th className="py-2 pr-3 text-right font-medium">{i18n.t('accounts.balance')}</th>
                 <th className="py-2" />
               </tr>
             </thead>

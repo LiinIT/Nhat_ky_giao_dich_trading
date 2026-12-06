@@ -2,6 +2,7 @@ import { Check, Loader2 } from 'lucide-react';
 import type { NewsItem } from '../../../types/news';
 import { isAwaitingActual } from '../../../utils/eventPriority';
 import { currentIntlLocale } from '../../../i18n';
+import { i18n } from '../../../i18n';
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -42,7 +43,7 @@ export function EventCountdown({ event, now }: { event: NewsItem; now: number })
     return (
       <div className="flex flex-col items-start gap-0.5">
         <span className="inline-flex items-center gap-1 rounded-lg bg-accent/15 px-2 py-0.5 text-xs text-accent">
-          <Loader2 className="h-3 w-3 animate-spin" /> Chờ số liệu
+          <Loader2 className="h-3 w-3 animate-spin" /> {i18n.t('news.awaitingData')}
         </span>
         <span className="text-[11px] text-muted">{clock}</span>
       </div>
@@ -51,7 +52,7 @@ export function EventCountdown({ event, now }: { event: NewsItem; now: number })
   return (
     <div className="flex flex-col items-start gap-0.5 text-muted">
       <span className="inline-flex items-center gap-1 text-xs">
-        <Check className="h-3 w-3" /> Đã ra
+        <Check className="h-3 w-3" /> {i18n.t('news.released')}
       </span>
       <span className="text-[11px]">{clock}</span>
     </div>

@@ -10,10 +10,11 @@ import { RefreshNewsButton } from '../../components/RefreshNewsButton';
 import { EconomicCalendar } from './components/EconomicCalendar';
 import { ArticleList } from './components/ArticleList';
 import { NewsReviewModal } from './components/NewsReviewModal';
+import { i18n } from '../../i18n';
 
 const TABS: { kind: NewsKind; label: string }[] = [
-  { kind: 'event', label: 'Lịch kinh tế' },
-  { kind: 'article', label: 'Tin bài' },
+  { kind: 'event', label: i18n.t('news.economicCalendar') },
+  { kind: 'article', label: i18n.t('news.articles') },
 ];
 
 export function NewsPage() {
@@ -34,8 +35,8 @@ export function NewsPage() {
   return (
     <>
       <PageHeader
-        title="Tin tức & Đánh giá"
-        subtitle={`Tự động cập nhật mỗi 5 phút · Lần cuối: ${formatDateTime(lastFetchedAt)}`}
+        title={i18n.t('news.newsReviews')}
+        subtitle={i18n.t('news.autoRefreshesEvery5', { lastFetchedAt: formatDateTime(lastFetchedAt) })}
         actions={<RefreshNewsButton compact />}
       />
       <Card className="min-w-0">
@@ -56,7 +57,7 @@ export function NewsPage() {
         {isLoading && <LoadingState />}
         {error && <ErrorState error={error} onRetry={refetch} />}
         {!isLoading && !error && !itemsOfKind.length && (
-          <EmptyState message="Chưa có dữ liệu. Kiểm tra GitHub Action 'Fetch news' đã chạy chưa." />
+          <EmptyState message={i18n.t('news.noDataYetCheck')} />
         )}
         {!isLoading && !error && itemsOfKind.length > 0 && (
           <>
@@ -66,7 +67,7 @@ export function NewsPage() {
         )}
       </Card>
       <p className="mt-3 text-xs text-muted">
-        Nhãn <b>AI</b> do Claude (qua gói Pro, chạy trong GitHub Actions) đánh giá; nhãn còn lại là quy tắc đơn giản (forecast vs previous, từ khoá). Tất cả chỉ mang tính tham khảo, không phải lời khuyên đầu tư.
+        {i18n.t('news.labels')} <b>AI</b> {i18n.t('news.assessedClaudeViaPro')}
       </p>
       <AnimatePresence>
         {reviewingItem && (

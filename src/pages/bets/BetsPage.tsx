@@ -10,14 +10,15 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/StateView
 import { ReleaseMarketCard } from './components/ReleaseMarketCard';
 import { LongTermMarketCard } from './components/LongTermMarketCard';
 import { currentIntlLocale } from '../../i18n';
+import { i18n } from '../../i18n';
 
 const TICK_MS = 30_000;
 const RELEASE_CATEGORY = 'release';
 
 type View = 'release' | 'longterm';
 const VIEWS: { value: View; label: string }[] = [
-  { value: 'release', label: 'Theo lịch ra tin' },
-  { value: 'longterm', label: 'Dài hạn' },
+  { value: 'release', label: i18n.t('news.releaseSchedule') },
+  { value: 'longterm', label: i18n.t('news.longTerm') },
 ];
 
 function groupByDay(markets: NewsItem[]): { key: string; label: string; markets: NewsItem[] }[] {
@@ -68,8 +69,8 @@ export function BetsPage() {
   return (
     <>
       <PageHeader
-        title="Cá cược theo tin"
-        subtitle={`Xác suất từ Polymarket (tiền thật đặt cược) cho các lần ra tin kinh tế · ${linkedCount} kèo đã khớp với lịch`}
+        title={i18n.t('news.newsBets')}
+        subtitle={i18n.t('news.polymarketProbabilitiesRealMoney', { linkedCount })}
         actions={<RefreshNewsButton compact />}
       />
       <Card>
@@ -97,7 +98,7 @@ export function BetsPage() {
               {releaseDays.map((day) => (
                 <section key={day.key}>
                   <h3 className="mb-3 text-sm font-semibold capitalize">
-                    {day.label} <span className="font-normal text-muted">· {day.markets.length} kèo</span>
+                    {day.label} <span className="font-normal text-muted">{i18n.t('news.markets', { count: day.markets.length })}</span>
                   </h3>
                   <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
                     {day.markets.map((market) => (
@@ -108,7 +109,7 @@ export function BetsPage() {
               ))}
             </div>
           ) : (
-            <EmptyState message="Chưa có kèo theo tin trong 2 tuần tới. Dữ liệu cập nhật mỗi 5 phút." />
+            <EmptyState message={i18n.t('news.noNewsMarketsNext')} />
           )
         )}
 
@@ -118,12 +119,12 @@ export function BetsPage() {
               {longTerm.map((market) => <LongTermMarketCard key={market.id} market={market} />)}
             </div>
           ) : (
-            <EmptyState message="Chưa có dữ liệu." />
+            <EmptyState message={i18n.t('news.noDataYet')} />
           )
         )}
       </Card>
       <p className="mt-3 text-xs text-muted">
-        Xác suất phản ánh kỳ vọng của người đặt cược, không phải lời khuyên đầu tư. Kèo volume thấp có thể lệch thực tế.
+        {i18n.t('news.probabilitiesReflectBettorsExpectations')}
       </p>
     </>
   );

@@ -4,6 +4,7 @@ import { MARKET_TYPES } from '../../../constants/options';
 import { marketTypeLabel, type MarketType } from '../../../i18n/labels';
 import { formatNumber, formatPercent, formatSigned, valueTone } from '../../../utils/format';
 import { summarizeAccount } from './accountBalance';
+import { i18n } from '../../../i18n';
 
 interface AccountRowProps {
   account: TradingAccount;
@@ -33,7 +34,7 @@ export function AccountRow({ account, transactions, trades, onEdit }: AccountRow
       </td>
       <td className="py-2 pr-3 text-right font-semibold">{formatNumber(summary.balance)}</td>
       <td className="py-2 text-right">
-        <button className="text-xs text-accent hover:underline" onClick={onEdit}>Sửa</button>
+        <button className="text-xs text-accent hover:underline" onClick={onEdit}>{i18n.t('accounts.edit')}</button>
       </td>
     </tr>
   );

@@ -6,6 +6,7 @@ import { useSaveNewsReview } from '../../../hooks/useNews';
 import { useOptionLists } from '../../../hooks/useProfile';
 import { BIASES } from '../../../constants/options';
 import { biasLabel } from '../../../i18n/labels';
+import { i18n } from '../../../i18n';
 
 interface NewsReviewModalProps {
   item: NewsItem;
@@ -35,24 +36,24 @@ export function NewsReviewModal({ item, review, onClose }: NewsReviewModalProps)
 
   return (
     <Modal
-      title="Đánh giá tin"
+      title={i18n.t('news.reviewNews')}
       onClose={onClose}
       footer={
         <>
-          <button className="btn-ghost" onClick={onClose}>Huỷ</button>
-          <button className="btn-primary" onClick={onSubmit} disabled={saveReview.isPending}>Lưu</button>
+          <button className="btn-ghost" onClick={onClose}>{i18n.t('news.cancel')}</button>
+          <button className="btn-primary" onClick={onSubmit} disabled={saveReview.isPending}>{i18n.t('news.save')}</button>
         </>
       }
     >
       <p className="mb-4 text-sm font-medium">{item.title}</p>
       <form onSubmit={onSubmit} className="space-y-3">
-        <FormField label="Tài sản bị ảnh hưởng" htmlFor="review-asset">
+        <FormField label={i18n.t('news.affectedAssets')} htmlFor="review-asset">
           <input id="review-asset" className="input uppercase" list="review-assets" {...register('asset')} />
           <datalist id="review-assets">
             {options.assets.map((asset) => <option key={asset} value={asset} />)}
           </datalist>
         </FormField>
-        <FormField label="Nhận định">
+        <FormField label={i18n.t('news.outlook')}>
           <div className="flex gap-4 text-sm">
             {BIASES.map((bias) => (
               <label key={bias} className="flex items-center gap-2">
@@ -61,7 +62,7 @@ export function NewsReviewModal({ item, review, onClose }: NewsReviewModalProps)
             ))}
           </div>
         </FormField>
-        <FormField label="Ghi chú" htmlFor="review-note">
+        <FormField label={i18n.t('news.note')} htmlFor="review-note">
           <textarea id="review-note" rows={3} className="input" {...register('note')} />
         </FormField>
         {saveReview.error && <p className="text-sm text-loss">{saveReview.error.message}</p>}

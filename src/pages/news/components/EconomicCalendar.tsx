@@ -8,6 +8,7 @@ import { log } from '../../../lib/logger';
 import { Combobox } from '../../../components/form/Combobox';
 import { groupCalendarWeeks, isAwaitingActual } from '../../../utils/eventPriority';
 import { CalendarWeekSection } from './CalendarWeekSection';
+import { i18n } from '../../../i18n';
 
 const FAST_TICK_MS = 1_000;
 const SLOW_TICK_MS = 30_000;
@@ -19,7 +20,7 @@ type ImpactFilter = 'high' | 'important' | 'all';
 const IMPACT_FILTERS: { value: ImpactFilter; label: string; impacts: string[] }[] = [
   { value: 'high', label: 'High', impacts: ['High'] },
   { value: 'important', label: 'High + Medium', impacts: ['High', 'Medium'] },
-  { value: 'all', label: 'Tất cả', impacts: ['High', 'Medium', 'Low', 'Holiday', 'Non-Economic'] },
+  { value: 'all', label: i18n.t('news.all'), impacts: ['High', 'Medium', 'Low', 'Holiday', 'Non-Economic'] },
 ];
 
 export function EconomicCalendar({ items, reviewsByNewsId, onReview }: NewsListProps) {
@@ -67,9 +68,9 @@ export function EconomicCalendar({ items, reviewsByNewsId, onReview }: NewsListP
           ))}
         </div>
         <div className="w-40">
-          <Combobox value={currency} onChange={setCurrency} options={currencies} placeholder="Mọi tiền tệ" />
+          <Combobox value={currency} onChange={setCurrency} options={currencies} placeholder={i18n.t('news.allCurrencies')} />
         </div>
-        {hasAwaiting && <span className="text-xs text-accent">Đang chờ số liệu thực tế — tự cập nhật mỗi phút</span>}
+        {hasAwaiting && <span className="text-xs text-accent">{i18n.t('news.waitingActualFiguresUpdates')}</span>}
       </div>
       {weeks.map((week) => (
         <CalendarWeekSection

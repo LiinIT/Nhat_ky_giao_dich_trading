@@ -3,6 +3,7 @@ import type { NewsItem } from '../../../types/news';
 import { Card } from '../../../components/Card';
 import { currencyStrength } from '../../../utils/marketPulse';
 import { startOfWeek } from '../../../utils/eventPriority';
+import { i18n } from '../../../i18n';
 
 const WEEK_MS = 7 * 86_400_000;
 
@@ -14,9 +15,9 @@ export function CurrencyStrengthCard({ news, now }: { news: NewsItem[]; now: num
   const maxScore = Math.max(...rows.map((row) => Math.abs(row.score)), 1);
 
   return (
-    <Card title="Sức mạnh tiền tệ tuần này">
+    <Card title={i18n.t('news.currencyStrengthWeek')}>
       {rows.length === 0 ? (
-        <p className="text-sm text-muted">Chưa đủ dữ liệu lịch kinh tế (High/Medium) trong tuần.</p>
+        <p className="text-sm text-muted">{i18n.t('news.notEnoughEconomicCalendar')}</p>
       ) : (
         <ul className="space-y-2">
           {rows.map((row) => {
@@ -41,7 +42,7 @@ export function CurrencyStrengthCard({ news, now }: { news: NewsItem[]; now: num
         </ul>
       )}
       <p className="mt-3 text-[11px] text-muted">
-        Tổng hợp tin High/Medium: số liệu thực tế so với kỳ vọng (trọng số ×2), tin chưa ra dùng kỳ vọng so với kỳ trước. Không dùng AI.
+        {i18n.t('news.aggregatesHighMediumReleases')}
       </p>
     </Card>
   );

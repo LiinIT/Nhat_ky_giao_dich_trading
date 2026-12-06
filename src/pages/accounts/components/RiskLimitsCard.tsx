@@ -5,13 +5,14 @@ import { useProfile, useRiskLimits, useUpdateProfile } from '../../../hooks/useP
 import { Card } from '../../../components/Card';
 import { FormField } from '../../../components/form/FormField';
 import { parseDecimal } from '../../../utils/number';
+import { i18n } from '../../../i18n';
 
 type Draft = Record<keyof RiskLimits, string>;
 
 const FIELDS: { key: keyof RiskLimits; label: string; placeholder: string }[] = [
-  { key: 'dailyLossLimitR', label: 'Lỗ tối đa mỗi ngày (R)', placeholder: 'vd 3' },
-  { key: 'maxTradesPerDay', label: 'Số lệnh tối đa mỗi ngày', placeholder: 'vd 5' },
-  { key: 'maxConsecutiveLosses', label: 'Dừng sau N lệnh thua liên tiếp', placeholder: 'vd 3' },
+  { key: 'dailyLossLimitR', label: i18n.t('accounts.maxDailyLossR'), placeholder: 'vd 3' },
+  { key: 'maxTradesPerDay', label: i18n.t('accounts.maxTradesPerDay'), placeholder: 'vd 5' },
+  { key: 'maxConsecutiveLosses', label: i18n.t('accounts.stopAfterNConsecutive'), placeholder: 'vd 3' },
 ];
 
 const toText = (value: number | null | undefined) => (value ? String(value) : '');
@@ -49,8 +50,8 @@ export function RiskLimitsCard() {
   };
 
   return (
-    <Card title="Quản lý rủi ro">
-      <p className="mb-3 text-xs text-muted">Vượt giới hạn sẽ hiện cảnh báo ở Tổng quan và Nhật ký lệnh. Để trống = không giới hạn.</p>
+    <Card title={i18n.t('accounts.riskManagement')}>
+      <p className="mb-3 text-xs text-muted">{i18n.t('accounts.exceedingLimitShowsWarning')}</p>
       <form onSubmit={handleSubmit} className="space-y-3">
         {FIELDS.map((field) => (
           <FormField key={field.key} label={field.label}>
@@ -67,8 +68,8 @@ export function RiskLimitsCard() {
           </FormField>
         ))}
         <div className="flex items-center gap-3">
-          <button className="btn-primary" disabled={updateProfile.isPending}>Lưu giới hạn</button>
-          {isSaved && <span className="inline-flex items-center gap-1 text-xs text-profit"><Check className="h-3.5 w-3.5" /> Đã lưu</span>}
+          <button className="btn-primary" disabled={updateProfile.isPending}>{i18n.t('accounts.saveLimits')}</button>
+          {isSaved && <span className="inline-flex items-center gap-1 text-xs text-profit"><Check className="h-3.5 w-3.5" /> {i18n.t('accounts.saved')}</span>}
         </div>
       </form>
     </Card>

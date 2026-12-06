@@ -3,6 +3,7 @@ import { Loader2, Lock, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useIsAiOperator, useLatestAnalysisRequest, useRequestAnalysis } from '../../../hooks/useMarketAnalysis';
 import { useAiUnlock } from '../../../hooks/aiUnlock';
+import { i18n } from '../../../i18n';
 
 const STALE_REQUEST_MS = 20 * 60_000;
 const TICK_MS = 1_000;
@@ -29,7 +30,7 @@ export function AnalyzeButton() {
   const elapsed = useElapsedSeconds(isActive && latest ? latest.created_at : null);
   const minutes = Math.floor(elapsed / 60);
   const seconds = String(elapsed % 60).padStart(2, '0');
-  const statusLabel = latest?.status === 'running' ? 'Claude đang phân tích' : 'Đang khởi động';
+  const statusLabel = latest?.status === 'running' ? i18n.t('news.claudeAnalysing') : i18n.t('news.starting');
 
   if (!isOperator || !isUnlocked) return null;
 
@@ -51,11 +52,11 @@ export function AnalyzeButton() {
         )}
         <span className="relative flex items-center gap-2">
           {isActive ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-          {isActive ? `${statusLabel}… ${minutes}:${seconds}` : 'Phân tích'}
+          {isActive ? `${statusLabel}… ${minutes}:${seconds}` : i18n.t('news.analyse')}
         </span>
       </motion.button>
-      <button className="flex items-center gap-1 text-[11px] text-muted hover:text-text" onClick={lock}><Lock className="h-3 w-3" /> Khoá lại mục AI</button>
-      {isActive && <p className="text-[11px] text-muted">Thường mất 2–5 phút (GitHub Actions + Claude Code)</p>}
+      <button className="flex items-center gap-1 text-[11px] text-muted hover:text-text" onClick={lock}><Lock className="h-3 w-3" /> {i18n.t('news.lockAiSection')}</button>
+      {isActive && <p className="text-[11px] text-muted">{i18n.t('news.usuallyTakes25')}</p>}
       {latest?.status === 'failed' && !isActive && <p className="text-xs text-loss">{latest.error}</p>}
       {requestAnalysis.error && <p className="text-xs text-loss">{requestAnalysis.error.message}</p>}
     </div>

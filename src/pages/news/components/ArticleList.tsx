@@ -5,6 +5,7 @@ import { useAiUnlock } from '../../../hooks/aiUnlock';
 import { ReviewCell } from './ReviewCell';
 import { Combobox } from '../../../components/form/Combobox';
 import { formatDateTime } from '../../../utils/format';
+import { i18n } from '../../../i18n';
 
 export function ArticleList({ items, reviewsByNewsId, onReview }: NewsListProps) {
   const [source, setSource] = useState('');
@@ -15,7 +16,7 @@ export function ArticleList({ items, reviewsByNewsId, onReview }: NewsListProps)
   return (
     <>
       <div className="mb-3 w-56">
-        <Combobox value={source} onChange={setSource} options={sources} placeholder="Tất cả nguồn" />
+        <Combobox value={source} onChange={setSource} options={sources} placeholder={i18n.t('news.allSources')} />
       </div>
       <ul className="divide-y divide-border/60">
         {articles.map((article) => (

@@ -8,6 +8,7 @@ import { MarketAnalysisCard } from './components/MarketAnalysisCard';
 import { CurrencyStrengthCard } from './components/CurrencyStrengthCard';
 import { NewsSentimentCard } from './components/NewsSentimentCard';
 import { FeaturedOddsCard } from './components/FeaturedOddsCard';
+import { i18n } from '../../i18n';
 
 const TICK_MS = 60_000;
 
@@ -17,7 +18,7 @@ export function MarketPage() {
 
   return (
     <>
-      <PageHeader title="Phân tích thị trường" subtitle="Tổng hợp tự động từ lịch kinh tế, tin tức và Polymarket — AI bổ sung phân tích chuyên sâu" />
+      <PageHeader title={i18n.t('news.marketAnalysis')} subtitle={i18n.t('news.automaticallyCompiledFromEconomic')} />
       {isLoading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {!isLoading && !error && (
@@ -28,7 +29,7 @@ export function MarketPage() {
         </section>
       )}
       <h2 className="mb-3 flex items-center gap-2 text-base font-semibold">
-        <Sparkles className="h-4 w-4 text-accent" /> Phân tích chuyên sâu bằng AI
+        <Sparkles className="h-4 w-4 text-accent" /> {i18n.t('news.depthAiAnalysis')}
       </h2>
       <AiLockOverlay>
         <MarketAnalysisCard />

@@ -1,6 +1,7 @@
 import type { LinkedPolymarket } from '../../../types/news';
 import { HoverPopover } from '../../../components/HoverPopover';
 import { formatNumber } from '../../../utils/format';
+import { i18n } from '../../../i18n';
 
 const LOW_VOLUME_USD = 20_000;
 
@@ -30,7 +31,7 @@ export function PolymarketHint({ market }: { market: LinkedPolymarket }) {
       <p className="font-medium text-text">{market.title}</p>
       <p className={`mb-2 text-[11px] ${isLowVolume ? 'text-warn' : 'text-muted'}`}>
         Volume ${formatNumber(market.volume)}
-        {isLowVolume && ' · thanh khoản thấp, xác suất kém tin cậy'}
+        {isLowVolume && i18n.t('news.lowLiquidityUnreliableProbability')}
       </p>
       <ul className="space-y-1">
         {market.outcomes.map((outcome) => (
@@ -43,7 +44,7 @@ export function PolymarketHint({ market }: { market: LinkedPolymarket }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[10px] text-muted">Bấm để mở kèo trên Polymarket</p>
+      <p className="mt-2 text-[10px] text-muted">{i18n.t('news.clickOpenMarketPolymarket')}</p>
     </HoverPopover>
   );
 }

@@ -6,6 +6,7 @@ import { OPTION_LIST_KEYS } from '../../../constants/options';
 import { optionListLabel } from '../../../i18n/labels';
 import { Card } from '../../../components/Card';
 import { Combobox } from '../../../components/form/Combobox';
+import { i18n } from '../../../i18n';
 
 const LIST_KEYS = OPTION_LIST_KEYS;
 
@@ -29,8 +30,8 @@ export function OptionListsCard() {
   };
 
   return (
-    <Card title="Danh mục tuỳ chọn">
-      <p className="mb-3 text-xs text-muted">Các lựa chọn hiển thị trong form ghi lệnh.</p>
+    <Card title={i18n.t('accounts.optionLists')}>
+      <p className="mb-3 text-xs text-muted">{i18n.t('accounts.choicesShownTradeForm')}</p>
       <div className="mb-3">
         <Combobox
           value={activeKey}
@@ -46,7 +47,7 @@ export function OptionListsCard() {
             <button
               className="text-muted hover:text-loss"
               onClick={() => save(options[activeKey].filter((value) => value !== item))}
-              aria-label={`Xoá ${item}`}
+              aria-label={i18n.t('accounts.remove', { item })}
             >
               <X className="h-3 w-3" />
             </button>
@@ -56,12 +57,12 @@ export function OptionListsCard() {
       <div className="flex gap-2">
         <input
           className="input"
-          placeholder="Thêm lựa chọn..."
+          placeholder={i18n.t('accounts.addOption')}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
         />
-        <button className="btn-ghost" onClick={handleAdd} disabled={updateProfile.isPending}>Thêm</button>
+        <button className="btn-ghost" onClick={handleAdd} disabled={updateProfile.isPending}>{i18n.t('accounts.add')}</button>
       </div>
     </Card>
   );

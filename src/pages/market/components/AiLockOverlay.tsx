@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Lock } from 'lucide-react';
 import { useAiUnlock } from '../../../hooks/aiUnlock';
+import { i18n } from '../../../i18n';
 
 const SKELETON_LINES = ['w-2/3', 'w-full', 'w-5/6', 'w-full', 'w-3/4', 'w-1/2', 'w-full', 'w-4/5'];
 
@@ -51,21 +52,21 @@ export function AiLockOverlay({ children }: { children: ReactNode }) {
             className="glass w-full max-w-xs rounded-3xl p-5 text-center ring-1 ring-border/50"
           >
             <Lock className="mx-auto h-7 w-7 text-accent" />
-            <p className="mt-2 text-sm font-medium">Phân tích AI đang khoá</p>
-            <p className="mb-3 text-xs text-muted">Nhập mật khẩu để mở</p>
+            <p className="mt-2 text-sm font-medium">{i18n.t('news.aiAnalysisLocked')}</p>
+            <p className="mb-3 text-xs text-muted">{i18n.t('news.enterPasswordUnlock')}</p>
             <input
               type="password"
               autoComplete="off"
               className="input text-center"
-              placeholder="Mật khẩu"
+              placeholder={i18n.t('news.password')}
               value={passphrase}
               onChange={(e) => {
                 setPassphrase(e.target.value);
                 setHasError(false);
               }}
             />
-            {hasError && <p className="mt-2 text-xs text-loss">Sai mật khẩu</p>}
-            <button className="btn-primary mt-3 w-full" disabled={!passphrase}>Mở khoá</button>
+            {hasError && <p className="mt-2 text-xs text-loss">{i18n.t('news.wrongPassword')}</p>}
+            <button className="btn-primary mt-3 w-full" disabled={!passphrase}>{i18n.t('news.unlock')}</button>
           </motion.form>
         </motion.div>
       </AnimatePresence>

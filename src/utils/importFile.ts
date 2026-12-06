@@ -1,5 +1,6 @@
 import { parseCsv } from './csv';
 import { decodeReportBuffer, parseHtmlRows, parsePositionsFromRows } from './mt5Report';
+import { i18n } from '../i18n';
 
 export type ImportFormat = 'mt5' | 'journal';
 export type ImportSource = 'HTML' | 'Excel' | 'CSV';
@@ -39,7 +40,7 @@ export function detectFormat(rows: string[][]): ImportFormat {
 
 export async function loadImportFile(file: File): Promise<LoadedImportFile> {
   if (LEGACY_EXCEL.test(file.name)) {
-    throw new Error('File .xls (Excel 97-2003) chưa hỗ trợ. Mở bằng Excel và lưu lại thành .xlsx hoặc .csv.');
+    throw new Error(i18n.t('accounts.xlsFilesExcel97'));
   }
   let rows: string[][];
   let source: ImportSource;
@@ -53,6 +54,6 @@ export async function loadImportFile(file: File): Promise<LoadedImportFile> {
     rows = parseCsv(decodeReportBuffer(await file.arrayBuffer()));
     source = 'CSV';
   }
-  if (!rows.length) throw new Error('File trống hoặc không đọc được.');
+  if (!rows.length) throw new Error(i18n.t('accounts.fileEmptyUnreadable'));
   return { rows, source, format: detectFormat(rows) };
 }

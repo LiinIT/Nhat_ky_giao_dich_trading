@@ -2,6 +2,7 @@ import { ExternalLink } from 'lucide-react';
 import type { NewsItem } from '../../../types/news';
 import { formatDate, formatNumber } from '../../../utils/format';
 import { OutcomeBars } from './OutcomeBars';
+import { i18n } from '../../../i18n';
 
 const MAX_OUTCOMES = 5;
 
@@ -15,7 +16,7 @@ export function LongTermMarketCard({ market }: { market: NewsItem }) {
       <OutcomeBars outcomes={market.data.outcomes ?? []} limit={MAX_OUTCOMES} />
       <footer className="mt-auto flex justify-between pt-3 text-[11px] text-muted">
         <span>Vol ${formatNumber(market.data.volume ?? 0)}</span>
-        <span>Kết thúc {formatDate(market.published_at)}</span>
+        <span>{i18n.t('news.ends', { publishedAt: formatDate(market.published_at) })}</span>
       </footer>
     </article>
   );

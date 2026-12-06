@@ -8,6 +8,7 @@ import { useDeleteAccount, useSaveAccount } from '../../../hooks/useAccounts';
 import { MARKET_TYPES } from '../../../constants/options';
 import { marketTypeLabel } from '../../../i18n/labels';
 import { parseDecimal } from '../../../utils/number';
+import { i18n } from '../../../i18n';
 
 interface FormValues {
   name: string;
@@ -60,31 +61,31 @@ export function AccountFormModal({ account, onClose }: AccountFormModalProps) {
 
   return (
     <Modal
-      title={account ? 'Sửa tài khoản' : 'Tài khoản mới'}
+      title={account ? i18n.t('accounts.editAccount') : i18n.t('accounts.newAccount')}
       onClose={onClose}
       footer={
         <>
           {account && !isConfirmingDelete && (
-            <button className="btn-danger mr-auto" onClick={() => setIsConfirmingDelete(true)}>Xoá</button>
+            <button className="btn-danger mr-auto" onClick={() => setIsConfirmingDelete(true)}>{i18n.t('accounts.delete')}</button>
           )}
           {isConfirmingDelete && (
             <button className="btn-danger mr-auto" onClick={handleDelete} disabled={deleteAccount.isPending}>
-              Xác nhận xoá (lệnh sẽ bị bỏ gán)
+              {i18n.t('accounts.confirmDeleteTradesWill')}
             </button>
           )}
-          <button className="btn-ghost" onClick={onClose}>Huỷ</button>
-          <button className="btn-primary" onClick={onSubmit} disabled={saveAccount.isPending}>Lưu</button>
+          <button className="btn-ghost" onClick={onClose}>{i18n.t('accounts.cancel')}</button>
+          <button className="btn-primary" onClick={onSubmit} disabled={saveAccount.isPending}>{i18n.t('accounts.save')}</button>
         </>
       }
     >
       <form onSubmit={onSubmit} className="grid grid-cols-2 gap-3">
-        <FormField label="Tên tài khoản *" htmlFor="acc-name" error={errors.name && 'Bắt buộc'} className="col-span-2">
+        <FormField label={i18n.t('accounts.accountName')} htmlFor="acc-name" error={errors.name && i18n.t('accounts.required')} className="col-span-2">
           <input id="acc-name" className="input" {...register('name', { required: true })} />
         </FormField>
-        <FormField label="Sàn / Broker" htmlFor="acc-broker">
+        <FormField label={i18n.t('accounts.broker')} htmlFor="acc-broker">
           <input id="acc-broker" className="input" {...register('broker')} />
         </FormField>
-        <FormField label="Thị trường" htmlFor="acc-market">
+        <FormField label={i18n.t('accounts.market')} htmlFor="acc-market">
           <ControlledCombobox
             control={control}
             name="market_type"
@@ -93,14 +94,14 @@ export function AccountFormModal({ account, onClose }: AccountFormModalProps) {
             allowClear={false}
           />
         </FormField>
-        <FormField label="Đơn vị tiền" htmlFor="acc-currency">
+        <FormField label={i18n.t('accounts.currency')} htmlFor="acc-currency">
           <input id="acc-currency" className="input uppercase" {...register('currency', { required: true })} />
         </FormField>
-        <FormField label="Vốn ban đầu (bỏ trống nếu nhập báo cáo MT5)" htmlFor="acc-balance">
+        <FormField label={i18n.t('accounts.initialCapitalLeaveEmpty')} htmlFor="acc-balance">
           <input id="acc-balance" inputMode="decimal" className="input" {...register('initial_balance')} />
         </FormField>
         <label className="col-span-2 flex items-center gap-2 text-sm">
-          <input type="checkbox" className="checkbox" {...register('is_active')} /> Đang hoạt động
+          <input type="checkbox" className="checkbox" {...register('is_active')} /> {i18n.t('accounts.active')}
         </label>
         {mutationError && <p className="col-span-2 text-sm text-loss">{mutationError.message}</p>}
       </form>
