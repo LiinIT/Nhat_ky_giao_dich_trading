@@ -1,15 +1,16 @@
 import { NavLink } from 'react-router-dom';
-import { Dices, LayoutDashboard, Newspaper, NotebookPen, PieChart, Sparkles, Wallet } from 'lucide-react';
+import { BookOpen, Dices, LayoutDashboard, Newspaper, NotebookPen, PieChart, Sparkles, Wallet } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const NAV_ITEMS = [
+export const NAV_ITEMS = [
   { to: '/', label: 'Tổng quan', Icon: LayoutDashboard },
+  { to: '/news', label: 'Tin tức', Icon: Newspaper },
   { to: '/journal', label: 'Nhật ký lệnh', Icon: NotebookPen },
   { to: '/analysis', label: 'Phân tích & Kiểm kê', Icon: PieChart },
-  { to: '/news', label: 'Tin tức', Icon: Newspaper },
   { to: '/bets', label: 'Cá cược theo tin', Icon: Dices },
   { to: '/market', label: 'Phân tích thị trường', Icon: Sparkles },
   { to: '/accounts', label: 'Tài khoản', Icon: Wallet },
+  { to: '/guide', label: 'Hướng dẫn & Miễn trừ', Icon: BookOpen },
 ];
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {

@@ -4,15 +4,16 @@ Dashboard nhật ký giao dịch: React + Vite + TypeScript, dữ liệu trên S
 
 | Trang | Nội dung |
 |---|---|
-| Tổng quan | KPI, tin nóng + sự kiện sắp diễn ra, đồng hồ phiên forex theo giờ VN, equity curve, lịch PnL, cảnh báo rủi ro |
-| Nhật ký lệnh | Ghi / sửa / nhân bản lệnh, bảng chọn cột, popup chi tiết, lọc, **nhập báo cáo MT5 (HTML)**, nhập & xuất CSV |
-| Phân tích & Kiểm kê | Thống kê theo setup, tâm lý, phiên, giờ, tuân thủ quy tắc...; phân bố R; MAE/MFE; checklist; kiểm kê; tính khối lượng lệnh |
-| Tin tức | Lịch kinh tế 2 tuần (đếm ngược, kỳ vọng + Polymarket, thực tế, dự báo AI, đồng tiền mạnh/yếu), tin bài RSS |
+| Tổng quan | Đồng hồ phiên forex theo giờ VN, thống kê tháng + 5 lệnh gần nhất theo tài khoản, tin nóng + sự kiện sắp diễn ra |
+| Tin tức | Lịch kinh tế 2 tuần (đếm ngược, kỳ vọng + Polymarket, thực tế, dự báo AI, đồng tiền mạnh/yếu), tin bài RSS có nhãn đối tượng |
+| Nhật ký lệnh | Ghi / sửa / nhân bản lệnh, kiểu thoát tự động, nhập báo cáo MT5 & CSV có chống trùng, dọn trùng, xuất CSV |
+| Phân tích & Kiểm kê | KPI tổng thể, equity curve, thống kê theo nhóm, phân bố R, MAE/MFE, checklist, kiểm kê, tính khối lượng |
 | Cá cược theo tin | Kèo Polymarket cho từng lần ra tin, ghép với lịch kinh tế, so với kỳ vọng; kèo dài hạn |
-| Phân tích thị trường | Bản phân tích AI (Claude Code + gói Pro), khoá bằng mật khẩu tạm |
-| Tài khoản | Tài khoản giao dịch, nạp/rút, số dư, hồ sơ, giới hạn rủi ro, danh mục tuỳ chọn |
+| Phân tích thị trường | Sức mạnh tiền tệ, nhiệt kế tin tức, xác suất nổi bật (không cần AI) + phân tích chuyên sâu AI (tuỳ chọn) |
+| Tài khoản | Tài khoản giao dịch, nạp/rút, số dư, giới hạn rủi ro, hồ sơ, danh mục tuỳ chọn |
+| Hướng dẫn & Miễn trừ | Hướng dẫn sử dụng, nguồn dữ liệu, phím tắt, thông báo miễn trách nhiệm |
 
-Phím tắt: `N` ghi lệnh mới · `/` tìm kiếm · `1`–`7` chuyển trang.
+Phím tắt: `N` ghi lệnh mới · `/` tìm kiếm · `1`–`8` chuyển trang.
 
 ## Cài đặt
 

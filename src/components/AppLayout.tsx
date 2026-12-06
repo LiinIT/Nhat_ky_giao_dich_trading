@@ -1,7 +1,7 @@
 import { Suspense, useState } from 'react';
 import { Menu } from 'lucide-react';
 import { AppLogo } from './AppLogo';
-import { useLocation, useOutlet } from 'react-router-dom';
+import { Link, useLocation, useOutlet } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Sidebar } from './Sidebar';
 import { AccountSelect } from './AccountSelect';
@@ -50,8 +50,11 @@ export function AppLayout() {
           <Sidebar onNavigate={() => setIsMenuOpen(false)} />
           <div className="mt-auto mb-3 px-2 text-[11px] leading-5 text-muted">
             <p><kbd className="rounded bg-surface-3 px-1">N</kbd> lệnh mới · <kbd className="rounded bg-surface-3 px-1">/</kbd> tìm</p>
-            <p><kbd className="rounded bg-surface-3 px-1">1</kbd>–<kbd className="rounded bg-surface-3 px-1">7</kbd> chuyển trang</p>
+            <p><kbd className="rounded bg-surface-3 px-1">1</kbd>–<kbd className="rounded bg-surface-3 px-1">8</kbd> chuyển trang</p>
           </div>
+          <Link to="/guide#disclaimer" className="mb-3 block px-2 text-[10px] leading-4 text-muted hover:text-text">
+            Thông tin chỉ để tham khảo, không phải lời khuyên đầu tư. Xem miễn trách nhiệm.
+          </Link>
           <div className="rounded-2xl bg-surface-2/70 p-3">
             <p className="truncate text-xs text-muted">{user.email}</p>
             <button className="mt-2 text-xs font-medium text-tertiary hover:underline" onClick={handleSignOut}>

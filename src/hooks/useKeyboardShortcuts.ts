@@ -1,16 +1,9 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { log } from '../lib/logger';
+import { NAV_ITEMS } from '../components/Sidebar';
 
-const PAGE_SHORTCUTS: Record<string, string> = {
-  '1': '/',
-  '2': '/journal',
-  '3': '/analysis',
-  '4': '/news',
-  '5': '/bets',
-  '6': '/market',
-  '7': '/accounts',
-};
+const PAGE_SHORTCUTS: Record<string, string> = Object.fromEntries(NAV_ITEMS.map((item, index) => [String(index + 1), item.to]));
 export const NEW_TRADE_EVENT = 'shortcut:new-trade';
 export const FOCUS_SEARCH_EVENT = 'shortcut:focus-search';
 

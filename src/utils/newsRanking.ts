@@ -8,7 +8,9 @@ export function hotArticles(news: NewsItem[], now: number, limit: number, includ
   const score = (item: NewsItem) => {
     const ageHours = (now - new Date(item.published_at ?? 0).getTime()) / HOUR_MS;
     const aiBoost = includeAi && item.ai_bias && item.ai_bias !== 'neutral' ? 3 : 0;
-    const keywordBoost = item.auto_bias && item.auto_bias !== 'neutral' ? 1 : 0;
+    const hasSubject = (item.data.subjects?.length ?? 0) > 0;
+    const hasDirection = Boolean(item.auto_bias && item.auto_bias !== 'neutral');
+    const keywordBoost = (hasSubject ? 1 : 0) + (hasSubject && hasDirection ? 1 : 0);
     return aiBoost + keywordBoost - ageHours / 6;
   };
   return news
