@@ -37,10 +37,10 @@ export function Modal({ title, onClose, children, footer, wide = false }: ModalP
 
   return createPortal(
     <motion.div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center"
-      initial={{ backgroundColor: 'rgba(8,6,12,0)', backdropFilter: 'blur(0px)' }}
-      animate={{ backgroundColor: 'rgba(8,6,12,0.55)', backdropFilter: 'blur(6px)' }}
-      exit={{ backgroundColor: 'rgba(8,6,12,0)', backdropFilter: 'blur(0px)', transition: { duration: 0.18 } }}
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgba(8,6,12,0.55)] p-4 sm:items-center lg:backdrop-blur-[6px]"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.18 } }}
       transition={{ duration: 0.22 }}
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >

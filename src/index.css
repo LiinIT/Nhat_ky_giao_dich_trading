@@ -157,6 +157,24 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   accent-color: var(--color-accent);
 }
 
+/* Điện thoại / tablet: tắt backdrop-filter (rất tốn GPU, gây Safari crash "sự cố xảy ra liên tục") */
+@media (max-width: 1024px), (pointer: coarse) {
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--color-surface-2) 97%, transparent);
+  }
+
+  [class*='backdrop-blur'] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  body::before {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

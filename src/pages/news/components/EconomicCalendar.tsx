@@ -9,7 +9,9 @@ import { Combobox } from '../../../components/form/Combobox';
 import { groupCalendarWeeks, isAwaitingActual } from '../../../utils/eventPriority';
 import { CalendarWeekSection } from './CalendarWeekSection';
 
-const TICK_MS = 1_000;
+const FAST_TICK_MS = 1_000;
+const SLOW_TICK_MS = 30_000;
+const FAST_TICK_WINDOW_MS = 60 * 60_000;
 const AWAITING_REFETCH_MS = 60_000;
 
 type ImpactFilter = 'high' | 'important' | 'all';
@@ -23,7 +25,11 @@ const IMPACT_FILTERS: { value: ImpactFilter; label: string; impacts: string[] }[
 export function EconomicCalendar({ items, reviewsByNewsId, onReview }: NewsListProps) {
   const [impactFilter, setImpactFilter] = useState<ImpactFilter>('important');
   const [currency, setCurrency] = useState('');
-  const now = useNow(TICK_MS);
+  const hasImminentEvent = items.some((item) => {
+    const remaining = new Date(item.published_at ?? 0).getTime() - Date.now();
+    return remaining > -FAST_TICK_WINDOW_MS && remaining < FAST_TICK_WINDOW_MS;
+  });
+  const now = useNow(hasImminentEvent ? FAST_TICK_MS : SLOW_TICK_MS);
   const { isUnlocked } = useAiUnlock();
   const { refetch } = useNews();
 
