@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Loader2, Lock, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useIsAiOperator, useLatestAnalysisRequest, useRequestAnalysis } from '../hooks/useMarketAnalysis';
 import { useAiUnlock } from '../hooks/aiUnlock';
@@ -33,10 +34,10 @@ export function AnalyzeButton() {
   if (!isOperator || !isUnlocked) return null;
 
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="flex flex-col gap-1">
       <motion.button
         whileTap={{ scale: 0.96 }}
-        className="btn-primary relative overflow-hidden"
+        className="btn-primary relative w-full overflow-hidden"
         disabled={isActive || requestAnalysis.isPending}
         onClick={() => requestAnalysis.mutate()}
       >
@@ -48,12 +49,15 @@ export function AnalyzeButton() {
             transition={{ repeat: Infinity, duration: 1.4, ease: 'easeInOut' }}
           />
         )}
-        <span className="relative">{isActive ? `${statusLabel}… ${minutes}:${seconds}` : '✨ Phân tích'}</span>
+        <span className="relative flex items-center gap-2">
+          {isActive ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+          {isActive ? `${statusLabel}… ${minutes}:${seconds}` : 'Phân tích'}
+        </span>
       </motion.button>
-      <button className="text-[11px] text-muted hover:text-text" onClick={lock}>🔒 Khoá lại mục AI</button>
+      <button className="flex items-center gap-1 text-[11px] text-muted hover:text-text" onClick={lock}><Lock className="h-3 w-3" /> Khoá lại mục AI</button>
       {isActive && <p className="text-[11px] text-muted">Thường mất 2–5 phút (GitHub Actions + Claude Code)</p>}
-      {latest?.status === 'failed' && !isActive && <p className="max-w-xs text-right text-xs text-loss">{latest.error}</p>}
-      {requestAnalysis.error && <p className="max-w-xs text-right text-xs text-loss">{requestAnalysis.error.message}</p>}
+      {latest?.status === 'failed' && !isActive && <p className="text-xs text-loss">{latest.error}</p>}
+      {requestAnalysis.error && <p className="text-xs text-loss">{requestAnalysis.error.message}</p>}
     </div>
   );
 }

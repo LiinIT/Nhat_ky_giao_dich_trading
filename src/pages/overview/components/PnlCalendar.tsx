@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
 import type { Trade } from '../../../types/trade';
@@ -9,10 +10,10 @@ const MAX_INTENSITY_R = 3;
 
 function cellStyle(totalR: number | undefined): CSSProperties {
   if (totalR === undefined) return {};
-  const alpha = 0.15 + Math.min(Math.abs(totalR) / MAX_INTENSITY_R, 1) * 0.55;
-  if (totalR > 0) return { background: `rgb(159 220 176 / ${alpha})` };
-  if (totalR < 0) return { background: `rgb(255 180 171 / ${alpha})` };
-  return { background: 'rgb(163 154 174 / 0.2)' };
+  const percent = Math.round((0.18 + Math.min(Math.abs(totalR) / MAX_INTENSITY_R, 1) * 0.55) * 100);
+  if (totalR > 0) return { background: `color-mix(in srgb, var(--color-profit) ${percent}%, transparent)` };
+  if (totalR < 0) return { background: `color-mix(in srgb, var(--color-loss) ${percent}%, transparent)` };
+  return { background: 'color-mix(in srgb, var(--color-muted) 20%, transparent)' };
 }
 
 function buildMonthCells(year: number, month: number): (Date | null)[] {
@@ -38,12 +39,12 @@ export function PnlCalendar({ trades }: { trades: Trade[] }) {
   return (
     <div>
       <div className="mb-3 flex items-center justify-between">
-        <button className="btn-ghost h-8 w-8 p-0" onClick={() => shiftMonth(-1)} aria-label="Tháng trước">‹</button>
+        <button className="btn-ghost h-8 w-8 p-0" onClick={() => shiftMonth(-1)} aria-label="Tháng trước"><ChevronLeft className="h-4 w-4" /></button>
         <div className="text-center">
           <p className="text-sm font-medium">Tháng {month + 1}/{year}</p>
           <p className={`text-xs ${monthTotal >= 0 ? 'text-profit' : 'text-loss'}`}>{formatSigned(Math.round(monthTotal * 100) / 100, 'R')}</p>
         </div>
-        <button className="btn-ghost h-8 w-8 p-0" onClick={() => shiftMonth(1)} aria-label="Tháng sau">›</button>
+        <button className="btn-ghost h-8 w-8 p-0" onClick={() => shiftMonth(1)} aria-label="Tháng sau"><ChevronRight className="h-4 w-4" /></button>
       </div>
       <motion.div key={`${year}-${month}`} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} className="grid grid-cols-7 gap-1.5">
         {WEEKDAY_HEADERS.map((day) => (

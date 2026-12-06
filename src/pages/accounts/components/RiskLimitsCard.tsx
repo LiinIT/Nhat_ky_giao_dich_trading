@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Check } from 'lucide-react';
 import type { RiskLimits } from '../../../types/profile';
 import { useProfile, useRiskLimits, useUpdateProfile } from '../../../hooks/useProfile';
 import { Card } from '../../../components/Card';
@@ -67,7 +68,7 @@ export function RiskLimitsCard() {
         ))}
         <div className="flex items-center gap-3">
           <button className="btn-primary" disabled={updateProfile.isPending}>Lưu giới hạn</button>
-          {isSaved && <span className="text-xs text-profit">✓ Đã lưu</span>}
+          {isSaved && <span className="inline-flex items-center gap-1 text-xs text-profit"><Check className="h-3.5 w-3.5" /> Đã lưu</span>}
         </div>
       </form>
     </Card>

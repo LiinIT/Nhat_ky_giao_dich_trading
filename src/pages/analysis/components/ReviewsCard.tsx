@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import type { Trade } from '../../../types/trade';
@@ -15,7 +16,7 @@ export function ReviewsCard({ trades }: { trades: Trade[] }) {
   return (
     <Card
       title="Kiểm kê định kỳ"
-      actions={<button className="btn-primary px-2 py-1 text-xs" onClick={() => setIsFormOpen(true)}>+ Kiểm kê</button>}
+      actions={<button className="btn-primary px-2 py-1 text-xs" onClick={() => setIsFormOpen(true)}><Plus className="h-3.5 w-3.5" /> Kiểm kê</button>}
     >
       {isLoading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={refetch} />}

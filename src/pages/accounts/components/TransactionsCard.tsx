@@ -1,4 +1,5 @@
 import { useForm } from 'react-hook-form';
+import { X } from 'lucide-react';
 import type { TransactionType } from '../../../types/account';
 import { useAccounts, useCreateTransaction, useDeleteTransaction, useTransactions } from '../../../hooks/useAccounts';
 import { Card } from '../../../components/Card';
@@ -73,7 +74,7 @@ export function TransactionsCard() {
               {tx.type === 'deposit' ? '+' : '-'}{formatNumber(tx.amount)}
             </span>
             <button className="text-xs text-muted opacity-0 hover:text-loss group-hover:opacity-100" onClick={() => deleteTransaction.mutate(tx.id)} aria-label="Xoá">
-              ✕
+              <X className="h-3.5 w-3.5" />
             </button>
           </li>
         ))}

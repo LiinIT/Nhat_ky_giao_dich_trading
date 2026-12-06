@@ -3,6 +3,7 @@
 // Chạy local: SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... npm run fetch-news
 import { createClient } from '@supabase/supabase-js';
 import { XMLParser } from 'fast-xml-parser';
+import { fetchEconomicCalendar, preserveActuals } from './lib/economicCalendar.mjs';
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -24,7 +25,6 @@ const POLYMARKET_TAGS = ['economy', 'fed-rates', 'crypto'];
 
 const BULLISH_WORDS = ['tăng', 'bứt phá', 'phục hồi', 'kỷ lục', 'khởi sắc', 'surge', 'rally', 'jump', 'soar', 'record high', 'gain', 'bullish'];
 const BEARISH_WORDS = ['giảm', 'lao dốc', 'bán tháo', 'sụt', 'suy thoái', 'plunge', 'drop', 'fall', 'crash', 'slump', 'sell-off', 'bearish'];
-const INVERSE_INDICATORS = ['unemployment', 'jobless', 'claims'];
 
 const log = {
   i: (message) => console.info(`${new Date().toISOString()} INFO ${message}`),
@@ -55,34 +55,20 @@ function keywordBias(text) {
   return 'neutral';
 }
 
-function parseIndicatorValue(text) {
-  const match = String(text ?? '').replace(',', '.').match(/-?\d+(\.\d+)?/);
-  return match ? Number(match[0]) : null;
-}
-
-function eventBias(title, forecastText, previousText) {
-  const forecast = parseIndicatorValue(forecastText);
-  const previous = parseIndicatorValue(previousText);
-  if (forecast === null || previous === null || forecast === previous) return 'neutral';
-  const isInverse = INVERSE_INDICATORS.some((word) => title.toLowerCase().includes(word));
-  const isHigher = forecast > previous;
-  return isHigher !== isInverse ? 'bullish' : 'bearish';
-}
-
 async function fetchForexFactory() {
-  const events = JSON.parse(await fetchText('https://nfs.faireconomy.media/ff_calendar_thisweek.json'));
-  return events.map((event) => ({
-    source: 'ForexFactory',
-    external_id: `${event.date}|${event.country}|${event.title}`,
-    kind: 'event',
-    title: event.title,
-    url: 'https://www.forexfactory.com/calendar',
-    published_at: new Date(event.date).toISOString(),
-    currency: event.country,
-    impact: event.impact,
-    auto_bias: eventBias(event.title, event.forecast, event.previous),
-    data: { forecast: event.forecast, previous: event.previous },
-  }));
+  return fetchEconomicCalendar({ fetchText, parseXml: (xml) => new XMLParser({ ignoreAttributes: true }).parse(xml), log });
+}
+
+async function loadStoredActuals(supabase) {
+  const since = new Date(Date.now() - RETENTION_DAYS * 86_400_000).toISOString();
+  const { data, error } = await supabase
+    .from('news_items')
+    .select('external_id, data')
+    .eq('source', 'ForexFactory')
+    .gte('published_at', since)
+    .not('data->>actual', 'is', null);
+  if (error) throw error;
+  return new Map(data.map((row) => [row.external_id, row.data.actual]));
 }
 
 function polymarketOutcomes(event) {
@@ -190,7 +176,15 @@ async function main() {
   }
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 
-  const items = dedupe(await collectAll()).map((item) => ({ ...item, fetched_at: new Date().toISOString() }));
+  const collected = dedupe(await collectAll());
+  const storedActuals = await loadStoredActuals(supabase).catch((error) => {
+    log.w('[fetch-news] could not load stored actuals', error);
+    return new Map();
+  });
+  const items = preserveActuals(collected.map((item) => ({ ...item, data: item.data ?? {} })), storedActuals).map((item) => ({
+    ...item,
+    fetched_at: new Date().toISOString(),
+  }));
   if (!items.length) throw new Error('All sources failed');
 
   const { error: upsertError } = await supabase.from('news_items').upsert(items, { onConflict: 'source,external_id' });

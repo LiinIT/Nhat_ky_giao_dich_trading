@@ -1,3 +1,4 @@
+import { Download, Plus, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FOCUS_SEARCH_EVENT } from '../../hooks/useKeyboardShortcuts';
@@ -78,11 +79,11 @@ export function JournalPage() {
         subtitle="Click vào một dòng để xem chi tiết lệnh"
         actions={
           <>
-            <button className="btn-ghost" onClick={() => setModal({ kind: 'import' })}>Nhập CSV</button>
+            <button className="btn-ghost" onClick={() => setModal({ kind: 'import' })}><Upload className="h-4 w-4" /> Nhập CSV</button>
             <button className="btn-ghost" onClick={() => exportTradesCsv(numberedRows.map((row) => row.trade))} disabled={!numberedRows.length}>
-              Xuất CSV
+              <Download className="h-4 w-4" /> Xuất CSV
             </button>
-            <button className="btn-primary" onClick={() => setModal({ kind: 'form', mode: { kind: 'create' } })}>+ Ghi lệnh</button>
+            <button className="btn-primary" onClick={() => setModal({ kind: 'form', mode: { kind: 'create' } })}><Plus className="h-4 w-4" /> Ghi lệnh</button>
           </>
         }
       />

@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Check, ChevronDown, Plus, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 
@@ -146,11 +147,11 @@ export function Combobox({
                 onChange('');
               }}
             >
-              ×
+              <X className="h-3.5 w-3.5" />
             </span>
           )}
-          <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="text-xs">
-            ▾
+          <motion.span animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }} className="flex">
+            <ChevronDown className="h-4 w-4" />
           </motion.span>
         </span>
       </button>
@@ -201,7 +202,7 @@ export function Combobox({
                       }`}
                     >
                       {option.label}
-                      {option.value === value && <span className="text-xs">✓</span>}
+                      {option.value === value && <Check className="h-3.5 w-3.5" />}
                     </li>
                   ))}
                   {canCreate && (
@@ -214,7 +215,7 @@ export function Combobox({
                         activeIndex === filtered.length ? 'bg-accent/15 text-accent' : 'text-accent'
                       }`}
                     >
-                      + Thêm “{trimmedQuery}”
+                      <span className="flex items-center gap-1.5"><Plus className="h-3.5 w-3.5" /> Thêm “{trimmedQuery}”</span>
                     </li>
                   )}
                   {!itemCount && <li className="px-3 py-2 text-sm text-muted">Không có kết quả</li>}

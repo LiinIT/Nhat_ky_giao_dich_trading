@@ -53,7 +53,7 @@ export function Modal({ title, onClose, children, footer, wide = false }: ModalP
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.94, y: 8, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }}
         transition={WINDOW_SPRING}
-        className={`glass w-full ${widthClass} overflow-hidden rounded-[22px] border border-white/[0.06] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]`}
+        className={`glass w-full ${widthClass} overflow-hidden rounded-[22px] border border-border/50 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]`}
       >
         <header className="relative flex items-center border-b border-white/[0.05] px-4 py-3">
           <TrafficLights onClose={onClose} onMinimize={onClose} onToggleMaximize={() => setIsMaximized(!isMaximized)} />

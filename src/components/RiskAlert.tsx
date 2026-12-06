@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { ShieldAlert } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useFilteredTrades } from '../hooks/useTrades';
 import { useRiskLimits } from '../hooks/useProfile';
@@ -19,7 +20,7 @@ export function RiskAlert() {
           className="overflow-hidden"
         >
           <div className="mb-4 rounded-3xl bg-loss/12 px-5 py-3 ring-1 ring-loss/30">
-            <p className="text-sm font-semibold text-loss">⛔ Cảnh báo quản lý rủi ro</p>
+            <p className="flex items-center gap-2 text-sm font-semibold text-loss"><ShieldAlert className="h-4 w-4" /> Cảnh báo quản lý rủi ro</p>
             <ul className="mt-1 list-disc pl-5 text-sm text-loss/90">
               {status.violations.map((violation) => <li key={violation}>{violation}</li>)}
             </ul>

@@ -1,4 +1,6 @@
 import { Suspense, useState } from 'react';
+import { Menu } from 'lucide-react';
+import { AppLogo } from './AppLogo';
 import { useLocation, useOutlet } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Sidebar } from './Sidebar';
@@ -7,6 +9,7 @@ import { signOut } from '../services/authService';
 import { useCurrentUser } from '../hooks/authContext';
 import { log } from '../lib/logger';
 import { LoadingState } from './StateViews';
+import { ThemeSwitcher } from './ThemeSwitcher';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useRealtimeSync } from '../hooks/useRealtimeSync';
 
@@ -38,7 +41,7 @@ export function AppLayout() {
       >
         <div className="glass flex h-full flex-col rounded-[28px] p-4 ring-1 ring-white/[0.05]">
           <div className="mb-8 flex items-center gap-3 px-2 pt-1">
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-accent/20 text-lg">📈</span>
+            <AppLogo size={36} />
             <div>
               <p className="text-sm font-semibold leading-tight">Trading Journal</p>
               <p className="text-xs text-muted">Nhật ký giao dịch</p>
@@ -73,10 +76,13 @@ export function AppLayout() {
         <header className="sticky top-0 z-20 flex items-center gap-3 px-4 pt-3 lg:px-6">
           <div className="glass flex w-full items-center gap-3 rounded-full px-3 py-2 ring-1 ring-white/[0.05]">
             <button className="btn-ghost h-9 w-9 p-0 lg:hidden" onClick={() => setIsMenuOpen(true)} aria-label="Mở menu">
-              ☰
+              <Menu className="h-4 w-4" />
             </button>
             <div className="w-56">
               <AccountSelect />
+            </div>
+            <div className="ml-auto">
+              <ThemeSwitcher />
             </div>
           </div>
         </header>

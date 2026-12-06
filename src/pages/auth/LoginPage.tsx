@@ -1,6 +1,8 @@
 import { useCallback, useState, type FormEvent } from 'react';
+import { AppLogo } from '../../components/AppLogo';
 import { motion } from 'framer-motion';
 import { TurnstileWidget } from '../../components/TurnstileWidget';
+import { ThemeSwitcher } from '../../components/ThemeSwitcher';
 import { signInWithPassword, signUp } from '../../services/authService';
 import { log } from '../../lib/logger';
 
@@ -48,7 +50,10 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-full items-center justify-center p-4">
+    <div className="relative flex min-h-full items-center justify-center p-4">
+      <div className="absolute right-4 top-4">
+        <ThemeSwitcher />
+      </div>
       <motion.form
         initial={{ opacity: 0, y: 16, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -56,7 +61,7 @@ export function LoginPage() {
         onSubmit={handleSubmit}
         className="w-full max-w-sm space-y-4 glass rounded-[28px] p-7 ring-1 ring-white/[0.05]">
         <div>
-          <h1 className="text-xl font-semibold">📈 Nhật ký giao dịch</h1>
+          <h1 className="flex items-center gap-2 text-xl font-semibold"><AppLogo size={32} /> Nhật ký giao dịch</h1>
           <p className="mt-1 text-sm text-muted">{mode === 'signin' ? 'Đăng nhập để tiếp tục' : 'Tạo tài khoản mới'}</p>
         </div>
 

@@ -2,7 +2,7 @@ import { supabase } from '../lib/supabase';
 import { log } from '../lib/logger';
 import type { NewsItem, NewsReview, NewsReviewInput } from '../types/news';
 
-const NEWS_LIMIT = 300;
+const NEWS_LIMIT = 800;
 
 export async function fetchNews(): Promise<NewsItem[]> {
   log.d('[newsService] fetchNews');

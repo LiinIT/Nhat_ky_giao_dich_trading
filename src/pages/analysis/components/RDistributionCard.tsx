@@ -3,9 +3,10 @@ import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis
 import type { Trade } from '../../../types/trade';
 import { rDistribution } from '../../../utils/stats';
 import { Card } from '../../../components/Card';
-import { CHART_COLORS, TOOLTIP_STYLE } from '../../../components/chartTheme';
+import { useChartTheme } from '../../../components/chartTheme';
 
 export function RDistributionCard({ trades }: { trades: Trade[] }) {
+  const { colors, tooltip } = useChartTheme();
   const buckets = useMemo(() => rDistribution(trades), [trades]);
 
   return (
@@ -13,13 +14,13 @@ export function RDistributionCard({ trades }: { trades: Trade[] }) {
       <div className="h-56">
         <ResponsiveContainer>
           <BarChart data={buckets} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
-            <CartesianGrid stroke={CHART_COLORS.grid} strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="label" stroke={CHART_COLORS.axis} fontSize={10} interval={1} />
-            <YAxis allowDecimals={false} stroke={CHART_COLORS.axis} fontSize={11} />
-            <Tooltip {...TOOLTIP_STYLE} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
+            <CartesianGrid stroke={colors.grid} strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="label" stroke={colors.axis} fontSize={10} interval={1} />
+            <YAxis allowDecimals={false} stroke={colors.axis} fontSize={11} />
+            <Tooltip {...tooltip} cursor={{ fill: colors.grid, opacity: 0.4 }} />
             <Bar dataKey="count" name="Số lệnh" radius={[6, 6, 0, 0]}>
               {buckets.map((bucket) => (
-                <Cell key={bucket.label} fill={bucket.from < 0 ? CHART_COLORS.loss : CHART_COLORS.profit} />
+                <Cell key={bucket.label} fill={bucket.from < 0 ? colors.loss : colors.profit} />
               ))}
             </Bar>
           </BarChart>

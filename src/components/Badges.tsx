@@ -1,4 +1,5 @@
 import { BIAS_LABELS, RESULT_LABELS, SIDE_LABELS } from '../constants/options';
+import { Check, type LucideIcon, MoveRight, TrendingDown, TrendingUp } from 'lucide-react';
 import type { TradeResult, TradeSide } from '../types/trade';
 import type { Bias } from '../types/news';
 
@@ -31,21 +32,21 @@ export function BiasBadge({ bias }: { bias: Bias }) {
 }
 
 export function CheckMark({ value }: { value: boolean }) {
-  return value ? <span className="text-profit">✓</span> : <span className="text-muted">—</span>;
+  return value ? <Check className="inline h-4 w-4 text-profit" /> : <span className="text-muted">—</span>;
 }
 
-const TREND_ARROWS: [RegExp, string, string][] = [
-  [/tăng|up|bull/i, '↑', 'text-profit'],
-  [/giảm|down|bear/i, '↓', 'text-loss'],
+const TREND_ICONS: [RegExp, LucideIcon, string][] = [
+  [/tăng|up|bull/i, TrendingUp, 'text-profit'],
+  [/giảm|down|bear/i, TrendingDown, 'text-loss'],
 ];
 
 export function TrendCell({ timeframe, trend }: { timeframe: string | null; trend: string | null }) {
   if (!trend) return <span className="text-muted">—</span>;
-  const [, arrow, tone] = TREND_ARROWS.find(([pattern]) => pattern.test(trend)) ?? [null, '→', 'text-muted'];
+  const [, TrendIcon, tone] = TREND_ICONS.find(([pattern]) => pattern.test(trend)) ?? [null, MoveRight, 'text-muted'];
   return (
     <span className="inline-flex items-center gap-1.5">
       {timeframe && <span className="rounded-md bg-surface-3 px-1.5 py-0.5 text-[11px] text-muted">{timeframe}</span>}
-      <span className={tone}>{arrow}</span>
+      <TrendIcon className={`h-3.5 w-3.5 ${tone}`} />
       {trend}
     </span>
   );

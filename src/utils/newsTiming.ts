@@ -12,13 +12,3 @@ export function findNearbyHighImpactEvents(news: NewsItem[], at: Date): NewsItem
   });
 }
 
-export function upcomingHighImpactEvents(news: NewsItem[], now: Date, horizonMs: number): NewsItem[] {
-  const start = now.getTime();
-  return news
-    .filter((item) => {
-      if (item.kind !== 'event' || item.impact !== HIGH_IMPACT || !item.published_at) return false;
-      const time = new Date(item.published_at).getTime();
-      return time >= start && time <= start + horizonMs;
-    })
-    .sort((a, b) => (a.published_at ?? '').localeCompare(b.published_at ?? ''));
-}

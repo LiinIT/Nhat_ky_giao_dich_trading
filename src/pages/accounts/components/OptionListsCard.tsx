@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { X } from 'lucide-react';
 import type { OptionLists } from '../../../types/profile';
 import { useOptionLists, useProfile, useUpdateProfile } from '../../../hooks/useProfile';
 import { OPTION_LIST_LABELS } from '../../../constants/options';
@@ -46,7 +47,7 @@ export function OptionListsCard() {
               onClick={() => save(options[activeKey].filter((value) => value !== item))}
               aria-label={`Xoá ${item}`}
             >
-              ×
+              <X className="h-3 w-3" />
             </button>
           </span>
         ))}

@@ -19,6 +19,46 @@
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/* Theme: light (Material 3 light, lavender) */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #fbf7fe;
+  --color-surface: #ffffff;
+  --color-surface-2: #f3edf7;
+  --color-surface-3: #e8e0ee;
+  --color-border: #d6cde0;
+  --color-text: #1d1a22;
+  --color-muted: #625b6e;
+  --color-accent: #6750a4;
+  --color-on-accent: #ffffff;
+  --color-tertiary: #9c3d70;
+  --color-profit: #1b7f45;
+  --color-loss: #ba1a1a;
+  --color-warn: #9a5b00;
+}
+
+/* Theme: green dark */
+:root[data-theme='green'] {
+  color-scheme: dark;
+  --color-bg: #0a110d;
+  --color-surface: #111a15;
+  --color-surface-2: #18241d;
+  --color-surface-3: #213027;
+  --color-border: #2b3c32;
+  --color-text: #dfece4;
+  --color-muted: #92a69a;
+  --color-accent: #7fdba6;
+  --color-on-accent: #00391f;
+  --color-tertiary: #9ccfe0;
+  --color-profit: #8be3a8;
+  --color-loss: #ffb4ab;
+  --color-warn: #f0c674;
+}
+
+:root {
+  color-scheme: dark;
+}
+
 html,
 body,
 #root {
@@ -26,6 +66,7 @@ body,
 }
 
 body {
+  transition: background-color 0.3s ease, color 0.3s ease;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
@@ -40,13 +81,13 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(40rem 28rem at 8% -10%, rgb(205 184 255 / 0.12), transparent 70%),
-    radial-gradient(36rem 26rem at 105% 10%, rgb(242 184 212 / 0.08), transparent 70%),
-    radial-gradient(40rem 30rem at 50% 120%, rgb(159 220 176 / 0.05), transparent 70%);
+    radial-gradient(40rem 28rem at 8% -10%, color-mix(in srgb, var(--color-accent) 13%, transparent), transparent 70%),
+    radial-gradient(36rem 26rem at 105% 10%, color-mix(in srgb, var(--color-tertiary) 9%, transparent), transparent 70%),
+    radial-gradient(40rem 30rem at 50% 120%, color-mix(in srgb, var(--color-profit) 6%, transparent), transparent 70%);
 }
 
 ::selection {
-  background: rgb(205 184 255 / 0.3);
+  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 
 * {
@@ -60,14 +101,19 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
   cursor: pointer;
 }
 
+:root[data-theme='light'] input[type='date']::-webkit-calendar-picker-indicator,
+:root[data-theme='light'] input[type='datetime-local']::-webkit-calendar-picker-indicator {
+  filter: none;
+}
+
 @utility glass {
-  background: rgb(33 29 40 / 0.78);
+  background: color-mix(in srgb, var(--color-surface-2) 80%, transparent);
   backdrop-filter: blur(20px) saturate(1.4);
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
 }
 
 @utility input {
-  @apply w-full rounded-xl border border-transparent bg-surface-2 px-3.5 py-2.5 text-sm text-text outline-none transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-muted hover:bg-surface-3 focus:border-accent/60 focus:shadow-[0_0_0_4px_rgb(205_184_255/0.12)];
+  @apply w-full rounded-xl border border-transparent bg-surface-2 px-3.5 py-2.5 text-sm text-text outline-none transition-[border-color,background-color,box-shadow] duration-200 placeholder:text-muted hover:bg-surface-3 focus:border-accent/60 focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-accent)_14%,transparent)];
 }
 
 @utility btn {
@@ -75,7 +121,7 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
 }
 
 @utility btn-primary {
-  @apply btn bg-accent text-on-accent shadow-[0_4px_20px_-6px_rgb(205_184_255/0.6)] hover:brightness-110;
+  @apply btn bg-accent text-on-accent shadow-[0_4px_20px_-6px_color-mix(in_srgb,var(--color-accent)_60%,transparent)] hover:brightness-110;
 }
 
 @utility btn-ghost {
@@ -91,7 +137,8 @@ input[type='datetime-local']::-webkit-calendar-picker-indicator {
 }
 
 @utility checkbox {
-  @apply h-4 w-4 cursor-pointer rounded accent-[#cdb8ff];
+  @apply h-4 w-4 cursor-pointer rounded;
+  accent-color: var(--color-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

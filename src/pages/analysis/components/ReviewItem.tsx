@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { RefreshCcw, ThumbsUp } from 'lucide-react';
 import type { Trade } from '../../../types/trade';
 import type { TradingReview } from '../../../types/journal';
 import { computeStats } from '../../../utils/stats';
@@ -29,8 +30,8 @@ export function ReviewItem({ review, trades, onDelete }: ReviewItemProps) {
         {review.discipline_score && <span className="text-xs text-warn">Kỷ luật {review.discipline_score}/10</span>}
         <button className="ml-auto text-xs text-muted hover:text-loss" onClick={onDelete}>Xoá</button>
       </header>
-      {review.went_well && <p><span className="text-profit">✓ Làm tốt:</span> {review.went_well}</p>}
-      {review.to_improve && <p className="mt-1"><span className="text-warn">↻ Cần cải thiện:</span> {review.to_improve}</p>}
+      {review.went_well && <p><span className="inline-flex items-center gap-1 text-profit"><ThumbsUp className="h-3.5 w-3.5" /> Làm tốt:</span> {review.went_well}</p>}
+      {review.to_improve && <p className="mt-1"><span className="inline-flex items-center gap-1 text-warn"><RefreshCcw className="h-3.5 w-3.5" /> Cần cải thiện:</span> {review.to_improve}</p>}
     </article>
   );
 }

@@ -1,3 +1,5 @@
+import { Maximize2, Minus, X } from 'lucide-react';
+
 interface TrafficLightsProps {
   onClose: () => void;
   onMinimize: () => void;
@@ -5,9 +7,9 @@ interface TrafficLightsProps {
 }
 
 const LIGHTS = [
-  { key: 'close', color: 'bg-[#ff5f57]', glyph: '×', label: 'Đóng' },
-  { key: 'minimize', color: 'bg-[#febc2e]', glyph: '−', label: 'Thu nhỏ' },
-  { key: 'maximize', color: 'bg-[#28c840]', glyph: '⤢', label: 'Phóng to' },
+  { key: 'close', color: 'bg-[#ff5f57]', Icon: X, label: 'Đóng' },
+  { key: 'minimize', color: 'bg-[#febc2e]', Icon: Minus, label: 'Thu nhỏ' },
+  { key: 'maximize', color: 'bg-[#28c840]', Icon: Maximize2, label: 'Phóng to' },
 ] as const;
 
 export function TrafficLights({ onClose, onMinimize, onToggleMaximize }: TrafficLightsProps) {
@@ -23,7 +25,7 @@ export function TrafficLights({ onClose, onMinimize, onToggleMaximize }: Traffic
           onClick={handlers[light.key]}
           className={`flex h-3 w-3 items-center justify-center rounded-full ${light.color} text-[9px] font-bold leading-none text-black/60 transition-transform hover:scale-110`}
         >
-          <span className="opacity-0 transition-opacity group-hover:opacity-100">{light.glyph}</span>
+          <light.Icon className="h-2 w-2 opacity-0 transition-opacity group-hover:opacity-100" strokeWidth={3} />
         </button>
       ))}
     </div>

@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent } from 'react';
+import { CheckCircle2, FileSpreadsheet, XCircle } from 'lucide-react';
 import { Modal } from '../../../components/Modal';
 import { Combobox } from '../../../components/form/Combobox';
 import { FormField } from '../../../components/form/FormField';
@@ -57,15 +58,15 @@ export function ImportTradesModal({ onClose }: { onClose: () => void }) {
           />
         </FormField>
         <label className="flex cursor-pointer flex-col items-center gap-2 rounded-3xl border-2 border-dashed border-border px-4 py-8 text-center transition-colors hover:border-accent/60 hover:bg-accent/5">
-          <span className="text-2xl">📄</span>
+          <FileSpreadsheet className="h-8 w-8 text-accent" />
           <span>{fileName || 'Chọn file .csv'}</span>
           <input type="file" accept=".csv,text/csv" className="hidden" onChange={handleFile} />
         </label>
         {preview && (
           <div className="space-y-2 rounded-2xl bg-surface-2/60 p-3">
             <p>
-              <span className="text-profit">✓ {preview.trades.length} lệnh hợp lệ</span>
-              {preview.errors.length > 0 && <span className="ml-3 text-loss">✕ {preview.errors.length} dòng lỗi</span>}
+              <span className="inline-flex items-center gap-1 text-profit"><CheckCircle2 className="h-4 w-4" /> {preview.trades.length} lệnh hợp lệ</span>
+              {preview.errors.length > 0 && <span className="ml-3 inline-flex items-center gap-1 text-loss"><XCircle className="h-4 w-4" /> {preview.errors.length} dòng lỗi</span>}
             </p>
             <p className="text-xs text-muted">Cột nhận diện: {preview.mappedHeaders.join(', ') || 'không có'}</p>
             {preview.errors.slice(0, MAX_VISIBLE_ERRORS).map((error) => (

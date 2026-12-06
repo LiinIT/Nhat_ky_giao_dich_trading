@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import type { TradingAccount } from '../../../types/account';
@@ -19,7 +20,7 @@ export function AccountsCard() {
   return (
     <Card
       title="Tài khoản giao dịch"
-      actions={<button className="btn-primary px-2 py-1 text-xs" onClick={() => setForm({ isOpen: true, account: null })}>+ Tài khoản</button>}
+      actions={<button className="btn-primary px-2 py-1 text-xs" onClick={() => setForm({ isOpen: true, account: null })}><Plus className="h-3.5 w-3.5" /> Tài khoản</button>}
     >
       {isLoading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={refetch} />}

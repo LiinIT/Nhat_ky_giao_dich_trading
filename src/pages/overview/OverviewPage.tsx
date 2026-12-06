@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useFilteredTrades } from '../../hooks/useTrades';
@@ -12,11 +13,11 @@ import { MonthlyRChart } from './components/MonthlyRChart';
 import { ResultPieChart } from './components/ResultPieChart';
 import { RecentTrades } from './components/RecentTrades';
 import { PnlCalendar } from './components/PnlCalendar';
-import { UpcomingNews } from './components/UpcomingNews';
-import { RiskAlert } from '../../components/RiskAlert';
-import { AnalyzeButton } from '../../components/AnalyzeButton';
-import { MarketAnalysisCard } from './components/MarketAnalysisCard';
+import { HotNewsPanel } from './components/HotNewsPanel';
+import { MarketSessionsClock } from './components/MarketSessionsClock';
 import { AiLockOverlay } from '../../components/AiLockOverlay';
+import { MarketAnalysisCard } from '../../components/MarketAnalysisCard';
+import { RiskAlert } from '../../components/RiskAlert';
 
 const TOP_ASSETS = 6;
 const RECENT_TRADES = 8;
@@ -34,13 +35,15 @@ export function OverviewPage() {
 
   return (
     <>
-      <PageHeader title="Tổng quan" subtitle="Hiệu suất giao dịch tính theo R (bội số rủi ro)" actions={<AnalyzeButton />} />
+      <PageHeader title="Tổng quan" subtitle="Hiệu suất giao dịch tính theo R (bội số rủi ro)" />
       <RiskAlert />
-      <div className="mb-4">
+      <section className="mb-4 grid items-start gap-4 lg:grid-cols-[7fr_3fr]">
+        <HotNewsPanel />
         <AiLockOverlay>
           <MarketAnalysisCard />
         </AiLockOverlay>
-      </div>
+      </section>
+      <MarketSessionsClock />
       {trades.length === 0 ? (
         <Card>
           <EmptyState
@@ -59,19 +62,18 @@ export function OverviewPage() {
               <ResultPieChart stats={stats} />
             </Card>
           </div>
-          <div className="grid gap-4 xl:grid-cols-3">
+          <div className="grid gap-4 xl:grid-cols-2">
             <Card title="Lịch PnL">
               <PnlCalendar trades={trades} />
             </Card>
             <Card title="R theo tháng">
               <MonthlyRChart months={months} />
             </Card>
-            <UpcomingNews />
           </div>
           <Card title="Hiệu suất theo tài sản">
             <BreakdownTable rows={assetRows} keyLabel="Tài sản" limit={TOP_ASSETS} />
           </Card>
-          <Card title="Lệnh gần đây" actions={<Link to="/journal" className="text-xs text-accent hover:underline">Xem tất cả →</Link>}>
+          <Card title="Lệnh gần đây" actions={<Link to="/journal" className="inline-flex items-center gap-1 text-xs text-accent hover:underline">Xem tất cả <ArrowRight className="h-3 w-3" /></Link>}>
             <RecentTrades trades={trades.slice(0, RECENT_TRADES)} />
           </Card>
         </div>

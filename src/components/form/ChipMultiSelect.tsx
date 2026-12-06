@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from 'react';
+import { Check } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 
 interface ChipMultiSelectProps {
@@ -44,8 +45,10 @@ export function ChipMultiSelect({ options, value, onChange, onCreate }: ChipMult
                 isSelected ? 'border-accent/60 bg-accent/20 text-accent' : 'border-border text-muted hover:text-text'
               }`}
             >
-              {isSelected && '✓ '}
-              {option}
+              <span className="flex items-center gap-1">
+                {isSelected && <Check className="h-3 w-3" />}
+                {option}
+              </span>
             </motion.button>
           );
         })}

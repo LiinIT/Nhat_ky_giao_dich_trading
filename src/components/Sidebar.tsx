@@ -1,12 +1,13 @@
 import { NavLink } from 'react-router-dom';
+import { LayoutDashboard, Newspaper, NotebookPen, PieChart, Wallet } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Tổng quan', icon: '◧' },
-  { to: '/journal', label: 'Nhật ký lệnh', icon: '☰' },
-  { to: '/analysis', label: 'Phân tích & Kiểm kê', icon: '◔' },
-  { to: '/news', label: 'Tin tức', icon: '◉' },
-  { to: '/accounts', label: 'Tài khoản', icon: '◈' },
+  { to: '/', label: 'Tổng quan', Icon: LayoutDashboard },
+  { to: '/journal', label: 'Nhật ký lệnh', Icon: NotebookPen },
+  { to: '/analysis', label: 'Phân tích & Kiểm kê', Icon: PieChart },
+  { to: '/news', label: 'Tin tức', Icon: Newspaper },
+  { to: '/accounts', label: 'Tài khoản', Icon: Wallet },
 ];
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
@@ -33,7 +34,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   transition={{ type: 'spring', stiffness: 480, damping: 36 }}
                 />
               )}
-              <span className="relative w-4 text-center">{item.icon}</span>
+              <item.Icon className="relative h-4 w-4" />
               <span className="relative font-medium">{item.label}</span>
             </>
           )}

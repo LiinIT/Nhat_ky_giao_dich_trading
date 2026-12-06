@@ -24,6 +24,7 @@ export interface NewsItem {
   data: {
     forecast?: string;
     previous?: string;
+    actual?: string;
     outcomes?: MarketOutcome[];
     volume?: number;
   };

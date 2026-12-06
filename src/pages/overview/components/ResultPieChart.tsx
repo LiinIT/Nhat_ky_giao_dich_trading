@@ -1,13 +1,14 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import type { TradeStats } from '../../../utils/stats';
-import { CHART_COLORS, TOOLTIP_STYLE } from '../../../components/chartTheme';
+import { useChartTheme } from '../../../components/chartTheme';
 
 export function ResultPieChart({ stats }: { stats: TradeStats }) {
+  const { colors, tooltip } = useChartTheme();
   const slices = [
-    { name: 'Thắng', value: stats.wins, color: CHART_COLORS.profit },
-    { name: 'Thua', value: stats.losses, color: CHART_COLORS.loss },
-    { name: 'Hoà', value: stats.breakevens, color: CHART_COLORS.neutral },
-    { name: 'Đang mở', value: stats.totalTrades - stats.closedTrades, color: CHART_COLORS.open },
+    { name: 'Thắng', value: stats.wins, color: colors.profit },
+    { name: 'Thua', value: stats.losses, color: colors.loss },
+    { name: 'Hoà', value: stats.breakevens, color: colors.neutral },
+    { name: 'Đang mở', value: stats.totalTrades - stats.closedTrades, color: colors.open },
   ].filter((slice) => slice.value > 0);
 
   return (
@@ -19,7 +20,7 @@ export function ResultPieChart({ stats }: { stats: TradeStats }) {
               <Cell key={slice.name} fill={slice.color} />
             ))}
           </Pie>
-          <Tooltip {...TOOLTIP_STYLE} />
+          <Tooltip {...tooltip} />
         </PieChart>
       </ResponsiveContainer>
       <div className="-mt-4 flex flex-wrap justify-center gap-3 text-xs">

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { AlertTriangle } from 'lucide-react';
 import { Controller, type UseFormReturn } from 'react-hook-form';
 import type { TradeFormValues } from './tradeFormValues';
 import type { TradingRule } from '../../../types/journal';
@@ -44,9 +45,10 @@ export function TradeDisciplineSection({ form, rules, news }: SectionProps) {
         Lệnh giao dịch theo tin / gần giờ ra tin
       </label>
       {nearbyEvents.length > 0 && (
-        <div className="rounded-2xl bg-warn/10 px-3 py-2 text-xs text-warn">
-          ⚠ Có tin quan trọng trong ±30 phút:{' '}
-          {nearbyEvents.map((event) => `${event.currency} ${event.title} (${formatDateTime(event.published_at)})`).join(' · ')}
+        <div className="flex items-start gap-2 rounded-2xl bg-warn/10 px-3 py-2 text-xs text-warn">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>Có tin quan trọng trong ±30 phút:{' '}
+          {nearbyEvents.map((event) => `${event.currency} ${event.title} (${formatDateTime(event.published_at)})`).join(' · ')}</span>
         </div>
       )}
     </fieldset>

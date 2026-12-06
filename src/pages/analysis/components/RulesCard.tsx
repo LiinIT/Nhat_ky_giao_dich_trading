@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { X } from 'lucide-react';
 import { useCreateRule, useDeleteRule, useRules } from '../../../hooks/useJournal';
 import { Card } from '../../../components/Card';
 import { EmptyState, ErrorState, LoadingState } from '../../../components/StateViews';
@@ -38,7 +39,7 @@ export function RulesCard() {
               onClick={() => deleteRule.mutate(rule.id)}
               aria-label="Xoá quy tắc"
             >
-              ✕
+              <X className="h-3.5 w-3.5" />
             </button>
           </li>
         ))}
