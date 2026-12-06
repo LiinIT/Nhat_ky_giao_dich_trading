@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Loader2, Lock, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useIsAiOperator, useLatestAnalysisRequest, useRequestAnalysis } from '../hooks/useMarketAnalysis';
-import { useAiUnlock } from '../hooks/aiUnlock';
+import { useIsAiOperator, useLatestAnalysisRequest, useRequestAnalysis } from '../../../hooks/useMarketAnalysis';
+import { useAiUnlock } from '../../../hooks/aiUnlock';
 
 const STALE_REQUEST_MS = 20 * 60_000;
 const TICK_MS = 1_000;

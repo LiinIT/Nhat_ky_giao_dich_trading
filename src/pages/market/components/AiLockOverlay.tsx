@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Lock } from 'lucide-react';
-import { useAiUnlock } from '../hooks/aiUnlock';
+import { useAiUnlock } from '../../../hooks/aiUnlock';
 
 const SKELETON_LINES = ['w-2/3', 'w-full', 'w-5/6', 'w-full', 'w-3/4', 'w-1/2', 'w-full', 'w-4/5'];
 

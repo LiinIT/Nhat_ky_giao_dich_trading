@@ -50,7 +50,7 @@ export function AppLayout() {
           <Sidebar onNavigate={() => setIsMenuOpen(false)} />
           <div className="mt-auto mb-3 px-2 text-[11px] leading-5 text-muted">
             <p><kbd className="rounded bg-surface-3 px-1">N</kbd> lệnh mới · <kbd className="rounded bg-surface-3 px-1">/</kbd> tìm</p>
-            <p><kbd className="rounded bg-surface-3 px-1">1</kbd>–<kbd className="rounded bg-surface-3 px-1">5</kbd> chuyển trang</p>
+            <p><kbd className="rounded bg-surface-3 px-1">1</kbd>–<kbd className="rounded bg-surface-3 px-1">7</kbd> chuyển trang</p>
           </div>
           <div className="rounded-2xl bg-surface-2/70 p-3">
             <p className="truncate text-xs text-muted">{user.email}</p>

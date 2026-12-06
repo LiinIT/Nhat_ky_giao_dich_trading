@@ -4,13 +4,13 @@
 import { createClient } from '@supabase/supabase-js';
 import { XMLParser } from 'fast-xml-parser';
 import { fetchEconomicCalendar, preserveActuals } from './lib/economicCalendar.mjs';
+import { fetchReleaseMarkets, fetchTagMarkets, linkPolymarketToEvents } from './lib/polymarket.mjs';
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const REQUEST_TIMEOUT_MS = 20_000;
 const RETENTION_DAYS = 14;
 const MAX_ARTICLES_PER_FEED = 30;
-const POLYMARKET_LIMIT_PER_TAG = 12;
 const SUMMARY_MAX_LENGTH = 300;
 
 const RSS_FEEDS = [
@@ -20,8 +20,6 @@ const RSS_FEEDS = [
   { source: 'Cointelegraph', url: 'https://cointelegraph.com/rss' },
   { source: 'CoinDesk', url: 'https://www.coindesk.com/arc/outboundfeeds/rss/' },
 ];
-
-const POLYMARKET_TAGS = ['economy', 'fed-rates', 'crypto'];
 
 const BULLISH_WORDS = ['tăng', 'bứt phá', 'phục hồi', 'kỷ lục', 'khởi sắc', 'surge', 'rally', 'jump', 'soar', 'record high', 'gain', 'bullish'];
 const BEARISH_WORDS = ['giảm', 'lao dốc', 'bán tháo', 'sụt', 'suy thoái', 'plunge', 'drop', 'fall', 'crash', 'slump', 'sell-off', 'bearish'];
@@ -71,44 +69,6 @@ async function loadStoredActuals(supabase) {
   return new Map(data.map((row) => [row.external_id, row.data.actual]));
 }
 
-function polymarketOutcomes(event) {
-  const openMarkets = (event.markets ?? []).filter((market) => !market.closed);
-  if (openMarkets.length === 1) {
-    const [market] = openMarkets;
-    const labels = JSON.parse(market.outcomes ?? '[]');
-    const prices = JSON.parse(market.outcomePrices ?? '[]');
-    return labels.map((label, index) => ({ label, probability: Number(prices[index] ?? 0) }));
-  }
-  return openMarkets
-    .map((market) => ({
-      label: market.groupItemTitle || market.question,
-      probability: Number(JSON.parse(market.outcomePrices ?? '[]')[0] ?? 0),
-    }))
-    .sort((a, b) => b.probability - a.probability);
-}
-
-async function fetchPolymarket() {
-  const items = [];
-  for (const tag of POLYMARKET_TAGS) {
-    const url = `https://gamma-api.polymarket.com/events?closed=false&active=true&tag_slug=${tag}&order=volume&ascending=false&limit=${POLYMARKET_LIMIT_PER_TAG}`;
-    const events = JSON.parse(await fetchText(url));
-    for (const event of events) {
-      items.push({
-        source: 'Polymarket',
-        external_id: String(event.id),
-        kind: 'market',
-        title: event.title,
-        url: `https://polymarket.com/event/${event.slug}`,
-        summary: tag,
-        published_at: event.endDate ?? null,
-        auto_bias: null,
-        data: { outcomes: polymarketOutcomes(event), volume: Math.round(Number(event.volume ?? 0)) },
-      });
-    }
-  }
-  return items;
-}
-
 async function fetchRssFeed({ source, url }) {
   const parser = new XMLParser({ ignoreAttributes: true });
   const xml = parser.parse(await fetchText(url));
@@ -135,11 +95,19 @@ async function fetchRssFeed({ source, url }) {
 async function collectAll() {
   const jobs = [
     { name: 'ForexFactory', run: fetchForexFactory },
-    { name: 'Polymarket', run: fetchPolymarket },
+    { name: 'Polymarket', run: () => fetchTagMarkets(fetchText) },
+    { name: 'Polymarket releases', run: () => fetchReleaseMarkets(fetchText) },
     ...RSS_FEEDS.map((feed) => ({ name: feed.source, run: () => fetchRssFeed(feed) })),
   ];
   const results = await Promise.allSettled(jobs.map((job) => job.run()));
+  const valueOf = (name) => {
+    const result = results[jobs.findIndex((job) => job.name === name)];
+    return result?.status === 'fulfilled' ? result.value : [];
+  };
+  const linkedEvents = linkPolymarketToEvents(valueOf('ForexFactory'), valueOf('Polymarket releases'));
+  log.i(`[fetch-news] linked Polymarket to ${linkedEvents.filter((item) => item.data.polymarket).length} events`);
   return results.flatMap((result, index) => {
+    if (jobs[index].name === 'ForexFactory' && result.status === 'fulfilled') return linkedEvents;
     if (result.status === 'fulfilled') {
       log.i(`[fetch-news] ${jobs[index].name}: ${result.value.length} items`);
       return result.value;

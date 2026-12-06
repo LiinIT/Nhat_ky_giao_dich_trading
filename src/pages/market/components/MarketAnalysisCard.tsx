@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, CalendarClock, Sparkles } from 'lucide-react';
-import type { MarketSentiment } from '../types/analysis';
-import { useMarketAnalyses } from '../hooks/useMarketAnalysis';
-import { Card } from './Card';
-import { BiasBadge } from './Badges';
+import type { MarketSentiment } from '../../../types/analysis';
+import { useMarketAnalyses } from '../../../hooks/useMarketAnalysis';
+import { Card } from '../../../components/Card';
+import { BiasBadge } from '../../../components/Badges';
 import { AnalyzeButton } from './AnalyzeButton';
-import { Combobox } from './form/Combobox';
-import { EmptyState, ErrorState, LoadingState } from './StateViews';
-import { formatDateTime } from '../utils/format';
+import { Combobox } from '../../../components/form/Combobox';
+import { EmptyState, ErrorState, LoadingState } from '../../../components/StateViews';
+import { formatDateTime } from '../../../utils/format';
 
 const SENTIMENT_STYLES: Record<MarketSentiment, { label: string; className: string }> = {
   risk_on: { label: 'Risk-on', className: 'bg-profit/15 text-profit' },
@@ -26,7 +26,7 @@ export function MarketAnalysisCard() {
       title="Phân tích thị trường"
       actions={<Sparkles className="h-4 w-4 text-accent" />}
     >
-      <div className="mb-4 flex flex-col gap-2">
+      <div className="mb-4 grid gap-2 sm:grid-cols-[minmax(0,240px)_minmax(0,260px)] sm:items-start">
         <AnalyzeButton />
         {analyses.length > 1 && (
           <Combobox
@@ -53,9 +53,13 @@ export function MarketAnalysisCard() {
                 {formatDateTime(analysis.created_at)} · {analysis.trigger === 'manual' ? 'bấm tay' : 'tự động'} · {analysis.news_reviewed} tin
               </span>
             </div>
-            <p className="font-medium leading-snug">{analysis.headline}</p>
-            <div className="whitespace-pre-line text-sm leading-6 text-text/85">{analysis.overview}</div>
+            <p className="text-lg font-medium leading-snug">{analysis.headline}</p>
+            <div className="grid gap-5 lg:grid-cols-[3fr_2fr]">
+            <div className="space-y-4">
+            <div className="whitespace-pre-line text-sm leading-7 text-text/85">{analysis.overview}</div>
 
+            </div>
+            <div className="space-y-4">
             {analysis.assets.length > 0 && (
               <ul className="space-y-2">
                 {analysis.assets.map((asset) => (
@@ -83,6 +87,8 @@ export function MarketAnalysisCard() {
                 <ul className="list-disc space-y-1 pl-4 text-sm">{analysis.upcoming.map((item) => <li key={item}>{item}</li>)}</ul>
               </div>
             )}
+            </div>
+            </div>
             <p className="text-[11px] text-muted">Thông tin tham khảo do AI tạo, có thể sai. Không phải lời khuyên đầu tư.</p>
           </motion.div>
         )}

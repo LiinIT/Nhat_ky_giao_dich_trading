@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Newspaper, NotebookPen, PieChart, Wallet } from 'lucide-react';
+import { Dices, LayoutDashboard, Newspaper, NotebookPen, PieChart, Sparkles, Wallet } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const NAV_ITEMS = [
@@ -7,6 +7,8 @@ const NAV_ITEMS = [
   { to: '/journal', label: 'Nhật ký lệnh', Icon: NotebookPen },
   { to: '/analysis', label: 'Phân tích & Kiểm kê', Icon: PieChart },
   { to: '/news', label: 'Tin tức', Icon: Newspaper },
+  { to: '/bets', label: 'Cá cược theo tin', Icon: Dices },
+  { to: '/market', label: 'Phân tích thị trường', Icon: Sparkles },
   { to: '/accounts', label: 'Tài khoản', Icon: Wallet },
 ];
 

@@ -5,6 +5,7 @@ import { eventPriority, parseIndicatorValue } from '../../../utils/eventPriority
 import { EventCountdown } from './EventCountdown';
 import { PriorityChip } from './PriorityChip';
 import { ReviewCell } from './ReviewCell';
+import { PolymarketHint } from './PolymarketHint';
 
 const IMPACT_DOT: Record<string, string> = { High: 'bg-loss', Medium: 'bg-warn', Low: 'bg-profit' };
 const INVERSE_INDICATORS = ['unemployment', 'jobless', 'claims'];
@@ -52,7 +53,12 @@ export function EconomicEventRow({ event, now, isAiUnlocked, review, onReview }:
       </td>
       <td className="min-w-[180px] py-2.5 pr-3 align-top">{event.title}</td>
       <td className="py-2.5 pr-3 text-right align-top text-muted tabular-nums">{event.data.previous || '—'}</td>
-      <td className="py-2.5 pr-3 text-right align-top tabular-nums">{event.data.forecast || '—'}</td>
+      <td className="py-2.5 pr-3 text-right align-top tabular-nums">
+        <div className="flex flex-col items-end">
+          <span>{event.data.forecast || '—'}</span>
+          {event.data.polymarket && <PolymarketHint market={event.data.polymarket} />}
+        </div>
+      </td>
       <td className={`py-2.5 pr-3 text-right align-top font-semibold tabular-nums ${actualTone(event)}`}>{event.data.actual || '—'}</td>
       <td className="py-2.5 pr-3 align-top">
         <AiForecastCell event={event} isAiUnlocked={isAiUnlocked} />

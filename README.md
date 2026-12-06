@@ -4,13 +4,15 @@ Dashboard nhật ký giao dịch: React + Vite + TypeScript, dữ liệu trên S
 
 | Trang | Nội dung |
 |---|---|
-| Tổng quan | KPI, equity curve, lịch PnL heatmap, R theo tháng, tin quan trọng 24h tới, cảnh báo vượt giới hạn rủi ro |
+| Tổng quan | KPI, tin nóng + sự kiện sắp diễn ra, đồng hồ phiên forex theo giờ VN, equity curve, lịch PnL, cảnh báo rủi ro |
 | Nhật ký lệnh | Ghi / sửa / nhân bản lệnh, bảng chọn cột, popup chi tiết, lọc, nhập & xuất CSV |
-| Phân tích & Kiểm kê | Thống kê theo setup, tâm lý, phiên, giờ, tuân thủ quy tắc, theo tin...; phân bố R; MAE/MFE; checklist; kiểm kê; tính khối lượng lệnh |
-| Tin tức | ForexFactory, Polymarket, RSS (VnExpress, CafeF, Investing, Cointelegraph, CoinDesk) + đánh giá AI (tuỳ chọn) + đánh giá của bạn |
+| Phân tích & Kiểm kê | Thống kê theo setup, tâm lý, phiên, giờ, tuân thủ quy tắc...; phân bố R; MAE/MFE; checklist; kiểm kê; tính khối lượng lệnh |
+| Tin tức | Lịch kinh tế 2 tuần (đếm ngược, kỳ vọng + Polymarket, thực tế, dự báo AI, ưu tiên BUY/SELL), tin bài RSS |
+| Cá cược theo tin | Kèo Polymarket cho từng lần ra tin, ghép với lịch kinh tế, so với kỳ vọng; kèo dài hạn |
+| Phân tích thị trường | Bản phân tích AI (Claude Code + gói Pro), khoá bằng mật khẩu tạm |
 | Tài khoản | Tài khoản giao dịch, nạp/rút, số dư, hồ sơ, giới hạn rủi ro, danh mục tuỳ chọn |
 
-Phím tắt: `N` ghi lệnh mới · `/` tìm kiếm · `1`–`5` chuyển trang.
+Phím tắt: `N` ghi lệnh mới · `/` tìm kiếm · `1`–`7` chuyển trang.
 
 ## Cài đặt
 

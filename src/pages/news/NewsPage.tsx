@@ -2,20 +2,16 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { NewsItem, NewsKind, NewsReview } from '../../types/news';
 import { useNews, useNewsReviews } from '../../hooks/useNews';
-import { AiLockOverlay } from '../../components/AiLockOverlay';
-import { MarketAnalysisCard } from '../../components/MarketAnalysisCard';
 import { PageHeader } from '../../components/PageHeader';
 import { Card } from '../../components/Card';
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews';
 import { formatDateTime } from '../../utils/format';
 import { EconomicCalendar } from './components/EconomicCalendar';
-import { PredictionMarketList } from './components/PredictionMarketList';
 import { ArticleList } from './components/ArticleList';
 import { NewsReviewModal } from './components/NewsReviewModal';
 
 const TABS: { kind: NewsKind; label: string }[] = [
   { kind: 'event', label: 'Lịch kinh tế' },
-  { kind: 'market', label: 'Polymarket' },
   { kind: 'article', label: 'Tin bài' },
 ];
 
@@ -38,10 +34,9 @@ export function NewsPage() {
     <>
       <PageHeader
         title="Tin tức & Đánh giá"
-        subtitle={`Tự động cập nhật mỗi 30 phút · Lần cuối: ${formatDateTime(lastFetchedAt)}`}
+        subtitle={`Tự động cập nhật mỗi 5 phút · Lần cuối: ${formatDateTime(lastFetchedAt)}`}
       />
-      <div className="grid items-start gap-4 xl:grid-cols-3">
-      <Card className="xl:col-span-2">
+      <Card className="min-w-0">
         <div className="mb-4 inline-flex gap-1 rounded-full bg-surface-2 p-1">
           {TABS.map((tab) => (
             <button
@@ -64,17 +59,10 @@ export function NewsPage() {
         {!isLoading && !error && itemsOfKind.length > 0 && (
           <>
             {activeKind === 'event' && <EconomicCalendar {...listProps} />}
-            {activeKind === 'market' && <PredictionMarketList {...listProps} />}
             {activeKind === 'article' && <ArticleList {...listProps} />}
           </>
         )}
       </Card>
-      <aside className="xl:sticky xl:top-24">
-        <AiLockOverlay>
-          <MarketAnalysisCard />
-        </AiLockOverlay>
-      </aside>
-      </div>
       <p className="mt-3 text-xs text-muted">
         Nhãn <b>AI</b> do Claude (qua gói Pro, chạy trong GitHub Actions) đánh giá; nhãn còn lại là quy tắc đơn giản (forecast vs previous, từ khoá). Tất cả chỉ mang tính tham khảo, không phải lời khuyên đầu tư.
       </p>
