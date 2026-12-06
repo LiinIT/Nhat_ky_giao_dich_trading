@@ -1,0 +1,65 @@
+export type Tone = 'bull' | 'bear' | 'accent' | 'muted';
+
+export interface Candle {
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+}
+
+export type Annotation =
+  | { kind: 'zone'; from: number; to?: number; top: number; bottom: number; label: string; tone: Tone }
+  | { kind: 'line'; price: number; from?: number; to?: number; label: string; tone: Tone; dashed?: boolean }
+  | { kind: 'mark'; at: number; price: number; label: string; tone: Tone; below?: boolean }
+  | { kind: 'segment'; from: number; fromPrice: number; to: number; toPrice: number; label: string; tone: Tone };
+
+export interface Diagram {
+  candles: Candle[];
+  annotations: Annotation[];
+  caption?: string;
+}
+
+export interface Concept {
+  id: string;
+  name: string;
+  short?: string;
+  summary: string;
+  identify: string[];
+  parts?: string[];
+  use: string[];
+  why: string;
+  origin: string;
+  example: string;
+  mistakes?: string[];
+  diagram?: Diagram;
+  journalFactor?: string;
+}
+
+export interface Combo {
+  id: string;
+  name: string;
+  level: 'Trung bình' | 'Nâng cao';
+  summary: string;
+  ingredients: string[];
+  steps: string[];
+  entry: string;
+  stopLoss: string;
+  target: string;
+  example: string;
+  avoid: string[];
+  diagram?: Diagram;
+}
+
+export interface GlossaryTerm {
+  term: string;
+  full: string;
+  meaning: string;
+  conceptId?: string;
+}
+
+export interface CourseModule {
+  id: string;
+  title: string;
+  description: string;
+  concepts: Concept[];
+}

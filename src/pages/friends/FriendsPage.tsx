@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
+import { PillTabs, type PillTab } from '../../components/PillTabs';
 import type { FriendshipRow } from '../../types/friends';
 import { PageHeader } from '../../components/PageHeader';
 import { ErrorState, LoadingState } from '../../components/StateViews';
@@ -19,7 +20,7 @@ export function FriendsPage() {
   const incomingCount = friendships.filter((item) => item.status === 'pending' && item.direction === 'incoming').length;
   const friendCount = friendships.filter((item) => item.status === 'accepted').length;
 
-  const tabs: { value: Tab; label: string; badge?: number }[] = [
+  const tabs: PillTab<Tab>[] = [
     { value: 'search', label: 'Tìm kiếm' },
     { value: 'friends', label: 'Bạn bè', badge: friendCount },
     { value: 'requests', label: 'Lời mời', badge: incomingCount },
@@ -29,21 +30,8 @@ export function FriendsPage() {
   return (
     <>
       <PageHeader title="Bạn bè" subtitle="Tìm bạn theo @username, kết bạn, xem nhật ký (chỉ đọc) và so tài hàng tháng" />
-      <div className="mb-4 inline-flex flex-wrap gap-1 rounded-full bg-surface-2 p-1">
-        {tabs.map((item) => (
-          <button
-            key={item.value}
-            type="button"
-            onClick={() => setTab(item.value)}
-            className={`relative rounded-full px-4 py-1.5 text-sm transition-colors ${tab === item.value ? 'text-on-accent' : 'text-muted hover:text-text'}`}
-          >
-            {tab === item.value && <motion.span layoutId="friends-tab" className="absolute inset-0 rounded-full bg-accent" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
-            <span className="relative">
-              {item.label}
-              {item.badge ? <span className="ml-1.5 rounded-full bg-tertiary/25 px-1.5 text-[10px] font-bold">{item.badge}</span> : null}
-            </span>
-          </button>
-        ))}
+      <div className="mb-4">
+        <PillTabs tabs={tabs} value={tab} onChange={setTab} layoutId="friends-tab" />
       </div>
       {isLoading && <LoadingState />}
       {error && <ErrorState error={error} onRetry={refetch} />}

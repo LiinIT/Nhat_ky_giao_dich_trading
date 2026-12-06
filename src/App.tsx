@@ -18,6 +18,7 @@ const BetsPage = lazy(() => import('./pages/bets/BetsPage').then((m) => ({ defau
 const GuidePage = lazy(() => import('./pages/guide/GuidePage').then((m) => ({ default: m.GuidePage })));
 const FriendsPage = lazy(() => import('./pages/friends/FriendsPage').then((m) => ({ default: m.FriendsPage })));
 const AdminPage = lazy(() => import('./pages/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
+const CoursePage = lazy(() => import('./pages/course/CoursePage').then((m) => ({ default: m.CoursePage })));
 const AccountsPage = lazy(() => import('./pages/accounts/AccountsPage').then((m) => ({ default: m.AccountsPage })));
 
 export function App() {
@@ -41,6 +42,7 @@ export function App() {
             <Route path="market" element={<MarketPage />} />
             <Route path="friends" element={<FriendsPage />} />
             <Route path="accounts" element={<AccountsPage />} />
+            <Route path="course" element={<CoursePage />} />
             <Route path="guide" element={<GuidePage />} />
             <Route path="admin" element={<AdminPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
