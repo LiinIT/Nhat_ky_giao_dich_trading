@@ -1,5 +1,12 @@
 import type { Combo } from '../../types/course';
 import { buildCandles } from '../../utils/candleBuilder';
+import {
+  CONTINUATION_EXAMPLES,
+  HTF_POI_LTF_EXAMPLES,
+  IDM_OB_EXAMPLES,
+  SWEEP_CHOCH_FVG_EXAMPLES,
+  SWEEP_MSS_OB_EXAMPLES,
+} from './comboExamples';
 
 export const TRADING_PROCESS: string[] = [
   'Xem lịch tin (trang Tin tức). Có tin đỏ sắp ra trong 30 phút → không vào lệnh mới.',
@@ -30,6 +37,7 @@ export const COMBOS: Combo[] = [
     target: 'Đỉnh cũ gần nhất (BSL) phía trên.',
     example: 'Vàng M15: hai đáy 1990, quét xuống 1986, tăng lên 2002 phá đỉnh 1998 để lại FVG 1993–1996. Mua 1995, cắt lỗ 1985, mục tiêu 2015 → R:R 1:2.',
     avoid: ['CHoCH ngược xu hướng H4.', 'Cú phá yếu, không để lại FVG.'],
+    examples: SWEEP_CHOCH_FVG_EXAMPLES,
     diagram: {
       candles: buildCandles(70, [66, { c: 62, l: 60.5 }, 64, { c: 66, h: 67 }, 63, { c: 61, l: 60.2 }, { o: 61, c: 60.5, h: 62, l: 56.5 }, 63, 70, 71, { c: 67, l: 66 }, 73, 78]),
       annotations: [
@@ -69,6 +77,99 @@ export const COMBOS: Combo[] = [
       ],
     },
     avoid: ['Vùng H4 đã bị chạm nhiều lần.', 'Không có CHoCH khung nhỏ mà vẫn vào.'],
+    examples: HTF_POI_LTF_EXAMPLES,
+  },
+  {
+    id: 'sweep-mss-ob',
+    name: 'Quét → MSS → OB',
+    level: 'Trung bình',
+    summary: 'Giống "Quét → CHoCH → FVG" nhưng vào lệnh ở Order Block — cây nến ngược màu cuối cùng trước cú phá cấu trúc.',
+    ingredients: ['Thanh khoản (đỉnh/đáy bằng nhau)', 'Quét thanh khoản', 'MSS', 'Order Block (OB / IOB)'],
+    steps: [
+      'Đánh dấu thanh khoản rõ ràng: đỉnh/đáy bằng nhau hoặc đỉnh/đáy cũ.',
+      'Chờ giá quét qua rồi quay đầu (râu dài, đóng cửa ngược lại).',
+      'Giá phá đáy/đỉnh gần nhất bằng nến thân dài (MSS).',
+      'Đánh dấu OB: nến ngược màu cuối cùng trước cú phá. Đặt lệnh chờ ở OB.',
+    ],
+    entry: 'Mép OB (hoặc 50% OB nếu OB to).',
+    stopLoss: 'Ngoài đỉnh/đáy vừa quét.',
+    target: 'Thanh khoản đối diện: đáy/đỉnh cũ, EQL/EQH, thanh khoản khung lớn.',
+    example: 'Vàng H1: hai đỉnh 2050, giá quét lên 2054 rồi phá đáy 2040 (MSS). OB 2046–2049 → bán 2047, cắt lỗ 2055, mục tiêu đáy cũ 2023 → R:R 1:3.',
+    avoid: ['Cú quét không có MSS theo sau — chỉ là giá đang phá vỡ thật.', 'OB đã bị giá chạm lại một lần trước đó.'],
+    diagram: {
+      candles: buildCandles(60, [64, { c: 68, h: 70 }, 65, { c: 68.5, h: 69.8 }, { c: 66, h: 69 }, { c: 69, h: 72.5 }, { c: 62, l: 61 }, 60.5, 64, { c: 67.5, h: 68.2 }, 63, 58, { c: 55, l: 53.5 }]),
+      annotations: [
+        { kind: 'line', price: 70, from: 1, to: 4, label: 'EQH', tone: 'muted', dashed: true },
+        { kind: 'mark', at: 5, price: 72.5, label: '1. Quét', tone: 'bear' },
+        { kind: 'line', price: 63.5, from: 2, to: 6, label: '', tone: 'accent', dashed: true },
+        { kind: 'mark', at: 6, price: 61, label: '2. MSS', tone: 'accent', below: true },
+        { kind: 'zone', from: 5, top: 69, bottom: 66, label: '3. OB', tone: 'bear' },
+        { kind: 'line', price: 74.5, from: 6, label: 'SL', tone: 'bear', dashed: true },
+        { kind: 'line', price: 58.5, from: 0, label: 'Đáy cũ (mục tiêu)', tone: 'bull', dashed: true },
+      ],
+    },
+    examples: SWEEP_MSS_OB_EXAMPLES,
+  },
+  {
+    id: 'idm-ob',
+    name: 'Inducement (IDM) → OB',
+    level: 'Nâng cao',
+    summary: 'Không vào ở lần hồi đầu tiên. Chờ giá quét IDM — đáy/đỉnh hồi gần nhất — rồi mới vào ở OB phía sau nó.',
+    ingredients: ['MSS / BOS', 'IDM (đáy/đỉnh hồi đầu tiên)', 'Quét IDM', 'OB / Demand / Supply'],
+    steps: [
+      'Sau MSS/BOS, xác định OB tạo ra cú phá.',
+      'Đánh dấu IDM: đáy hồi đầu tiên (lệnh mua) hoặc đỉnh hồi đầu tiên (lệnh bán) nằm giữa giá và OB.',
+      'Không đặt lệnh ở các vùng nằm trước IDM — đó là bẫy cho người vào sớm.',
+      'Giá quét IDM rồi chạm OB → vào lệnh.',
+    ],
+    entry: 'OB/Demand nằm sau IDM, sau khi IDM đã bị quét.',
+    stopLoss: 'Ngoài OB.',
+    target: 'Đỉnh/đáy tạo ra cú phá, hoặc thanh khoản khung lớn.',
+    example: 'GBPJPY H1 giảm: MSS để lại OB 210.35–210.50, đỉnh hồi 210.10 là IDM. Giá quét 210.10 lên 210.38 → bán 210.35, cắt lỗ 210.55, mục tiêu 209.15 → R:R 1:6.',
+    avoid: ['IDM chưa bị quét mà giá đã bật — bỏ, không đuổi.', 'Giá quét IDM nhưng đóng cửa xuyên qua OB.'],
+    diagram: {
+      candles: buildCandles(60, [56, { c: 53, l: 51.5 }, 57, { c: 63, h: 64 }, 61, { c: 66, h: 67 }, 63, { c: 60.5, l: 58.8 }, { c: 56.5, l: 55.2 }, 60, 64, { c: 69, h: 70 }]),
+      annotations: [
+        { kind: 'zone', from: 1, top: 56, bottom: 52, label: 'OB', tone: 'bull' },
+        { kind: 'mark', at: 3, price: 64, label: 'MSS', tone: 'accent' },
+        { kind: 'line', price: 59.5, from: 4, to: 7, label: 'IDM', tone: 'muted', dashed: true },
+        { kind: 'mark', at: 7, price: 58.8, label: '1. Quét IDM', tone: 'bear', below: true },
+        { kind: 'mark', at: 8, price: 55.2, label: '2. Vào', tone: 'bull', below: true },
+        { kind: 'line', price: 51, from: 1, label: 'SL', tone: 'bear', dashed: true },
+        { kind: 'line', price: 67, from: 5, label: 'Đỉnh (mục tiêu)', tone: 'bull', dashed: true },
+      ],
+    },
+    examples: IDM_OB_EXAMPLES,
+  },
+  {
+    id: 'continuation-ob',
+    name: 'Tiếp diễn: BOS → hồi về OB/FVG',
+    level: 'Trung bình',
+    summary: 'Đã có xu hướng rõ: mỗi lần BOS để lại OB/FVG — chờ giá hồi về đó để vào thuận dòng lệnh (order flow).',
+    ingredients: ['Xu hướng (chuỗi BOS)', 'Order flow (OF)', 'OB / FVG của nhịp phá', 'Thanh khoản ngay trước OB'],
+    steps: [
+      'Xác nhận xu hướng: ít nhất 2 BOS cùng chiều.',
+      'Đánh dấu OB/FVG của nhịp vừa BOS.',
+      'Ưu tiên khi có thanh khoản (đáy/đỉnh bằng nhau, đường xu hướng) nằm ngay trước OB — giá sẽ quét rồi mới chạm OB.',
+      'Vào lệnh khi giá chạm OB/FVG, thuận xu hướng.',
+    ],
+    entry: 'OB hoặc FVG của nhịp BOS gần nhất.',
+    stopLoss: 'Ngoài OB / ngoài đáy (đỉnh) hồi.',
+    target: 'Đỉnh/đáy kế tiếp (thanh khoản ngoài).',
+    example: 'NZDUSD M45: BOS tăng để lại OB 0.5452–0.5456. Giá hồi về → mua 0.54563, cắt lỗ 0.54511, mục tiêu đỉnh 0.55009 → R:R ≈ 1:8.',
+    avoid: ['Xu hướng đã chạy rất xa, gần vùng HTF ngược chiều.', 'Nhịp hồi phá qua đáy/đỉnh tạo BOS — cấu trúc đã hỏng.'],
+    diagram: {
+      candles: buildCandles(50, [54, { c: 58, h: 59.5 }, 55.5, 53.5, 58, { c: 63, h: 64 }, 61, { c: 57, l: 55 }, 61, 65, { c: 69, h: 70 }]),
+      annotations: [
+        { kind: 'line', price: 59.5, from: 1, to: 5, label: '', tone: 'accent', dashed: true },
+        { kind: 'mark', at: 5, price: 64, label: 'BOS', tone: 'accent' },
+        { kind: 'zone', from: 3, top: 55.5, bottom: 52, label: 'OB', tone: 'bull' },
+        { kind: 'mark', at: 7, price: 55, label: 'Vào', tone: 'bull', below: true },
+        { kind: 'line', price: 51.5, from: 3, label: 'SL', tone: 'bear', dashed: true },
+        { kind: 'line', price: 69.5, from: 5, label: 'Đỉnh kế tiếp (mục tiêu)', tone: 'bull', dashed: true },
+      ],
+    },
+    examples: CONTINUATION_EXAMPLES,
   },
   {
     id: 'po3-killzone',

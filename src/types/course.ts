@@ -48,6 +48,18 @@ export interface Combo {
   example: string;
   avoid: string[];
   diagram?: Diagram;
+  examples?: ComboExample[];
+}
+
+export type ChartSource = 'Zoom Trader' | 'TrendForge.FX';
+
+export interface ComboExample {
+  image: string;
+  title: string;
+  direction: 'Mua' | 'Bán' | 'Hai chiều';
+  source: ChartSource;
+  reasons: string[];
+  plan?: string;
 }
 
 export interface GlossaryTerm {

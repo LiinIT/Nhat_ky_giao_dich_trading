@@ -2,6 +2,7 @@ import { Ban, Crosshair, Flag, ListOrdered, ShieldAlert } from 'lucide-react';
 import type { Combo } from '../../../types/course';
 import { Card } from '../../../components/Card';
 import { CandleDiagram } from './CandleDiagram';
+import { ComboExamples } from './ComboExamples';
 import { ConceptSection } from './ConceptSection';
 import { TradePlanRow } from './TradePlanRow';
 
@@ -50,6 +51,7 @@ export function ComboCard({ combo }: { combo: Combo }) {
           <ConceptSection title="Không vào khi" Icon={Ban} items={combo.avoid} tone="text-loss" />
         </div>
       </div>
+      {combo.examples && combo.examples.length > 0 && <ComboExamples examples={combo.examples} />}
     </Card>
   );
 }

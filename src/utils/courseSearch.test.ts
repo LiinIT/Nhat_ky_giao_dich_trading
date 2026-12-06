@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COMBOS, COURSE_MODULES, GLOSSARY } from '../constants/course';
 import { ENTRY_FACTOR_GROUPS } from '../constants/entryFactorGroups';
@@ -57,9 +58,16 @@ describe('course content integrity', () => {
     const lists = [
       ...allConcepts.flatMap((concept) => [concept.identify, concept.use, concept.parts ?? [], concept.mistakes ?? []]),
       ...COMBOS.flatMap((combo) => [combo.steps, combo.ingredients, combo.avoid]),
+      ...COMBOS.flatMap((combo) => combo.examples ?? []).map((example) => example.reasons),
       GLOSSARY.map((term) => term.term),
     ];
     expect(lists.filter((list) => new Set(list).size !== list.length)).toEqual([]);
+  });
+
+  it('uses every lesson image exactly once, and every example image exists', () => {
+    const lessonFiles = readdirSync('public/lessons').filter((file) => file.endsWith('.jpg')).sort();
+    const usedImages = COMBOS.flatMap((combo) => combo.examples ?? []).map((example) => example.image);
+    expect([...usedImages].sort()).toEqual(lessonFiles);
   });
 });
 
