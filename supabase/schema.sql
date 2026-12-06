@@ -359,3 +359,6 @@ begin
     end if;
   end loop;
 end $$;
+
+-- Làm mới schema cache của API để nhận cột mới ngay (tránh lỗi "Could not find the '...' column in the schema cache").
+notify pgrst, 'reload schema';

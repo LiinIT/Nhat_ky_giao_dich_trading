@@ -1,30 +1,28 @@
 import { useMemo, useState } from 'react';
-import { CopyX, Sparkles } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { CopyX, FileCheck2, Sparkles } from 'lucide-react';
 import type { TradeInput } from '../../../types/trade';
+import type { LoadedImportFile } from '../../../utils/importFile';
 import { Modal } from '../../../components/Modal';
 import { Combobox } from '../../../components/form/Combobox';
 import { FormField } from '../../../components/form/FormField';
 import { useAccounts } from '../../../hooks/useAccounts';
 import { useAllTrades, useImportTrades } from '../../../hooks/useTrades';
 import { splitNewTrades } from '../../../utils/tradeDedupe';
-import { CsvImportPanel } from './CsvImportPanel';
-import { Mt5ImportPanel } from './Mt5ImportPanel';
+import { ImportDropzone } from './ImportDropzone';
+import { Mt5ImportPreview } from './Mt5ImportPreview';
+import { JournalImportPreview } from './JournalImportPreview';
 
-type Source = 'mt5' | 'csv';
-const SOURCES: { value: Source; label: string }[] = [
-  { value: 'mt5', label: 'Báo cáo MT5' },
-  { value: 'csv', label: 'File CSV' },
-];
+const FORMAT_LABELS = { mt5: 'Báo cáo lịch sử MT5', journal: 'Bảng nhật ký' } as const;
 
 export function ImportTradesModal({ onClose }: { onClose: () => void }) {
   const { data: accounts = [] } = useAccounts();
-  const importTrades = useImportTrades();
   const { data: existingTrades = [] } = useAllTrades();
-  const [source, setSource] = useState<Source>('mt5');
+  const importTrades = useImportTrades();
   const [accountId, setAccountId] = useState('');
+  const [loaded, setLoaded] = useState<LoadedImportFile | null>(null);
   const [pendingTrades, setPendingTrades] = useState<TradeInput[]>([]);
-  const isMt5 = source === 'mt5';
+
+  const isMt5 = loaded?.format === 'mt5';
   const split = useMemo(() => splitNewTrades(pendingTrades, existingTrades), [pendingTrades, existingTrades]);
   const skipped = split.duplicateOfExisting + split.duplicateInFile;
   const skippedDetail = [
@@ -34,6 +32,11 @@ export function ImportTradesModal({ onClose }: { onClose: () => void }) {
     .filter(Boolean)
     .join(', ');
   const canImport = split.fresh.length > 0 && (!isMt5 || Boolean(accountId));
+
+  const handleLoaded = (file: LoadedImportFile | null) => {
+    setLoaded(file);
+    setPendingTrades([]);
+  };
 
   const handleImport = () => {
     if (canImport) importTrades.mutate({ inputs: split.fresh, skipDuplicates: isMt5 }, { onSuccess: onClose });
@@ -54,24 +57,7 @@ export function ImportTradesModal({ onClose }: { onClose: () => void }) {
       }
     >
       <div className="space-y-4 text-sm">
-        <div className="inline-flex gap-1 rounded-full bg-surface-2 p-1">
-          {SOURCES.map((item) => (
-            <button
-              key={item.value}
-              onClick={() => {
-                setSource(item.value);
-                setPendingTrades([]);
-              }}
-              className={`relative rounded-full px-4 py-1.5 text-sm transition-colors ${source === item.value ? 'text-on-accent' : 'text-muted hover:text-text'}`}
-            >
-              {source === item.value && (
-                <motion.span layoutId="import-source" className="absolute inset-0 rounded-full bg-accent" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />
-              )}
-              <span className="relative">{item.label}</span>
-            </button>
-          ))}
-        </div>
-        <FormField label={isMt5 ? 'Tài khoản MT5 *' : 'Gán vào tài khoản'}>
+        <FormField label={isMt5 ? 'Tài khoản MT5 *' : 'Tài khoản'}>
           <Combobox
             value={accountId}
             onChange={setAccountId}
@@ -79,12 +65,24 @@ export function ImportTradesModal({ onClose }: { onClose: () => void }) {
             placeholder={isMt5 ? '— Chọn tài khoản —' : '— Không gán —'}
           />
         </FormField>
-        {isMt5 && !accounts.length && <p className="text-xs text-warn">Tạo tài khoản ở trang Tài khoản trước (vd “FTMO 100K”, “Exness Pro”).</p>}
-        {isMt5 ? (
-          <Mt5ImportPanel accountId={accountId} onTradesChange={setPendingTrades} />
-        ) : (
-          <CsvImportPanel accountId={accountId} onTradesChange={setPendingTrades} />
+        {!accounts.length && <p className="text-xs text-warn">Tạo tài khoản ở trang Tài khoản trước (vd “FTMO 100K”, “Exness Pro”).</p>}
+
+        <ImportDropzone onLoaded={handleLoaded} />
+
+        {loaded && (
+          <>
+            <p className="flex items-center gap-2 text-xs">
+              <FileCheck2 className="h-4 w-4 text-accent" />
+              Đã nhận diện: <b>{FORMAT_LABELS[loaded.format]}</b> · file {loaded.source} · {loaded.rows.length} dòng
+            </p>
+            {isMt5 ? (
+              <Mt5ImportPreview rows={loaded.rows} accountId={accountId} onTradesChange={setPendingTrades} />
+            ) : (
+              <JournalImportPreview rows={loaded.rows} accountId={accountId} onTradesChange={setPendingTrades} />
+            )}
+          </>
         )}
+
         {pendingTrades.length > 0 && (
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border/70 px-3 py-2 text-xs">
             <span className="inline-flex items-center gap-1 font-medium text-profit">
@@ -97,6 +95,15 @@ export function ImportTradesModal({ onClose }: { onClose: () => void }) {
             )}
           </div>
         )}
+
+        <details className="rounded-2xl bg-surface-2/40 px-3 py-2 text-xs text-muted">
+          <summary className="cursor-pointer font-medium text-text">Cách lấy file</summary>
+          <ul className="mt-2 list-disc space-y-1 pl-4">
+            <li>MT5: Toolbox (Ctrl+T) → History → chuột phải → Positions → Report → <b>HTML</b> hoặc <b>Open XML (Excel)</b>.</li>
+            <li>Nhật ký Excel/Google Sheets: giữ dòng tiêu đề (Tài sản, Ngày, BUY/SELL, Entry, Kết quả, R:R...) và lưu .xlsx hoặc .csv.</li>
+            <li>File .xls cũ: mở bằng Excel và lưu lại thành .xlsx.</li>
+          </ul>
+        </details>
       </div>
     </Modal>
   );

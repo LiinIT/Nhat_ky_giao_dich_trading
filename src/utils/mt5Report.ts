@@ -54,7 +54,7 @@ function cleanCell(html: string): string {
     .trim();
 }
 
-function parseRows(html: string): string[][] {
+export function parseHtmlRows(html: string): string[][] {
   const rows: string[][] = [];
   for (const rowMatch of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
     const cells: string[] = [];
@@ -129,9 +129,13 @@ function parsePositionRow(cells: string[]): Mt5Position | null {
 }
 
 export function parsePositions(html: string): Mt5Position[] {
+  return parsePositionsFromRows(parseHtmlRows(html));
+}
+
+export function parsePositionsFromRows(rows: string[][]): Mt5Position[] {
   const seen = new Set<string>();
   const positions: Mt5Position[] = [];
-  for (const row of parseRows(html)) {
+  for (const row of rows) {
     const position = parsePositionRow(row);
     if (position && !seen.has(position.ticket)) {
       seen.add(position.ticket);
@@ -226,8 +230,8 @@ export interface Mt5ImportPreview {
   totalPnl: number;
 }
 
-export function buildMt5Preview(html: string, options: Mt5ImportOptions): Mt5ImportPreview {
-  const trades = parsePositions(html).map((position) => positionToTrade(position, options));
+export function buildMt5Preview(rows: string[][], options: Mt5ImportOptions): Mt5ImportPreview {
+  const trades = parsePositionsFromRows(rows).map((position) => positionToTrade(position, options));
   return {
     trades,
     withoutR: trades.filter((trade) => trade.rr_achieved === null).length,

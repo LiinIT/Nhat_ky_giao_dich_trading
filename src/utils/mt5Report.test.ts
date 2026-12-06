@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMt5Preview, computeRMultiple, decodeReportBuffer, normalizeSymbol, parsePositions, parseReportNumber, positionToTrade, serverTimeToIso } from './mt5Report';
+import { buildMt5Preview, parseHtmlRows, computeRMultiple, decodeReportBuffer, normalizeSymbol, parsePositions, parseReportNumber, positionToTrade, serverTimeToIso } from './mt5Report';
 
 const row = (cells: string[]) => `<tr bgcolor="#F7F7F7" align="right">${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`;
 
@@ -72,7 +72,7 @@ describe('serverTimeToIso', () => {
 
 describe('buildMt5Preview', () => {
   it('builds trades flagged for review with net PnL and ticket', () => {
-    const preview = buildMt5Preview(REPORT, { accountId: 'acc', serverTimeZone: 'UTC', stripSymbolSuffix: true });
+    const preview = buildMt5Preview(parseHtmlRows(REPORT), { accountId: 'acc', serverTimeZone: 'UTC', stripSymbolSuffix: true });
     expect(preview.trades).toHaveLength(3);
     expect(preview.withoutR).toBe(1);
     expect(preview.totalPnl).toBe(39.6);
@@ -93,7 +93,7 @@ describe('decodeReportBuffer', () => {
 
 describe('exit analysis on import', () => {
   it('classifies exits and keeps close price/time for the detail popup', () => {
-    const preview = buildMt5Preview(REPORT, { accountId: 'acc', serverTimeZone: 'UTC', stripSymbolSuffix: true });
+    const preview = buildMt5Preview(parseHtmlRows(REPORT), { accountId: 'acc', serverTimeZone: 'UTC', stripSymbolSuffix: true });
     expect(preview.trades[0]).toMatchObject({ exit_type: 'early_profit', exit_price: 2670.5, closed_at: '2026-12-01T14:20:11.000Z' });
     expect(preview.trades[1].exit_type).toBe('early_cut');
   });

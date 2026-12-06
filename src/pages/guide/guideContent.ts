@@ -30,8 +30,9 @@ export const MT5_IMPORT: GuideSection = {
   title: 'Nhập lệnh từ MT5 (FTMO, Exness...)',
   items: [
     'MT5 → Toolbox (Ctrl+T) → History → chuột phải → chọn “Positions” và khoảng thời gian.',
-    'Chuột phải → Report → HTML → lưu file.',
-    'Nhật ký → Nhập → Báo cáo MT5 → chọn tài khoản và giờ server (FTMO: GMT+2/+3 theo mùa, Exness: GMT+0) → tải file.',
+    'Chuột phải → Report → HTML hoặc Open XML (Excel .xlsx) → lưu file.',
+    'Nhật ký → Nhập → chọn tài khoản → kéo thả file. Web tự nhận diện báo cáo MT5 hay bảng nhật ký (.html, .xlsx, .csv, .tsv, .txt).',
+    'Với báo cáo MT5: chọn giờ server (FTMO: GMT+2/+3 theo mùa, Exness: GMT+0).',
     'Lệnh trùng (theo ticket hoặc cùng tài sản/chiều/giờ/entry) tự bỏ qua. Không cần và không bao giờ nhập investor password.',
   ],
 };

@@ -73,9 +73,15 @@ function mapHeaders(headers: string[]): (FieldKey | null)[] {
 export function parseTradeDate(text: string): string | null {
   const trimmed = text.trim();
   const vietnamese = trimmed.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:[ T](\d{1,2}):(\d{2}))?/);
-  const date = vietnamese
-    ? new Date(Number(vietnamese[3]), Number(vietnamese[2]) - 1, Number(vietnamese[1]), Number(vietnamese[4] ?? 0), Number(vietnamese[5] ?? 0))
-    : new Date(trimmed);
+  const dotted = trimmed.match(/^(\d{4})\.(\d{2})\.(\d{2})(?: (\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+  let date: Date;
+  if (vietnamese) {
+    date = new Date(Number(vietnamese[3]), Number(vietnamese[2]) - 1, Number(vietnamese[1]), Number(vietnamese[4] ?? 0), Number(vietnamese[5] ?? 0));
+  } else if (dotted) {
+    date = new Date(Number(dotted[1]), Number(dotted[2]) - 1, Number(dotted[3]), Number(dotted[4] ?? 0), Number(dotted[5] ?? 0), Number(dotted[6] ?? 0));
+  } else {
+    date = new Date(trimmed);
+  }
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
@@ -147,7 +153,11 @@ function rowToTrade(row: Partial<Record<FieldKey, string>>, accountId: string | 
 }
 
 export function buildImportPreview(csvText: string, accountId: string | null): ImportPreview {
-  const [headerRow, ...dataRows] = parseCsv(csvText);
+  return buildImportPreviewFromRows(parseCsv(csvText), accountId);
+}
+
+export function buildImportPreviewFromRows(rows: string[][], accountId: string | null): ImportPreview {
+  const [headerRow, ...dataRows] = rows.filter((row) => row.some((cell) => cell.trim() !== ''));
   if (!headerRow) return { trades: [], errors: ['File trống'], mappedHeaders: [] };
   const fields = mapHeaders(headerRow);
   const trades: TradeInput[] = [];

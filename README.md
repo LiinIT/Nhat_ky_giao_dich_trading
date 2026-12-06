@@ -82,8 +82,8 @@ Workflow `AI market analysis` chạy **Claude Code** trong GitHub Actions, đăn
 
 ## Nhập lệnh từ MT5 (FTMO, Exness, ...)
 1. MT5 → Toolbox (Ctrl+T) → **History** → chuột phải → **Positions** → chọn khoảng thời gian.
-2. Chuột phải → **Report → HTML** → lưu file.
-3. Web → Nhật ký lệnh → **Nhập** → *Báo cáo MT5* → chọn tài khoản + giờ server (FTMO: GMT+2/+3 theo mùa, Exness: GMT+0) → tải file.
+2. Chuột phải → **Report → HTML** hoặc **Open XML (.xlsx)** → lưu file.
+3. Web → Nhật ký lệnh → **Nhập** → chọn tài khoản → kéo thả file (.html/.xlsx/.csv/.tsv/.txt — tự nhận diện MT5 hay bảng nhật ký) → chọn giờ server (FTMO: GMT+2/+3 theo mùa, Exness: GMT+0).
 - Nhập lại nhiều lần không bị trùng (theo số ticket + tài khoản).
 - R tính từ SL cuối cùng trong báo cáo; lệnh không có SL hoặc đã dời SL về hoà vốn sẽ không có R → cần nhập tay.
 - Lệnh nhập vào được đánh dấu **Cần bổ sung**; sửa và lưu lệnh sẽ bỏ đánh dấu.
