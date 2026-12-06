@@ -4,6 +4,8 @@ import { consensusAgreement, marketLean, type MarketLean } from '../../../utils/
 import { formatCountdown } from '../../../utils/newsRanking';
 import { formatDateTime, formatNumber } from '../../../utils/format';
 import { OutcomeBars } from './OutcomeBars';
+import { ReleaseScenarios } from './ReleaseScenarios';
+import { rawDeviation, releaseScenarios } from '../../../utils/releaseImpact';
 
 const LOW_VOLUME_USD = 20_000;
 
@@ -14,12 +16,15 @@ const AGREEMENT_STYLES = {
 } as const;
 
 const LEAN_STYLES: Record<MarketLean, string> = {
-  stronger: 'border-profit/40 bg-profit/10',
-  weaker: 'border-loss/40 bg-loss/10',
-  inline: 'border-border/70 bg-surface-2/40',
+  stronger: 'border-2 border-profit/70 bg-profit/[0.16] shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-profit)_25%,transparent)]',
+  weaker: 'border-2 border-loss/70 bg-loss/[0.16] shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-loss)_25%,transparent)]',
+  inline: 'border-2 border-border bg-surface-2/70',
 };
-
-const LEAN_TEXT_TONES: Record<MarketLean, string> = { stronger: 'text-profit', weaker: 'text-loss', inline: 'text-muted' };
+const LEAN_BADGES: Record<MarketLean, string> = {
+  stronger: 'bg-profit text-white',
+  weaker: 'bg-loss text-white',
+  inline: 'bg-surface-3 text-text',
+};
 
 function leanLabel(lean: MarketLean, basis: 'actual' | 'crowd' | null, currency: string | null | undefined): string | null {
   if (!basis) return null;
@@ -44,6 +49,8 @@ export function ReleaseMarketCard({ market, event, now }: ReleaseMarketCardProps
   const isUpcoming = new Date(resolvesAt ?? 0).getTime() > now;
   const { lean, basis } = marketLean({ eventTitle: event?.title ?? '', forecast, actual: event?.data.actual, outcomes });
   const leanText = leanLabel(lean, basis, event?.currency);
+  const scenarios = releaseScenarios(event?.title ?? market.title, event?.currency);
+  const deviation = rawDeviation({ category: scenarios.category, forecast, previous: event?.data.previous, actual: event?.data.actual, outcomes });
 
   return (
     <article className={`flex flex-col rounded-2xl border p-4 transition-colors ${LEAN_STYLES[lean]}`}>
@@ -73,15 +80,15 @@ export function ReleaseMarketCard({ market, event, now }: ReleaseMarketCardProps
 
       {event && (
         <div className="mb-3 grid grid-cols-3 gap-2 text-center text-xs">
-          <div className="rounded-xl bg-surface-2/70 p-2">
+          <div className="rounded-xl bg-surface/80 p-2 ring-1 ring-border/50">
             <p className="text-[10px] text-muted">Kỳ trước</p>
             <p className="font-medium tabular-nums">{event.data.previous || '—'}</p>
           </div>
-          <div className="rounded-xl bg-surface-2/70 p-2">
+          <div className="rounded-xl bg-surface/80 p-2 ring-1 ring-border/50">
             <p className="text-[10px] text-muted">Kỳ vọng</p>
             <p className="font-medium tabular-nums">{forecast || '—'}</p>
           </div>
-          <div className="rounded-xl bg-surface-2/70 p-2">
+          <div className="rounded-xl bg-surface/80 p-2 ring-1 ring-border/50">
             <p className="text-[10px] text-muted">Thực tế</p>
             <p className="font-semibold tabular-nums">{event.data.actual || '—'}</p>
           </div>
@@ -89,8 +96,9 @@ export function ReleaseMarketCard({ market, event, now }: ReleaseMarketCardProps
       )}
 
       {leanText && (
-        <p className={`mb-2 text-xs font-medium ${LEAN_TEXT_TONES[lean]}`}>{leanText}</p>
+        <p className={`mb-3 inline-block rounded-lg px-2 py-1 text-xs font-semibold ${LEAN_BADGES[lean]}`}>{leanText}</p>
       )}
+      <ReleaseScenarios scenarios={scenarios} deviation={deviation} />
       <OutcomeBars outcomes={outcomes} forecast={forecast} />
 
       <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 text-[11px] text-muted">

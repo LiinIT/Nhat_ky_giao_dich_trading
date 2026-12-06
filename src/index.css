@@ -102,22 +102,6 @@ body::before {
     radial-gradient(40rem 30rem at 50% 120%, color-mix(in srgb, var(--color-profit) 6%, transparent), transparent 70%);
 }
 
-/* Khoá bôi đen nội dung trang; vẫn cho chọn chữ trong ô nhập liệu */
-body {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-
-input,
-textarea,
-select,
-[contenteditable='true'] {
-  -webkit-user-select: text;
-  user-select: text;
-  -webkit-touch-callout: default;
-}
-
 ::selection {
   background: color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
