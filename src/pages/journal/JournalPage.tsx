@@ -24,7 +24,7 @@ import { RiskAlert } from '../../components/RiskAlert';
 import { ImportTradesModal } from './components/ImportTradesModal';
 import { DedupeModal } from './components/DedupeModal';
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 const COLUMN_STORAGE_KEY = 'journal-columns-v2';
 
 type ModalState =
