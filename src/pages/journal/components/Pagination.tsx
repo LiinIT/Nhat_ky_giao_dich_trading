@@ -1,23 +1,52 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { log } from '../../../lib/logger';
+import { pageItems } from '../../../utils/pagination';
 
 interface PaginationProps {
   page: number;
-  pageCount: number;
+  pageSize: number;
   total: number;
   onChange: (page: number) => void;
 }
 
-export function Pagination({ page, pageCount, total, onChange }: PaginationProps) {
+export function Pagination({ page, pageSize, total, onChange }: PaginationProps) {
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const firstRow = (page - 1) * pageSize + 1;
+  const lastRow = Math.min(page * pageSize, total);
   if (pageCount <= 1) return <p className="mt-3 text-xs text-muted">{total} lệnh</p>;
 
+  const goTo = (next: number) => {
+    log.d(`[Pagination] page ${page} → ${next}`);
+    onChange(next);
+  };
+
   return (
-    <div className="mt-3 flex items-center justify-between text-xs text-muted">
-      <span>{total} lệnh</span>
-      <div className="flex items-center gap-2">
-        <button className="btn-ghost px-2 py-1" disabled={page === 1} onClick={() => onChange(page - 1)}><ChevronLeft className="h-4 w-4" /></button>
-        <span>Trang {page}/{pageCount}</span>
-        <button className="btn-ghost px-2 py-1" disabled={page === pageCount} onClick={() => onChange(page + 1)}><ChevronRight className="h-4 w-4" /></button>
+    <nav aria-label="Phân trang" className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+      <span>
+        {firstRow}–{lastRow} / {total} lệnh
+      </span>
+      <div className="flex items-center gap-1">
+        <button className="btn-ghost px-2 py-1" disabled={page === 1} onClick={() => goTo(page - 1)} aria-label="Trang trước">
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        {pageItems(page, pageCount).map((item, position) =>
+          item === 'gap' ? (
+            <span key={`gap-${position}`} className="px-1">…</span>
+          ) : (
+            <button
+              key={item}
+              aria-current={item === page ? 'page' : undefined}
+              onClick={() => goTo(item)}
+              className={`min-w-7 rounded-lg px-2 py-1 tabular-nums transition-colors ${item === page ? 'bg-accent font-semibold text-on-accent' : 'hover:bg-surface-2 hover:text-text'}`}
+            >
+              {item}
+            </button>
+          ),
+        )}
+        <button className="btn-ghost px-2 py-1" disabled={page === pageCount} onClick={() => goTo(page + 1)} aria-label="Trang sau">
+          <ChevronRight className="h-4 w-4" />
+        </button>
       </div>
-    </div>
+    </nav>
   );
 }

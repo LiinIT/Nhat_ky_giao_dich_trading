@@ -24,7 +24,7 @@ import { RiskAlert } from '../../components/RiskAlert';
 import { ImportTradesModal } from './components/ImportTradesModal';
 import { DedupeModal } from './components/DedupeModal';
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 20;
 const COLUMN_STORAGE_KEY = 'journal-columns-v2';
 
 type ModalState =
@@ -42,6 +42,7 @@ export function JournalPage() {
   const columns = useColumnVisibility(COLUMN_STORAGE_KEY, DEFAULT_COLUMN_IDS);
   const [searchParams, setSearchParams] = useSearchParams();
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const tableTopRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const tradeId = searchParams.get('trade');
@@ -74,6 +75,11 @@ export function JournalPage() {
   const currentPage = Math.min(page, pageCount);
   const pageRows = numberedRows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   const visibleColumns = TRADE_COLUMNS.filter((column) => columns.visibleIds.includes(column.id));
+
+  const changePage = (next: number) => {
+    setPage(next);
+    tableTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const handleFiltersChange = (next: TradeFilterValues) => {
     setFilters(next);
@@ -124,8 +130,9 @@ export function JournalPage() {
             </div>
             {pageRows.length ? (
               <>
+                <div ref={tableTopRef} className="scroll-mt-24" />
                 <TradeTable rows={pageRows} columns={visibleColumns} onSelect={(trade) => setModal({ kind: 'detail', trade })} />
-                <Pagination page={currentPage} pageCount={pageCount} total={numberedRows.length} onChange={setPage} />
+                <Pagination page={currentPage} pageSize={PAGE_SIZE} total={numberedRows.length} onChange={changePage} />
               </>
             ) : (
               <EmptyState message={trades.length ? 'Không có lệnh khớp bộ lọc' : 'Chưa có lệnh nào'} />
