@@ -44,6 +44,14 @@ export function JournalPage() {
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    const tradeId = searchParams.get('trade');
+    if (!tradeId || !trades.length) return;
+    const trade = trades.find((item) => item.id === tradeId);
+    if (trade) setModal({ kind: 'detail', trade });
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams, trades]);
+
+  useEffect(() => {
     if (searchParams.get('new') !== '1') return;
     setModal({ kind: 'form', mode: { kind: 'create' } });
     setSearchParams({}, { replace: true });

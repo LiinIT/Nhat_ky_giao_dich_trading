@@ -38,9 +38,10 @@ interface PnlCalendarProps {
   year: number;
   month: number;
   currency: string;
+  onSelectDay: (dateKey: string) => void;
 }
 
-export function PnlCalendar({ trades, year, month, currency }: PnlCalendarProps) {
+export function PnlCalendar({ trades, year, month, currency, onSelectDay }: PnlCalendarProps) {
   const days = useMemo(() => dailyResults(trades), [trades]);
   const cells = useMemo(() => buildMonthCells(year, month), [year, month]);
   const todayKey = localDateKey(new Date().toISOString());
@@ -55,22 +56,25 @@ export function PnlCalendar({ trades, year, month, currency }: PnlCalendarProps)
         const key = localDateKey(date.toISOString());
         const day = days.get(key);
         return (
-          <div
+          <button
+            type="button"
             key={key}
+            disabled={!day}
+            onClick={() => onSelectDay(key)}
             title={day ? `${day.trades} lệnh · ${rLabel(day)} · ${formatSignedMoney(day.pnl, currency)}${day.missingR ? ` · ${day.missingR} lệnh chưa có R` : ''}` : undefined}
             style={cellStyle(day ? dayTone(day) : undefined)}
-            className={`flex min-h-14 flex-col items-center justify-center rounded-xl bg-surface-2/60 px-0.5 py-1 text-[11px] leading-tight transition-transform hover:scale-105 ${
+            className={`flex min-h-14 min-w-0 flex-col items-center justify-center overflow-hidden rounded-xl bg-surface-2/60 px-0.5 py-1 text-[11px] leading-tight transition-transform enabled:cursor-pointer enabled:hover:scale-105 enabled:hover:ring-1 enabled:hover:ring-accent/60 ${
               key === todayKey ? 'ring-1 ring-accent' : ''
             }`}
           >
             <span className="text-muted">{date.getDate()}</span>
             {day && (
               <>
-                <span className={`font-semibold ${day.missingR === day.trades ? 'text-warn' : 'text-text'}`}>{rLabel(day)}</span>
-                <span className="text-[10px] text-text/80">{formatCompactMoney(day.pnl, currency)}</span>
+                <span className={`max-w-full truncate font-semibold ${day.missingR === day.trades ? 'text-warn' : 'text-text'}`}>{rLabel(day)}</span>
+                <span className="max-w-full truncate text-[10px] text-text/80">{formatCompactMoney(day.pnl, currency)}</span>
               </>
             )}
-          </div>
+          </button>
         );
       })}
     </motion.div>

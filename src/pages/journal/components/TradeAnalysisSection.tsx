@@ -3,7 +3,7 @@ import { isValidDecimal, type TradeFormValues } from './tradeFormValues';
 import type { OptionLists } from '../../../types/profile';
 import { FormField } from '../../../components/form/FormField';
 import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
-import { ChipMultiSelect } from '../../../components/form/ChipMultiSelect';
+import { EntryFactorPicker } from '../../../components/form/EntryFactorPicker';
 import { useAddOption } from '../../../hooks/useProfile';
 import { TrendInput } from './TrendInput';
 
@@ -47,20 +47,21 @@ export function TradeAnalysisSection({ form, options }: SectionProps) {
           }}
         />
       </FormField>
-      <FormField label="Yếu tố vào lệnh" className="col-span-full">
+      <div className="col-span-full">
         <Controller
           control={control}
           name="entry_factors"
           render={({ field }) => (
-            <ChipMultiSelect
-              options={options.entryFactors}
+            <EntryFactorPicker
+              label="Yếu tố vào lệnh"
               value={field.value}
               onChange={field.onChange}
+              customFactors={options.entryFactors}
               onCreate={(value) => addOption('entryFactors', value)}
             />
           )}
         />
-      </FormField>
+      </div>
       <label className="col-span-full flex items-center gap-2 text-sm">
         <input type="checkbox" className="checkbox" {...register('is_standard_setup')} />
         Đúng setup tiêu chuẩn

@@ -5,6 +5,8 @@ import { computeStats, tradesInMonth } from '../../../utils/stats';
 import { formatNumber, formatPercent, formatSigned, formatSignedMoney, valueTone } from '../../../utils/format';
 import { Card } from '../../../components/Card';
 import { PnlCalendar } from './PnlCalendar';
+import { DayTradesModal } from './DayTradesModal';
+import { AnimatePresence } from 'framer-motion';
 import { useAccountFilter } from '../../../hooks/accountFilter';
 import { useAccounts } from '../../../hooks/useAccounts';
 
@@ -20,11 +22,11 @@ function Metric({ label, value, tone = 'text-text', delta, deltaSuffix = '' }: M
   const hasDelta = delta !== undefined && delta !== null && delta !== 0;
   const DeltaIcon = (delta ?? 0) > 0 ? TrendingUp : TrendingDown;
   return (
-    <div className="rounded-2xl bg-surface-2/60 p-3">
-      <p className="text-[11px] text-muted">{label}</p>
-      <p className={`mt-0.5 text-lg font-semibold ${tone}`}>{value}</p>
+    <div className="min-w-0 rounded-2xl bg-surface-2/60 p-3">
+      <p className="truncate text-[11px] text-muted">{label}</p>
+      <p className={`mt-0.5 truncate text-base font-semibold tabular-nums @2xl:text-lg ${tone}`} title={value}>{value}</p>
       {hasDelta && (
-        <p className={`flex items-center gap-1 text-[10px] ${valueTone(delta)}`}>
+        <p className={`flex min-w-0 items-center gap-1 truncate text-[10px] ${valueTone(delta)}`}>
           <DeltaIcon className="h-3 w-3" /> {formatSigned(Math.round((delta ?? 0) * 100) / 100, deltaSuffix)} so tháng trước
         </p>
       )}
@@ -37,6 +39,7 @@ export function MonthlySummary({ trades }: { trades: Trade[] }) {
   const { data: accounts = [] } = useAccounts();
   const currency = accounts.find((account) => account.id === selectedAccountId)?.currency ?? 'USD';
   const [cursor, setCursor] = useState(() => new Date());
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
   const current = useMemo(() => computeStats(tradesInMonth(trades, year, month)), [trades, year, month]);
@@ -58,7 +61,8 @@ export function MonthlySummary({ trades }: { trades: Trade[] }) {
         </div>
       }
     >
-      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="@container">
+      <div className="mb-4 grid grid-cols-2 gap-2 @md:grid-cols-3 @4xl:grid-cols-6">
         <Metric label="Số lệnh" value={String(current.totalTrades)} delta={hasPrevious ? current.totalTrades - previous.totalTrades : null} />
         <Metric label="Win rate" value={formatPercent(current.winRate)} delta={hasPrevious ? current.winRate - previous.winRate : null} deltaSuffix="%" />
         <Metric label="Tổng R" value={formatSigned(current.totalR, 'R')} tone={valueTone(current.totalR)} delta={hasPrevious ? current.totalR - previous.totalR : null} deltaSuffix="R" />
@@ -66,8 +70,14 @@ export function MonthlySummary({ trades }: { trades: Trade[] }) {
         <Metric label="Profit factor" value={current.profitFactor === null ? '—' : formatNumber(current.profitFactor)} />
         <Metric label="Max DD" value={formatSigned(current.maxDrawdownR, 'R')} tone={current.maxDrawdownR < 0 ? 'text-loss' : 'text-muted'} />
       </div>
-      <PnlCalendar trades={trades} year={year} month={month} currency={currency} />
-      <p className="mt-2 text-[10px] text-muted">Mỗi ô: R trong ngày (dòng trên) · lãi/lỗ theo tiền (dòng dưới). -R = chưa xác định được R:R; * = có lệnh chưa có R.</p>
+      </div>
+      <PnlCalendar trades={trades} year={year} month={month} currency={currency} onSelectDay={setSelectedDay} />
+      <p className="mt-2 text-[10px] text-muted">Mỗi ô: R trong ngày (dòng trên) · lãi/lỗ theo tiền (dòng dưới). -R = chưa xác định được R:R; * = có lệnh chưa có R. Bấm vào ngày để xem các lệnh.</p>
+      <AnimatePresence>
+        {selectedDay && (
+          <DayTradesModal key={selectedDay} dateKey={selectedDay} trades={trades} currency={currency} onClose={() => setSelectedDay(null)} />
+        )}
+      </AnimatePresence>
     </Card>
   );
 }

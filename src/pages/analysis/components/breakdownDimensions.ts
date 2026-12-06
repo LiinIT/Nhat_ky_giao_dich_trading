@@ -1,6 +1,7 @@
 import type { Trade } from '../../../types/trade';
 import { EXIT_TYPE_LABELS, SIDE_LABELS } from '../../../constants/options';
 import { complianceKey, hourOf, sessionOf } from '../../../utils/stats';
+import { methodologyOf } from '../../../constants/entryFactorGroups';
 
 const WEEKDAYS = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 const NOT_SET = '(Chưa nhập)';
@@ -21,6 +22,11 @@ export const BREAKDOWN_DIMENSIONS: BreakdownDimension[] = [
   { id: 'setup', label: 'Setup chuẩn', keyOf: (t) => [t.is_standard_setup ? 'Đúng setup' : 'Không đúng setup'] },
   { id: 'psychology', label: 'Tâm lý', keyOf: (t) => [t.psychology ?? NOT_SET] },
   { id: 'pattern', label: 'Mô hình biến động', keyOf: (t) => [t.volatility_pattern ?? NOT_SET] },
+  {
+    id: 'methodology',
+    label: 'Phương pháp',
+    keyOf: (t) => (t.entry_factors.length ? [...new Set(t.entry_factors.map(methodologyOf))] : [NOT_SET]),
+  },
   { id: 'factor', label: 'Yếu tố vào lệnh', keyOf: (t) => (t.entry_factors.length ? t.entry_factors : [NOT_SET]) },
   { id: 'timeframe', label: 'Khung TF', keyOf: (t) => [t.timeframe ?? NOT_SET] },
   { id: 'trend_small', label: 'Xu hướng khung nhỏ', keyOf: (t) => [trendKey(t.trend_small_tf, t.trend_small)] },
