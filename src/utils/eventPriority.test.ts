@@ -12,19 +12,19 @@ function event(overrides: Partial<NewsItem> & { data?: NewsItem['data'] }): News
 
 describe('eventPriority', () => {
   it('uses actual vs forecast once released', () => {
-    expect(eventPriority(event({ data: { forecast: '200K', previous: '180K', actual: '250K' } }), false)).toEqual({ side: 'buy', currency: 'USD', basis: 'actual' });
-    expect(eventPriority(event({ data: { forecast: '200K', previous: '180K', actual: '150K' } }), false)?.side).toBe('sell');
+    expect(eventPriority(event({ data: { forecast: '200K', previous: '180K', actual: '250K' } }), false)).toEqual({ strength: 'strong', currency: 'USD', basis: 'actual' });
+    expect(eventPriority(event({ data: { forecast: '200K', previous: '180K', actual: '150K' } }), false)?.strength).toBe('weak');
   });
 
   it('inverts unemployment-type indicators', () => {
     const unemployment = event({ title: 'Unemployment Rate', data: { forecast: '4.1%', previous: '4.1%', actual: '4.3%' } });
-    expect(eventPriority(unemployment, false)?.side).toBe('sell');
+    expect(eventPriority(unemployment, false)?.strength).toBe('weak');
   });
 
   it('prefers AI bias over forecast before release, only when visible', () => {
     const withAi = event({ ai_bias: 'bearish' });
-    expect(eventPriority(withAi, true)).toEqual({ side: 'sell', currency: 'USD', basis: 'ai' });
-    expect(eventPriority(withAi, false)).toEqual({ side: 'buy', currency: 'USD', basis: 'forecast' });
+    expect(eventPriority(withAi, true)).toEqual({ strength: 'weak', currency: 'USD', basis: 'ai' });
+    expect(eventPriority(withAi, false)).toEqual({ strength: 'strong', currency: 'USD', basis: 'forecast' });
   });
 
   it('returns null without enough data', () => {

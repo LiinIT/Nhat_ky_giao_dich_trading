@@ -3,7 +3,7 @@ import type { CalendarWeek } from '../../../utils/eventPriority';
 import { EconomicEventRow } from './EconomicEventRow';
 
 const DAY_MS = 86_400_000;
-const COLUMNS = ['Thời gian', 'Tiền tệ', 'Sự kiện', 'Kỳ trước', 'Kỳ vọng', 'Thực tế', 'Dự báo (AI)', 'Ưu tiên', ''];
+const COLUMNS = ['Thời gian', 'Tiền tệ', 'Sự kiện', 'Kỳ trước', 'Kỳ vọng', 'Thực tế', 'Dự báo (AI)', 'Mạnh / Yếu', ''];
 const RIGHT_ALIGNED = new Set(['Kỳ trước', 'Kỳ vọng', 'Thực tế']);
 
 interface CalendarWeekSectionProps {

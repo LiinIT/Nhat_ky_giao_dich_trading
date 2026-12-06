@@ -6,8 +6,10 @@ const WEEK_DAYS = 7;
 
 export type PriorityBasis = 'actual' | 'ai' | 'forecast';
 
+export type CurrencyStrength = 'strong' | 'weak';
+
 export interface EventPriority {
-  side: 'buy' | 'sell';
+  strength: CurrencyStrength;
   currency: string;
   basis: PriorityBasis;
 }
@@ -21,12 +23,12 @@ function isInverse(title: string): boolean {
   return INVERSE_INDICATORS.some((word) => title.toLowerCase().includes(word));
 }
 
-function sideFromDeviation(title: string, value: number | null, baseline: number | null): 'buy' | 'sell' | null {
+function strengthFromDeviation(title: string, value: number | null, baseline: number | null): CurrencyStrength | null {
   if (value === null || baseline === null || value === baseline) return null;
-  return value > baseline !== isInverse(title) ? 'buy' : 'sell';
+  return value > baseline !== isInverse(title) ? 'strong' : 'weak';
 }
 
-const SIDE_BY_BIAS: Record<Bias, 'buy' | 'sell' | null> = { bullish: 'buy', bearish: 'sell', neutral: null };
+const STRENGTH_BY_BIAS: Record<Bias, CurrencyStrength | null> = { bullish: 'strong', bearish: 'weak', neutral: null };
 
 export function eventPriority(event: NewsItem, includeAi: boolean): EventPriority | null {
   const currency = event.currency;
@@ -36,15 +38,15 @@ export function eventPriority(event: NewsItem, includeAi: boolean): EventPriorit
 
   const actual = parseIndicatorValue(event.data.actual);
   if (actual !== null) {
-    const side = sideFromDeviation(event.title, actual, forecast ?? previous);
-    return side ? { side, currency, basis: 'actual' } : null;
+    const strength = strengthFromDeviation(event.title, actual, forecast ?? previous);
+    return strength ? { strength, currency, basis: 'actual' } : null;
   }
   if (includeAi && event.ai_bias) {
-    const side = SIDE_BY_BIAS[event.ai_bias];
-    return side ? { side, currency, basis: 'ai' } : null;
+    const strength = STRENGTH_BY_BIAS[event.ai_bias];
+    return strength ? { strength, currency, basis: 'ai' } : null;
   }
-  const side = sideFromDeviation(event.title, forecast, previous);
-  return side ? { side, currency, basis: 'forecast' } : null;
+  const strength = strengthFromDeviation(event.title, forecast, previous);
+  return strength ? { strength, currency, basis: 'forecast' } : null;
 }
 
 export function startOfWeek(date: Date): Date {

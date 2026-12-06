@@ -6,7 +6,7 @@ import { useNews } from '../../../hooks/useNews';
 import { useNow } from '../../../hooks/useNow';
 import { useAiUnlock } from '../../../hooks/aiUnlock';
 import { Card } from '../../../components/Card';
-import { BiasBadge } from '../../../components/Badges';
+import { NewsImpact } from '../../../components/NewsImpact';
 import { ErrorState, LoadingState } from '../../../components/StateViews';
 import { countdownUrgency, formatCountdown, formatTimeAgo, hotArticles, upcomingEvents } from '../../../utils/newsRanking';
 import { formatDateTime } from '../../../utils/format';
@@ -92,7 +92,6 @@ export function HotNewsPanel() {
             {articles.length ? (
               <ol className="space-y-1">
                 {articles.map((article, index) => {
-                  const bias = isUnlocked && article.ai_bias ? article.ai_bias : article.auto_bias;
                   return (
                     <motion.li
                       key={article.id}
@@ -109,10 +108,12 @@ export function HotNewsPanel() {
                         <span className="w-5 shrink-0 text-right text-sm font-bold text-accent/70">{index + 1}</span>
                         <div className="min-w-0 flex-1">
                           <p className="line-clamp-2 text-sm leading-snug group-hover:text-accent">{article.title}</p>
-                          <p className="mt-0.5 flex items-center gap-2 text-[11px] text-muted">
+                          <p className="mt-0.5 text-[11px] text-muted">
                             {article.source} · {formatTimeAgo(article.published_at, now)}
-                            {bias && bias !== 'neutral' && <BiasBadge bias={bias} />}
                           </p>
+                          <div className="mt-1">
+                            <NewsImpact item={article} isAiUnlocked={isUnlocked} compact />
+                          </div>
                         </div>
                         <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-100" />
                       </a>

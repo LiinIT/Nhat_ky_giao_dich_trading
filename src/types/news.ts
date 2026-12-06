@@ -6,6 +6,11 @@ export interface MarketOutcome {
   probability: number;
 }
 
+export interface NewsSubject {
+  asset: string;
+  label: string;
+}
+
 export interface LinkedPolymarket {
   title: string;
   url: string;
@@ -33,6 +38,7 @@ export interface NewsItem {
     previous?: string;
     actual?: string;
     polymarket?: LinkedPolymarket;
+    subjects?: NewsSubject[];
     outcomes?: MarketOutcome[];
     volume?: number;
   };

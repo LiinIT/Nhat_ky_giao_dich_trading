@@ -4,6 +4,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { XMLParser } from 'fast-xml-parser';
 import { fetchEconomicCalendar, preserveActuals } from './lib/economicCalendar.mjs';
+import { detectSubjects } from './lib/articleSubjects.mjs';
 import { fetchReleaseMarkets, fetchTagMarkets, linkPolymarketToEvents } from './lib/polymarket.mjs';
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
@@ -21,8 +22,8 @@ const RSS_FEEDS = [
   { source: 'CoinDesk', url: 'https://www.coindesk.com/arc/outboundfeeds/rss/' },
 ];
 
-const BULLISH_WORDS = ['tăng', 'bứt phá', 'phục hồi', 'kỷ lục', 'khởi sắc', 'surge', 'rally', 'jump', 'soar', 'record high', 'gain', 'bullish'];
-const BEARISH_WORDS = ['giảm', 'lao dốc', 'bán tháo', 'sụt', 'suy thoái', 'plunge', 'drop', 'fall', 'crash', 'slump', 'sell-off', 'bearish'];
+const BULLISH_WORDS = ['tăng', 'bứt phá', 'phục hồi', 'kỷ lục', 'khởi sắc', 'vượt', 'lập đỉnh', 'cao nhất', 'surge', 'rally', 'jump', 'soar', 'record high', 'gain', 'rise', 'climb', 'bullish'];
+const BEARISH_WORDS = ['giảm', 'lao dốc', 'bán tháo', 'sụt', 'suy thoái', 'mất', 'rơi', 'thấp nhất', 'đỏ lửa', 'plunge', 'drop', 'fall', 'crash', 'slump', 'slide', 'tumble', 'sell-off', 'bearish'];
 
 const log = {
   i: (message) => console.info(`${new Date().toISOString()} INFO ${message}`),
@@ -86,8 +87,8 @@ async function fetchRssFeed({ source, url }) {
       url: item.link ?? null,
       summary: summary || null,
       published_at: publishedAt && !Number.isNaN(publishedAt.getTime()) ? publishedAt.toISOString() : null,
-      auto_bias: keywordBias(`${title} ${summary}`),
-      data: {},
+      auto_bias: keywordBias(title),
+      data: { subjects: detectSubjects(title) },
     };
   });
 }
