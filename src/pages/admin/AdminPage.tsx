@@ -5,6 +5,7 @@ import { useAccessStatus } from '../../hooks/useSecurity';
 import { BanForm } from './components/BanForm';
 import { BansTable } from './components/BansTable';
 import { SecurityEventsCard } from './components/SecurityEventsCard';
+import { VentBlocklistCard } from './components/VentBlocklistCard';
 
 export function AdminPage() {
   const { data: access, isLoading } = useAccessStatus();
@@ -20,6 +21,9 @@ export function AdminPage() {
       </div>
       <div className="mt-4">
         <SecurityEventsCard />
+      </div>
+      <div className="mt-4">
+        <VentBlocklistCard />
       </div>
     </>
   );

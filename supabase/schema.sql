@@ -744,8 +744,8 @@ $$;
 create or replace function public.enforce_write_limits()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare
-  per_minute int := case tg_table_name when 'trades' then 300 else 60 end;
-  per_day int := case tg_table_name when 'trades' then 5000 else 1000 end;
+  per_minute int := case tg_table_name when 'trades' then 300 when 'vent_posts' then 3 else 60 end;
+  per_day int := case tg_table_name when 'trades' then 5000 when 'vent_posts' then 30 else 1000 end;
   recent_minute int;
   recent_day int;
   ip text := public.request_ip();
@@ -757,8 +757,8 @@ begin
   if recent_minute < per_minute and recent_day < per_day then return new; end if;
   insert into public.security_events (kind, ip, user_id, detail)
     values ('rate_limit', ip, new.user_id, jsonb_build_object('table', tg_table_name, 'per_minute', recent_minute, 'per_day', recent_day));
-  select count(*) into violations from public.security_events
-    where kind = 'rate_limit' and ip is not distinct from public.request_ip() and created_at > now() - interval '10 minutes';
+  select count(*) into violations from public.security_events e
+    where e.kind = 'rate_limit' and e.ip is not distinct from public.request_ip() and e.created_at > now() - interval '10 minutes';
   if violations >= 5 then perform public.auto_ban_ip(ip, 'Vượt giới hạn ghi dữ liệu nhiều lần'); end if;
   return null;
 end;
@@ -783,8 +783,8 @@ declare
 begin
   insert into public.security_events (kind, ip, detail)
     values ('failed_login', ip, jsonb_build_object('email', left(lower(coalesce(p_email, '')), 120)));
-  select count(*) into failures from public.security_events
-    where kind = 'failed_login' and ip is not distinct from public.request_ip() and created_at > now() - interval '15 minutes';
+  select count(*) into failures from public.security_events e
+    where e.kind = 'failed_login' and e.ip is not distinct from public.request_ip() and e.created_at > now() - interval '15 minutes';
   if failures >= 10 then perform public.auto_ban_ip(ip, 'Đăng nhập sai quá nhiều lần'); end if;
 end;
 $$;
@@ -881,6 +881,213 @@ drop policy if exists "admins read bans" on public.bans;
 create policy "admins read bans" on public.bans for select to authenticated using (public.is_admin(auth.uid()));
 drop policy if exists "admins read security events" on public.security_events;
 create policy "admins read security events" on public.security_events for select to authenticated using (public.is_admin(auth.uid()));
+
+-- =============================================================
+-- GÓC TRẢI LÒNG: bảng tâm sự chung cho mọi người dùng
+-- Bài ẩn danh: người khác không thấy tác giả; admin thấy để xử lý vi phạm.
+-- Bảng chỉ cho đọc bài của chính mình; bảng tin chung đi qua vent_feed().
+-- =============================================================
+create table if not exists public.vent_posts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  content text not null check (char_length(btrim(content)) between 1 and 3000),
+  mood smallint not null check (mood between 1 and 5),
+  emotions text[] not null default '{}' check (cardinality(emotions) <= 6 and pg_column_size(emotions) <= 1000),
+  is_anonymous boolean not null default true,
+  trade_id uuid references public.trades (id) on delete set null,
+  trade_date date,
+  created_at timestamptz not null default now()
+);
+create index if not exists vent_posts_created_idx on public.vent_posts (created_at desc);
+create index if not exists vent_posts_user_idx on public.vent_posts (user_id, created_at desc);
+
+alter table public.vent_posts enable row level security;
+drop policy if exists "own vent posts read" on public.vent_posts;
+create policy "own vent posts read" on public.vent_posts for select to authenticated using (user_id = auth.uid());
+drop policy if exists "own vent posts insert" on public.vent_posts;
+create policy "own vent posts insert" on public.vent_posts for insert to authenticated
+  with check (
+    user_id = auth.uid()
+    and (trade_id is null or exists (select 1 from public.trades t where t.id = trade_id and t.user_id = auth.uid()))
+  );
+
+drop trigger if exists enforce_write_limits on public.vent_posts;
+create trigger enforce_write_limits before insert on public.vent_posts for each row execute function public.enforce_write_limits();
+
+create or replace function public.vent_feed(p_before timestamptz default null, p_emotion text default null, p_limit int default 30)
+returns table (
+  id uuid, content text, mood smallint, emotions text[], is_anonymous boolean, author_name text, is_mine boolean,
+  trade_asset text, trade_side text, trade_result text, trade_rr numeric, trade_date date, created_at timestamptz
+)
+language sql stable security definer set search_path = public as $$
+  select v.id, v.content, v.mood, v.emotions, v.is_anonymous,
+    case when not v.is_anonymous or v.user_id = auth.uid() or public.is_admin(auth.uid())
+      then coalesce(p.display_name, p.username, 'Trader') end,
+    v.user_id = auth.uid(),
+    t.asset, t.side, t.result, t.rr_achieved, coalesce(v.trade_date, t.traded_at::date), v.created_at
+  from public.vent_posts v
+  left join public.profiles p on p.id = v.user_id
+  left join public.trades t on t.id = v.trade_id
+  where auth.uid() is not null
+    and (p_before is null or v.created_at < p_before)
+    and (p_emotion is null or p_emotion = any (v.emotions))
+  order by v.created_at desc
+  limit least(greatest(coalesce(p_limit, 30), 1), 50)
+$$;
+
+create or replace function public.delete_vent_post(p_id uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Cần đăng nhập'; end if;
+  delete from public.vent_posts where id = p_id and (user_id = auth.uid() or public.is_admin(auth.uid()));
+  if not found then raise exception 'Không thể xoá bài này'; end if;
+end;
+$$;
+
+revoke execute on function public.vent_feed(timestamptz, text, int) from anon;
+revoke execute on function public.delete_vent_post(uuid) from anon;
+
+-- Blacklist Góc trải lòng: chặn IB, kêu gọi, spam, chửi bới. Admin thêm/xoá từ khoá ở trang Quản trị.
+-- match_accents = true: so khớp giữ dấu (tránh nhầm "cặc" với "các"); false: so khớp không dấu.
+create table if not exists public.vent_blocked_terms (
+  id uuid primary key default gen_random_uuid(),
+  term text not null check (char_length(btrim(term)) between 2 and 60),
+  category text not null check (category in ('ib', 'solicit', 'spam', 'toxic')),
+  match_accents boolean not null default false,
+  created_by uuid default auth.uid() references auth.users (id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create unique index if not exists vent_blocked_terms_unique on public.vent_blocked_terms (lower(term), match_accents);
+
+alter table public.vent_blocked_terms enable row level security;
+drop policy if exists "admins manage vent blocked terms" on public.vent_blocked_terms;
+create policy "admins manage vent blocked terms" on public.vent_blocked_terms for all to authenticated
+  using (public.is_admin(auth.uid())) with check (public.is_admin(auth.uid()));
+
+insert into public.vent_blocked_terms (term, category, match_accents) values
+  ('ib', 'ib', false),
+  ('mã ib', 'ib', false),
+  ('mã giới thiệu', 'ib', false),
+  ('link giới thiệu', 'ib', false),
+  ('mã mời', 'ib', false),
+  ('ref', 'ib', false),
+  ('referral', 'ib', false),
+  ('rebate', 'ib', false),
+  ('hoàn phí', 'ib', false),
+  ('hoàn phí giao dịch', 'ib', false),
+  ('hoa hồng sàn', 'ib', false),
+  ('đăng ký qua link', 'ib', false),
+  ('mở tài khoản qua link', 'ib', false),
+  ('partner code', 'ib', false),
+  ('inbox', 'solicit', false),
+  ('ib mình', 'solicit', false),
+  ('ib em', 'solicit', false),
+  ('nhắn tin cho mình', 'solicit', false),
+  ('liên hệ mình', 'solicit', false),
+  ('kết bạn zalo', 'solicit', false),
+  ('zalo', 'solicit', false),
+  ('telegram', 'solicit', false),
+  ('tele', 'solicit', false),
+  ('nhóm vip', 'solicit', false),
+  ('group vip', 'solicit', false),
+  ('room vip', 'solicit', false),
+  ('tín hiệu vip', 'solicit', false),
+  ('signal vip', 'solicit', false),
+  ('copy trade', 'solicit', false),
+  ('copytrade', 'solicit', false),
+  ('ủy thác', 'solicit', false),
+  ('uỷ thác', 'solicit', false),
+  ('nhận vốn', 'solicit', false),
+  ('quản lý vốn hộ', 'solicit', false),
+  ('cam kết lợi nhuận', 'solicit', false),
+  ('bao lỗ', 'solicit', false),
+  ('kéo lệnh', 'solicit', false),
+  ('chia sẻ lợi nhuận', 'solicit', false),
+  ('đầu tư cùng mình', 'solicit', false),
+  ('kiếm tiền online', 'spam', false),
+  ('việc nhẹ lương cao', 'spam', false),
+  ('airdrop', 'spam', false),
+  ('free usdt', 'spam', false),
+  ('nhận thưởng', 'spam', false),
+  ('click link', 'spam', false),
+  ('bấm link', 'spam', false),
+  ('link bio', 'spam', false),
+  ('xem link', 'spam', false),
+  ('dm', 'toxic', false),
+  ('dmm', 'toxic', false),
+  ('dcm', 'toxic', false),
+  ('dkm', 'toxic', false),
+  ('vcl', 'toxic', false),
+  ('vkl', 'toxic', false),
+  ('clgt', 'toxic', false),
+  ('cmm', 'toxic', false),
+  ('địt', 'toxic', true),
+  ('đụ', 'toxic', true),
+  ('lồn', 'toxic', true),
+  ('cặc', 'toxic', true),
+  ('buồi', 'toxic', true),
+  ('đéo', 'toxic', true),
+  ('đĩ', 'toxic', true),
+  ('óc chó', 'toxic', true),
+  ('súc vật', 'toxic', true),
+  ('mẹ mày', 'toxic', true),
+  ('con mẹ mày', 'toxic', true)
+on conflict do nothing;
+
+-- Chuẩn hoá thành chuỗi từ cách nhau 1 dấu cách, có dấu cách 2 đầu, để so khớp nguyên từ/cụm từ.
+create or replace function public.vent_tokens(p_text text, p_keep_accents boolean)
+returns text language sql immutable as $$
+  select ' ' || btrim(regexp_replace(
+    case when p_keep_accents then base
+      else translate(base, 'àáạảãăằắặẳẵâầấậẩẫèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ', 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd') end,
+    '[[:space:]!-/:-@\[-`{-~]+', ' ', 'g')) || ' '
+  from (select translate(lower(normalize(coalesce(p_text, ''), NFC)),
+    'AÀÁẠẢÃĂẰẮẶẲẴÂẦẤẬẨẪEÈÉẸẺẼÊỀẾỆỂỄIÌÍỊỈĨOÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠUÙÚỤỦŨƯỪỨỰỬỮYỲÝỴỶỸĐ', 'aàáạảãăằắặẳẵâầấậẩẫeèéẹẻẽêềếệểễiìíịỉĩoòóọỏõôồốộổỗơờớợởỡuùúụủũưừứựửữyỳýỵỷỹđ') as base) s
+$$;
+
+create or replace function public.vent_moderate()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  raw text := lower(new.content);
+  plain text := public.vent_tokens(new.content, false);
+  accented text := public.vent_tokens(new.content, true);
+  hit public.vent_blocked_terms;
+  reason text;
+begin
+  if raw ~ '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' then
+    reason := 'Không để email liên hệ.';
+  elsif raw ~ '(https?://|www\.|t\.me/|zalo\.me|bit\.ly)' or raw ~ '[a-z0-9-]+\.(com|net|org|vn|io|me|xyz|top|link|site|online|info|club)\M' then
+    reason := 'Không để đường link.';
+  elsif regexp_replace(new.content, '[ .\-]', '', 'g') ~ '(^|[^0-9])(\+?84|0)[35789][0-9]{8}([^0-9]|$)' then
+    reason := 'Không để số điện thoại.';
+  else
+    select * into hit from public.vent_blocked_terms t
+      where (case when t.match_accents then accented else plain end) like '%' || public.vent_tokens(t.term, t.match_accents) || '%'
+      order by t.category limit 1;
+    if hit.id is not null then
+      reason := case hit.category
+        when 'ib' then 'Không giới thiệu sàn, mã IB hay link mở tài khoản.'
+        when 'solicit' then 'Không kêu gọi: nhóm tín hiệu, ủy thác, copy trade, kéo sang Zalo/Telegram.'
+        when 'spam' then 'Không quảng cáo, rao vặt.'
+        else 'Không chửi bới, xúc phạm người khác.'
+      end || ' (từ khoá: "' || hit.term || '")';
+    elsif exists (
+      select 1 from public.vent_posts v
+      where v.user_id = new.user_id and v.created_at > now() - interval '1 day' and public.vent_tokens(v.content, false) = plain
+    ) then
+      reason := 'Bạn vừa đăng nội dung này rồi.';
+    end if;
+  end if;
+  if reason is not null then
+    raise exception using errcode = 'check_violation', message = 'Bài chưa đăng được: ' || reason;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists vent_moderate on public.vent_posts;
+create trigger vent_moderate before insert on public.vent_posts for each row execute function public.vent_moderate();
+revoke execute on function public.vent_moderate() from anon, authenticated;
 
 -- Bật kiểm tra trước mỗi yêu cầu
 alter role authenticator set pgrst.db_pre_request = 'public.check_request';

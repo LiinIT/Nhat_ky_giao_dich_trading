@@ -11,6 +11,7 @@ Dashboard nhật ký giao dịch: React + Vite + TypeScript, dữ liệu trên S
 | Cá cược theo tin | Kèo Polymarket cho từng lần ra tin, ghép với lịch kinh tế, so với kỳ vọng; kèo dài hạn |
 | Phân tích thị trường | Sức mạnh tiền tệ, nhiệt kế tin tức, xác suất nổi bật (không cần AI) + phân tích chuyên sâu AI (tuỳ chọn) |
 | Bạn bè | Tìm theo @username/tên, kết bạn, xem nhật ký bạn bè (chỉ đọc, kèm lý do vào lệnh theo phương pháp, không có số tiền), xếp hạng tháng |
+| Góc trải lòng | Bảng tâm sự chung: đăng ẩn danh hoặc ghi tên, chọn tâm trạng, thẻ cảm xúc, gắn lệnh/ngày giao dịch, câu gợi ý viết; lọc theo cảm xúc |
 | Khóa học | Lý thuyết Price Action / SMC / ICT / Wyckoff bằng lời đơn giản, hình minh hoạ nến, mô hình kết hợp nâng cao, quy trình 8 bước, thuật ngữ |
 | Tài khoản | Tài khoản giao dịch, nạp/rút, số dư, giới hạn rủi ro, hồ sơ, danh mục tuỳ chọn |
 | Hướng dẫn & Miễn trừ | Hướng dẫn sử dụng, nguồn dữ liệu, phím tắt, thông báo miễn trách nhiệm |

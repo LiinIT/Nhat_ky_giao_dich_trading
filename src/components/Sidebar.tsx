@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { BookOpen, Dices, LayoutDashboard, Newspaper, NotebookPen, PieChart, ShieldCheck, Sparkles, Users, Wallet, GraduationCap } from 'lucide-react';
+import { BookOpen, Dices, LayoutDashboard, Newspaper, NotebookPen, PieChart, ShieldCheck, Sparkles, Users, Wallet, GraduationCap, HeartHandshake } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export const NAV_ITEMS = [
@@ -12,6 +12,7 @@ export const NAV_ITEMS = [
   { to: '/friends', label: 'Bạn bè', Icon: Users },
   { to: '/accounts', label: 'Tài khoản', Icon: Wallet },
   { to: '/course', label: 'Khóa học', Icon: GraduationCap },
+  { to: '/vent', label: 'Góc trải lòng', Icon: HeartHandshake },
   { to: '/guide', label: 'Hướng dẫn & Miễn trừ', Icon: BookOpen },
 ];
 
