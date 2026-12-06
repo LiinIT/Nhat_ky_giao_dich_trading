@@ -38,3 +38,4 @@ export interface NewsReview {
 }
 
 export type NewsReviewInput = Omit<NewsReview, 'id'>;
+

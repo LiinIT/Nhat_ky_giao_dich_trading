@@ -1,5 +1,6 @@
 import type { NewsListProps } from './newsListProps';
 import { ReviewCell } from './ReviewCell';
+import { BiasSuggestion } from './BiasSuggestion';
 import { formatDate, formatNumber } from '../../../utils/format';
 
 const MAX_OUTCOMES = 4;
@@ -25,6 +26,7 @@ export function PredictionMarketList({ items, reviewsByNewsId, onReview }: NewsL
               </div>
             ))}
           </div>
+          <div className="mt-3"><BiasSuggestion item={market} /></div>
           <footer className="mt-auto flex items-center justify-between pt-3 text-xs text-muted">
             <span>Vol ${formatNumber(market.data.volume ?? 0)} · Kết thúc {formatDate(market.published_at)}</span>
             <ReviewCell item={market} review={reviewsByNewsId.get(market.id)} onReview={onReview} />

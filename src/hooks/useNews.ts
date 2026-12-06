@@ -23,3 +23,4 @@ export function useSaveNewsReview() {
     onError: (error) => log.e('[useSaveNewsReview] failed', error),
   });
 }
+

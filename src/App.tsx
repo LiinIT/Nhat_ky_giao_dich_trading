@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './hooks/authContext';
 import { AccountFilterProvider } from './hooks/accountFilter';
+import { AiUnlockProvider } from './hooks/aiUnlock';
 import { isSupabaseConfigured } from './lib/supabase';
 import { AppLayout } from './components/AppLayout';
 import { LoadingState } from './components/StateViews';
@@ -23,6 +24,7 @@ export function App() {
 
   return (
     <AccountFilterProvider>
+      <AiUnlockProvider>
       <HashRouter>
         <Routes>
           <Route element={<AppLayout />}>
@@ -35,6 +37,7 @@ export function App() {
           </Route>
         </Routes>
       </HashRouter>
+      </AiUnlockProvider>
     </AccountFilterProvider>
   );
 }

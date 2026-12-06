@@ -33,8 +33,7 @@ npm test               # unit test thống kê / rủi ro / CSV
 2. **Settings → Secrets and variables → Actions → Secrets**:
    - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable key)
    - `SUPABASE_SERVICE_ROLE_KEY` (secret key — chỉ dùng cho job lấy tin, **không bao giờ** đưa vào frontend)
-   - `ANTHROPIC_API_KEY` (tuỳ chọn — bật đánh giá tin bằng AI)
-3. **Variables** (tuỳ chọn): `VITE_TURNSTILE_SITE_KEY`, `VITE_ALLOW_SIGNUP`, `AI_MODEL`
+3. **Variables** (tuỳ chọn): `VITE_TURNSTILE_SITE_KEY`, `VITE_ALLOW_SIGNUP`
 4. Push lên `main` → tự test, build, deploy
 5. **Actions → Fetch news → Run workflow** để lấy tin lần đầu (sau đó tự chạy mỗi 30 phút)
 
@@ -46,10 +45,28 @@ npm test               # unit test thống kê / rủi ro / CSV
 | **Chống spam đăng ký**: bật captcha | Tạo site Cloudflare Turnstile → dán *secret key* vào Supabase → Authentication → Attack Protection; dán *site key* vào biến `VITE_TURNSTILE_SITE_KEY` | Ai có link cũng đăng ký được và dùng chung quota free của bạn |
 | Hoặc **đóng đăng ký** | Supabase → Authentication → Sign In / Providers → tắt *Allow new users to sign up*; đặt `VITE_ALLOW_SIGNUP=false`; mời người dùng qua *Users → Invite* | Chỉ người được mời mới dùng được |
 
-## Đánh giá tin bằng AI (tuỳ chọn)
-- Khi có secret `ANTHROPIC_API_KEY`, mỗi lần lấy tin, job gửi tối đa 25 tin **mới chưa đánh giá** (trong 48h) cho Claude, nhận về: tăng/giảm/trung lập, tài sản bị ảnh hưởng, 1 câu giải thích.
-- Model mặc định `claude-opus-5-5` (effort `low`), bật fallback phía server khi model từ chối. Đổi model qua biến `AI_MODEL` (vd `claude-haiku-5-5` rẻ hơn ~40 lần).
-- Chi phí ước tính với Opus 5.5: ~3–5 nghìn token mỗi lượt có tin mới ≈ $0.03–0.08/lượt, tối đa ~48 lượt/ngày. Đặt giới hạn chi tiêu trong Anthropic Console.
+## Phân tích thị trường bằng AI (Claude Code + gói Pro)
+Workflow `AI market analysis` chạy **Claude Code** trong GitHub Actions, đăng nhập bằng **gói Claude Pro/Max** của bạn → **không tốn tiền API**. Mỗi lần chạy: đọc tin trong DB, tra cứu web, tạo bản phân tích thị trường (thẻ ở Tổng quan) và gắn nhãn AI cho tin chưa đánh giá (trang Tin tức).
+
+- **Bấm tay**: nút **✨ Phân tích** (Tổng quan / Tin tức) → Supabase gửi `repository_dispatch` tới GitHub → kết quả hiện sau 2–5 phút (tự cập nhật).
+- **Tự động**: 3 lần/ngày, thứ 2–6 (07:30, 13:30, 19:30 giờ VN). Sửa `cron` trong `.github/workflows/ai-analysis.yml`.
+- ⚠️ **Không tốn tiền nhưng tốn hạn mức Pro** (giới hạn theo cửa sổ ~5 giờ và theo tuần, dùng chung với claude.ai và Claude Code của bạn). Vì vậy có giới hạn **1 lần / 10 phút** và chỉ người trong bảng `ai_operators` được bấm. Token gắn với gói của **người tạo**, đừng chia sẻ cho người khác.
+
+### Cài đặt (một lần)
+1. **Token Claude**: cài Claude Code, chạy `claude setup-token`, thêm secret GitHub `CLAUDE_CODE_OAUTH_TOKEN`.
+2. **Token GitHub để Supabase kích hoạt workflow**: GitHub → Settings → Developer settings → *Fine-grained tokens* → chỉ chọn repo này, quyền **Contents: Read and write** → copy token.
+3. **Lưu vào Supabase Vault** (SQL Editor, tự chạy, không gửi token cho ai):
+   ```sql
+   select vault.create_secret('<github_pat_...>', 'github_dispatch_token');
+   select vault.create_secret('<github-user>/<repo>', 'github_repo');
+   ```
+4. **Cho phép bạn bấm Phân tích**:
+   ```sql
+   insert into public.ai_operators (user_id)
+   select id from auth.users where email = '<email-của-bạn>';
+   ```
+5. Workflow theo lịch chỉ chạy từ nhánh mặc định (`main`). Chạy thử: Actions → *AI market analysis* → Run workflow.
+6. Nếu bước Claude báo lỗi quyền GitHub App: trong Claude Code chạy `/install-github-app` để cài Claude GitHub App cho repo.
 
 ## Bảo mật
 - Publishable key công khai là bình thường — mọi bảng bật **Row Level Security**, mỗi user chỉ đọc/ghi dữ liệu của mình (kể cả realtime).

@@ -10,6 +10,9 @@ const TABLE_QUERY_KEYS: Record<string, string[]> = {
   trading_rules: ['trading-rules'],
   trading_reviews: ['trading-reviews'],
   profiles: ['profile'],
+  analysis_requests: ['analysis-request'],
+  market_analyses: ['market-analyses'],
+  news_items: ['news'],
 };
 
 export function useRealtimeSync(userId: string) {

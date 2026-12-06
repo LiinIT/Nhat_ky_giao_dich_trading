@@ -3,7 +3,6 @@
 // Chạy local: SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... npm run fetch-news
 import { createClient } from '@supabase/supabase-js';
 import { XMLParser } from 'fast-xml-parser';
-import { reviewNewsWithAi } from './ai-news-review.mjs';
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -199,7 +198,6 @@ async function main() {
   log.i(`[fetch-news] upserted ${items.length} items`);
 
   await pruneOldItems(supabase).catch((error) => log.w('[fetch-news] prune failed', error));
-  await reviewNewsWithAi(supabase, log).catch((error) => log.w('[fetch-news] AI review failed', error));
 }
 
 main().catch((error) => {

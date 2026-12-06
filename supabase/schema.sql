@@ -140,9 +140,6 @@ create table if not exists public.news_items (
   currency text,
   impact text,
   auto_bias text check (auto_bias in ('bullish', 'bearish', 'neutral')),
-  ai_bias text check (ai_bias in ('bullish', 'bearish', 'neutral')),
-  ai_summary text,
-  ai_assets text[],
   data jsonb not null default '{}'::jsonb,
   fetched_at timestamptz not null default now(),
   unique (source, external_id)
@@ -162,6 +159,101 @@ create table if not exists public.news_reviews (
 );
 
 -- =============================================================
+-- AI (Claude Code + gói Pro, chạy trong GitHub Actions)
+-- =============================================================
+alter table public.news_items add column if not exists ai_bias text check (ai_bias in ('bullish', 'bearish', 'neutral'));
+alter table public.news_items add column if not exists ai_summary text;
+alter table public.news_items add column if not exists ai_assets text[];
+
+-- Ai được bấm "Phân tích" (tiêu hao hạn mức gói Pro của chủ repo). Thêm bằng SQL, xem README.
+create table if not exists public.ai_operators (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.market_analyses (
+  id uuid primary key default gen_random_uuid(),
+  trigger text not null check (trigger in ('manual', 'schedule')),
+  headline text not null,
+  overview text not null,
+  sentiment text not null check (sentiment in ('risk_on', 'risk_off', 'mixed')),
+  assets jsonb not null default '[]'::jsonb,
+  risks text[] not null default '{}',
+  upcoming text[] not null default '{}',
+  news_reviewed int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists market_analyses_created_idx on public.market_analyses (created_at desc);
+
+create table if not exists public.analysis_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending', 'running', 'done', 'failed')),
+  analysis_id uuid references public.market_analyses (id) on delete set null,
+  error text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists analysis_requests_created_idx on public.analysis_requests (created_at desc);
+
+-- Chặn bấm liên tục: tối đa 1 yêu cầu mỗi 10 phút (toàn hệ thống) để giữ hạn mức gói Pro.
+create or replace function public.enforce_analysis_cooldown()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if exists (
+    select 1 from public.analysis_requests
+    where created_at > now() - interval '10 minutes' and status in ('pending', 'running', 'done')
+  ) then
+    raise exception 'Vừa có một lần phân tích trong 10 phút qua. Vui lòng chờ.' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists analysis_requests_cooldown on public.analysis_requests;
+create trigger analysis_requests_cooldown
+  before insert on public.analysis_requests
+  for each row execute function public.enforce_analysis_cooldown();
+
+-- Gửi repository_dispatch tới GitHub. Token GitHub nằm trong Supabase Vault, không lộ ra trình duyệt.
+create extension if not exists pg_net with schema extensions;
+
+create or replace function public.dispatch_analysis_workflow()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  github_token text;
+  github_repo text;
+begin
+  select decrypted_secret into github_token from vault.decrypted_secrets where name = 'github_dispatch_token';
+  select decrypted_secret into github_repo from vault.decrypted_secrets where name = 'github_repo';
+  if github_token is null or github_repo is null then
+    update public.analysis_requests set status = 'failed', error = 'Chưa cấu hình github_dispatch_token / github_repo trong Vault'
+    where id = new.id;
+    return new;
+  end if;
+
+  perform net.http_post(
+    url := format('https://api.github.com/repos/%s/dispatches', github_repo),
+    headers := jsonb_build_object(
+      'Authorization', 'Bearer ' || github_token,
+      'Accept', 'application/vnd.github+json',
+      'User-Agent', 'trading-journal',
+      'X-GitHub-Api-Version', '2022-11-28'
+    ),
+    body := jsonb_build_object('event_type', 'market-analysis', 'client_payload', jsonb_build_object('request_id', new.id))
+  );
+  return new;
+end;
+$$;
+
+drop trigger if exists analysis_requests_dispatch on public.analysis_requests;
+create trigger analysis_requests_dispatch
+  after insert on public.analysis_requests
+  for each row execute function public.dispatch_analysis_workflow();
+
+-- =============================================================
 -- ROW LEVEL SECURITY — mỗi user chỉ thấy dữ liệu của chính mình
 -- =============================================================
 alter table public.profiles enable row level security;
@@ -172,6 +264,9 @@ alter table public.trading_rules enable row level security;
 alter table public.trading_reviews enable row level security;
 alter table public.news_items enable row level security;
 alter table public.news_reviews enable row level security;
+alter table public.ai_operators enable row level security;
+alter table public.market_analyses enable row level security;
+alter table public.analysis_requests enable row level security;
 
 drop policy if exists "own profile" on public.profiles;
 create policy "own profile" on public.profiles
@@ -189,6 +284,24 @@ begin
     );
   end loop;
 end $$;
+
+-- AI: mọi user đăng nhập đọc được bản phân tích; chỉ operator được gửi yêu cầu.
+drop policy if exists "own operator row" on public.ai_operators;
+create policy "own operator row" on public.ai_operators
+  for select to authenticated using (user_id = auth.uid());
+
+drop policy if exists "read analyses" on public.market_analyses;
+create policy "read analyses" on public.market_analyses
+  for select to authenticated using (true);
+
+drop policy if exists "read requests" on public.analysis_requests;
+create policy "read requests" on public.analysis_requests
+  for select to authenticated using (true);
+
+drop policy if exists "operators request analysis" on public.analysis_requests;
+create policy "operators request analysis" on public.analysis_requests
+  for insert to authenticated
+  with check (user_id = auth.uid() and exists (select 1 from public.ai_operators where user_id = auth.uid()));
 
 -- Tin tức: user đăng nhập chỉ được đọc; chỉ service_role (GitHub Action) được ghi.
 drop policy if exists "read news" on public.news_items;
@@ -214,7 +327,7 @@ create policy "own screenshots" on storage.objects
 do $$
 declare t text;
 begin
-  foreach t in array array['trades', 'trading_accounts', 'account_transactions', 'trading_rules', 'trading_reviews', 'profiles']
+  foreach t in array array['trades', 'trading_accounts', 'account_transactions', 'trading_rules', 'trading_reviews', 'profiles', 'analysis_requests', 'market_analyses', 'news_items']
   loop
     if not exists (
       select 1 from pg_publication_tables

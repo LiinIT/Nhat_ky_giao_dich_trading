@@ -28,3 +28,4 @@ export async function saveNewsReview(input: NewsReviewInput): Promise<void> {
     .upsert(input, { onConflict: 'user_id,news_id' });
   if (error) throw error;
 }
+

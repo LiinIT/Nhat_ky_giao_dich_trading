@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { NewsItem, NewsKind, NewsReview } from '../../types/news';
 import { useNews, useNewsReviews } from '../../hooks/useNews';
+import { AnalyzeButton } from '../../components/AnalyzeButton';
 import { PageHeader } from '../../components/PageHeader';
 import { Card } from '../../components/Card';
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews';
@@ -37,6 +38,7 @@ export function NewsPage() {
       <PageHeader
         title="Tin tức & Đánh giá"
         subtitle={`Tự động cập nhật mỗi 30 phút · Lần cuối: ${formatDateTime(lastFetchedAt)}`}
+        actions={<AnalyzeButton />}
       />
       <Card>
         <div className="mb-4 inline-flex gap-1 rounded-full bg-surface-2 p-1">
@@ -67,7 +69,7 @@ export function NewsPage() {
         )}
       </Card>
       <p className="mt-3 text-xs text-muted">
-        Nhãn <b>AI</b> do Claude đánh giá (khi đã cấu hình API key); nhãn còn lại là quy tắc đơn giản (forecast vs previous, từ khoá). Tất cả chỉ mang tính tham khảo, không phải lời khuyên đầu tư.
+        Nhãn <b>AI</b> do Claude (qua gói Pro, chạy trong GitHub Actions) đánh giá; nhãn còn lại là quy tắc đơn giản (forecast vs previous, từ khoá). Tất cả chỉ mang tính tham khảo, không phải lời khuyên đầu tư.
       </p>
       <AnimatePresence>
         {reviewingItem && (

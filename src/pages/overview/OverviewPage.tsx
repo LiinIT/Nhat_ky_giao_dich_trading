@@ -14,6 +14,9 @@ import { RecentTrades } from './components/RecentTrades';
 import { PnlCalendar } from './components/PnlCalendar';
 import { UpcomingNews } from './components/UpcomingNews';
 import { RiskAlert } from '../../components/RiskAlert';
+import { AnalyzeButton } from '../../components/AnalyzeButton';
+import { MarketAnalysisCard } from './components/MarketAnalysisCard';
+import { AiLockOverlay } from '../../components/AiLockOverlay';
 
 const TOP_ASSETS = 6;
 const RECENT_TRADES = 8;
@@ -31,8 +34,13 @@ export function OverviewPage() {
 
   return (
     <>
-      <PageHeader title="Tổng quan" subtitle="Hiệu suất giao dịch tính theo R (bội số rủi ro)" />
+      <PageHeader title="Tổng quan" subtitle="Hiệu suất giao dịch tính theo R (bội số rủi ro)" actions={<AnalyzeButton />} />
       <RiskAlert />
+      <div className="mb-4">
+        <AiLockOverlay>
+          <MarketAnalysisCard />
+        </AiLockOverlay>
+      </div>
       {trades.length === 0 ? (
         <Card>
           <EmptyState

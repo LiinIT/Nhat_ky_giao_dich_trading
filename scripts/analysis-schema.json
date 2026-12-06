@@ -1,0 +1,47 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["market", "news_evaluations"],
+  "properties": {
+    "market": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["headline", "overview", "sentiment", "assets", "risks", "upcoming"],
+      "properties": {
+        "headline": { "type": "string" },
+        "overview": { "type": "string" },
+        "sentiment": { "type": "string", "enum": ["risk_on", "risk_off", "mixed"] },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["symbol", "bias", "reason", "key_levels"],
+            "properties": {
+              "symbol": { "type": "string" },
+              "bias": { "type": "string", "enum": ["bullish", "bearish", "neutral"] },
+              "reason": { "type": "string" },
+              "key_levels": { "type": "string" }
+            }
+          }
+        },
+        "risks": { "type": "array", "items": { "type": "string" } },
+        "upcoming": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "news_evaluations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "bias", "assets", "summary"],
+        "properties": {
+          "id": { "type": "string" },
+          "bias": { "type": "string", "enum": ["bullish", "bearish", "neutral"] },
+          "assets": { "type": "array", "items": { "type": "string" } },
+          "summary": { "type": "string" }
+        }
+      }
+    }
+  }
+}

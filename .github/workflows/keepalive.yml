@@ -18,7 +18,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for workflow in fetch-news.yml keepalive.yml; do
+          for workflow in fetch-news.yml ai-analysis.yml keepalive.yml; do
             gh api --method PUT "repos/${{ github.repository }}/actions/workflows/${workflow}/enable"
             echo "enabled ${workflow}"
           done
