@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Plus } from 'lucide-react';
-import { TradeFormModal } from '../journal/components/TradeFormModal';
+import { TradeDetailModal } from '../journal/components/TradeDetailModal';
+import { TradeFormModal, type TradeFormMode } from '../journal/components/TradeFormModal';
+import type { Trade } from '../../types/trade';
+import { log } from '../../lib/logger';
 import { useFilteredTrades } from '../../hooks/useTrades';
 import { PageHeader } from '../../components/PageHeader';
 import { Card } from '../../components/Card';
@@ -16,9 +19,17 @@ import { HotNewsPanel } from './components/HotNewsPanel';
 
 const RECENT_TRADES = 5;
 
+type ModalState = { kind: 'none' } | { kind: 'detail'; trade: Trade } | { kind: 'form'; mode: TradeFormMode };
+
 export function OverviewPage() {
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [modal, setModal] = useState<ModalState>({ kind: 'none' });
   const { trades, isLoading, error, refetch } = useFilteredTrades();
+  const closeModal = () => setModal({ kind: 'none' });
+  const openCreateForm = () => setModal({ kind: 'form', mode: { kind: 'create' } });
+  const openDetail = (trade: Trade) => {
+    log.d(`[OverviewPage] open trade detail id=${trade.id}`);
+    setModal({ kind: 'detail', trade });
+  };
 
   return (
     <>
@@ -30,7 +41,7 @@ export function OverviewPage() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <h2 className="text-base font-semibold">Giao dịch của tôi</h2>
-            <button type="button" className="btn-primary px-3 py-1.5 text-xs" onClick={() => setIsFormOpen(true)}>
+            <button type="button" className="btn-primary px-3 py-1.5 text-xs" onClick={openCreateForm}>
               <Plus className="h-3.5 w-3.5" /> Ghi lệnh
             </button>
           </div>
@@ -43,7 +54,7 @@ export function OverviewPage() {
             <EmptyState
               message="Chưa có lệnh nào trong tài khoản này."
               action={
-                <button type="button" className="btn-primary" onClick={() => setIsFormOpen(true)}>
+                <button type="button" className="btn-primary" onClick={openCreateForm}>
                   <Plus className="h-4 w-4" /> Ghi lệnh đầu tiên
                 </button>
               }
@@ -54,7 +65,7 @@ export function OverviewPage() {
           <div className="grid gap-4 lg:grid-cols-2">
             <MonthlySummary trades={trades} className="h-full" />
             <div className="flex flex-col gap-4">
-              <RecentTrades trades={trades.slice(0, RECENT_TRADES)} className="flex-1" />
+              <RecentTrades trades={trades.slice(0, RECENT_TRADES)} onSelect={openDetail} className="flex-1" />
               <DisciplineScoreCard trades={trades} className="flex-1" />
             </div>
           </div>
@@ -63,7 +74,16 @@ export function OverviewPage() {
 
       <HotNewsPanel />
       <AnimatePresence>
-        {isFormOpen && <TradeFormModal key="overview-new-trade" mode={{ kind: 'create' }} onClose={() => setIsFormOpen(false)} />}
+        {modal.kind === 'detail' && (
+          <TradeDetailModal
+            key={`overview-detail-${modal.trade.id}`}
+            trade={modal.trade}
+            onClose={closeModal}
+            onEdit={() => setModal({ kind: 'form', mode: { kind: 'edit', trade: modal.trade } })}
+            onDuplicate={() => setModal({ kind: 'form', mode: { kind: 'duplicate', trade: modal.trade } })}
+          />
+        )}
+        {modal.kind === 'form' && <TradeFormModal key={`overview-form-${modal.mode.kind}`} mode={modal.mode} onClose={closeModal} />}
       </AnimatePresence>
     </>
   );
