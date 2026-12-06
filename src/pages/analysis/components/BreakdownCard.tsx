@@ -5,8 +5,9 @@ import { breakdownBy } from '../../../utils/stats';
 import { Card } from '../../../components/Card';
 import { BreakdownTable } from '../../../components/BreakdownTable';
 import { BREAKDOWN_DIMENSIONS } from './breakdownDimensions';
+import type { DisplayUnit } from '../../../utils/displayUnit';
 
-export function BreakdownCard({ trades }: { trades: Trade[] }) {
+export function BreakdownCard({ trades, unit, currency, capital }: { trades: Trade[]; unit: DisplayUnit; currency: string; capital: number }) {
   const [dimensionId, setDimensionId] = useState(BREAKDOWN_DIMENSIONS[0].id);
   const dimension = BREAKDOWN_DIMENSIONS.find((item) => item.id === dimensionId) ?? BREAKDOWN_DIMENSIONS[0];
   const rows = useMemo(() => breakdownBy(trades, dimension.keyOf), [trades, dimension]);
@@ -29,7 +30,7 @@ export function BreakdownCard({ trades }: { trades: Trade[] }) {
           </button>
         ))}
       </div>
-      <BreakdownTable rows={rows} keyLabel={dimension.label} />
+      <BreakdownTable rows={rows} keyLabel={dimension.label} unit={unit} currency={currency} capital={capital} />
     </Card>
   );
 }

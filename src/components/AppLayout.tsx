@@ -13,6 +13,9 @@ import { ThemeSwitcher } from './ThemeSwitcher';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useRealtimeSync } from '../hooks/useRealtimeSync';
 import { useThemeProfileSync } from '../hooks/useThemeProfileSync';
+import { useAccessStatus } from '../hooks/useSecurity';
+import { BanNoticeModal } from './BanNoticeModal';
+import { ShieldBan } from 'lucide-react';
 
 function FrozenOutlet() {
   const outlet = useOutlet();
@@ -26,6 +29,9 @@ export function AppLayout() {
   const user = useCurrentUser();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { data: access } = useAccessStatus();
+  const [isBanNoticeDismissed, setIsBanNoticeDismissed] = useState(false);
+  const isBanned = Boolean(access?.banned);
   useKeyboardShortcuts();
   useRealtimeSync(user.id);
   useThemeProfileSync();
@@ -49,10 +55,10 @@ export function AppLayout() {
               <p className="text-xs text-muted">Nhật ký giao dịch</p>
             </div>
           </div>
-          <Sidebar onNavigate={() => setIsMenuOpen(false)} />
+          <Sidebar onNavigate={() => setIsMenuOpen(false)} isAdmin={Boolean(access?.is_admin)} />
           <div className="mt-auto mb-3 px-2 text-[11px] leading-5 text-muted">
             <p><kbd className="rounded bg-surface-3 px-1">N</kbd> lệnh mới · <kbd className="rounded bg-surface-3 px-1">/</kbd> tìm</p>
-            <p><kbd className="rounded bg-surface-3 px-1">1</kbd>–<kbd className="rounded bg-surface-3 px-1">8</kbd> chuyển trang</p>
+            <p><kbd className="rounded bg-surface-3 px-1">1</kbd>–<kbd className="rounded bg-surface-3 px-1">9</kbd> chuyển trang</p>
           </div>
           <Link to="/guide#disclaimer" className="mb-3 block px-2 text-[10px] leading-4 text-muted hover:text-text">
             Thông tin chỉ để tham khảo, không phải lời khuyên đầu tư. Xem miễn trách nhiệm.
@@ -91,6 +97,15 @@ export function AppLayout() {
             </div>
           </div>
         </header>
+        {isBanned && (
+          <button
+            type="button"
+            onClick={() => setIsBanNoticeDismissed(false)}
+            className="mx-4 mt-3 flex items-center gap-2 rounded-2xl bg-loss/15 px-4 py-2 text-left text-sm text-loss lg:mx-6"
+          >
+            <ShieldBan className="h-4 w-4 shrink-0" /> Truy cập đang bị chặn — bấm để xem chi tiết và liên hệ hỗ trợ.
+          </button>
+        )}
         <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 lg:p-6">
           <AnimatePresence mode="wait">
             <motion.div
@@ -107,6 +122,9 @@ export function AppLayout() {
           </AnimatePresence>
         </main>
       </div>
+      <AnimatePresence>
+        {isBanned && access && !isBanNoticeDismissed && <BanNoticeModal status={access} onClose={() => setIsBanNoticeDismissed(true)} />}
+      </AnimatePresence>
     </div>
   );
 }

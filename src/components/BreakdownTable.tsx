@@ -1,15 +1,23 @@
 import type { BreakdownRow } from '../utils/stats';
-import { formatPercent, formatSigned, valueTone } from '../utils/format';
+import { formatPercent, valueTone } from '../utils/format';
+import { formatValue, pickValue, type DisplayUnit } from '../utils/displayUnit';
 import { EmptyState } from './StateViews';
 
 interface BreakdownTableProps {
   rows: BreakdownRow[];
   keyLabel: string;
   limit?: number;
+  unit?: DisplayUnit;
+  currency?: string;
+  capital?: number;
 }
 
-export function BreakdownTable({ rows, keyLabel, limit }: BreakdownTableProps) {
-  const visibleRows = limit ? rows.slice(0, limit) : rows;
+export function BreakdownTable({ rows, keyLabel, limit, unit = 'R', currency = 'USD', capital = 0 }: BreakdownTableProps) {
+  const isR = unit === 'R';
+  const sorted = isR ? rows : [...rows].sort((a, b) => b.totalPnl - a.totalPnl);
+  const visibleRows = limit ? sorted.slice(0, limit) : sorted;
+  const totalOf = (row: BreakdownRow) => pickValue(row.totalR, row.totalPnl, unit, capital);
+  const averageOf = (row: BreakdownRow) => pickValue(row.averageR, row.averagePnl, unit, capital);
   if (!visibleRows.length) return <EmptyState message="Chưa có dữ liệu" />;
 
   return (
@@ -20,8 +28,8 @@ export function BreakdownTable({ rows, keyLabel, limit }: BreakdownTableProps) {
             <th className="py-2 pr-3 font-medium">{keyLabel}</th>
             <th className="py-2 pr-3 text-right font-medium">Số lệnh</th>
             <th className="py-2 pr-3 text-right font-medium">Win rate</th>
-            <th className="py-2 pr-3 text-right font-medium">Tổng R</th>
-            <th className="py-2 text-right font-medium">TB R</th>
+            <th className="py-2 pr-3 text-right font-medium">{isR ? 'Tổng R' : `Tổng lãi/lỗ${unit === 'percent' ? ' (% vốn)' : ''}`}</th>
+            <th className="py-2 text-right font-medium">{isR ? 'TB R' : 'TB / lệnh'}</th>
           </tr>
         </thead>
         <tbody>
@@ -30,8 +38,8 @@ export function BreakdownTable({ rows, keyLabel, limit }: BreakdownTableProps) {
               <td className="py-2 pr-3">{row.key}</td>
               <td className="py-2 pr-3 text-right">{row.trades}</td>
               <td className="py-2 pr-3 text-right">{formatPercent(row.winRate)}</td>
-              <td className={`py-2 pr-3 text-right font-medium ${valueTone(row.totalR)}`}>{formatSigned(row.totalR, 'R')}</td>
-              <td className={`py-2 text-right ${valueTone(row.averageR)}`}>{formatSigned(row.averageR, 'R')}</td>
+              <td className={`whitespace-nowrap py-2 pr-3 text-right font-medium ${valueTone(totalOf(row))}`}>{formatValue(totalOf(row), unit, currency)}</td>
+              <td className={`whitespace-nowrap py-2 text-right ${valueTone(averageOf(row))}`}>{formatValue(averageOf(row), unit, currency)}</td>
             </tr>
           ))}
         </tbody>

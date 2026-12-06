@@ -10,10 +10,11 @@ Dashboard nhật ký giao dịch: React + Vite + TypeScript, dữ liệu trên S
 | Phân tích & Kiểm kê | KPI tổng thể, equity curve, thống kê theo nhóm, phân bố R, MAE/MFE, checklist, kiểm kê, tính khối lượng |
 | Cá cược theo tin | Kèo Polymarket cho từng lần ra tin, ghép với lịch kinh tế, so với kỳ vọng; kèo dài hạn |
 | Phân tích thị trường | Sức mạnh tiền tệ, nhiệt kế tin tức, xác suất nổi bật (không cần AI) + phân tích chuyên sâu AI (tuỳ chọn) |
+| Bạn bè | Tìm theo @username/tên, kết bạn, xem nhật ký bạn bè (chỉ đọc, kèm lý do vào lệnh theo phương pháp, không có số tiền), xếp hạng tháng |
 | Tài khoản | Tài khoản giao dịch, nạp/rút, số dư, giới hạn rủi ro, hồ sơ, danh mục tuỳ chọn |
 | Hướng dẫn & Miễn trừ | Hướng dẫn sử dụng, nguồn dữ liệu, phím tắt, thông báo miễn trách nhiệm |
 
-Phím tắt: `N` ghi lệnh mới · `/` tìm kiếm · `1`–`8` chuyển trang.
+Phím tắt: `N` ghi lệnh mới · `/` tìm kiếm · `1`–`9` chuyển trang.
 
 ## Cài đặt
 
@@ -89,7 +90,35 @@ $$);
 ```
 Tắt: `select cron.unschedule('fetch-news');`
 
-## Bảo mật
+## Bảo mật & quản trị
+**Có sẵn trong `schema.sql`:**
+- **Chặn IP / tài khoản** trước mọi yêu cầu tới API dữ liệu (`check_request`, PostgREST pre-request). Ban tài khoản khoá cả đăng nhập (`auth.users.banned_until`).
+- **Giới hạn ghi** theo tài khoản: lệnh 300/phút & 5000/ngày, bảng khác 60/phút & 1000/ngày; vượt mức bị bỏ qua + ghi log; tái phạm 5 lần/10 phút → tự ban IP.
+- **Đăng nhập sai** (báo từ trang đăng nhập) 10 lần/15 phút từ một IP → tự ban IP. Thời hạn tự ban tăng dần: 1 giờ → 24 giờ → 7 ngày.
+- **Giới hạn kích thước** ghi chú, quy tắc, kiểm kê, cài đặt hồ sơ.
+- **Trang Quản trị** (chỉ admin): ban/gỡ ban theo IP hoặc email (bắt buộc lý do), lịch sử ban/gỡ ban, nhật ký sự kiện bảo mật. Admin không thể bị ban và không bị giới hạn.
+- Người bị chặn thấy popup kèm liên hệ hỗ trợ (Gmail / Zalo — sửa ở `src/constants/support.ts`).
+
+**Cấp quyền admin cho bạn** (SQL Editor):
+```sql
+insert into public.app_admins (user_id) select id from auth.users where email = '<email-của-bạn>';
+```
+
+**Nên cấu hình thêm trong Supabase Dashboard:**
+- Authentication → Rate Limits: giảm giới hạn đăng ký / đăng nhập / gửi email theo IP.
+- Authentication → Providers → Email: độ dài mật khẩu tối thiểu 8+, yêu cầu chữ hoa/số/ký tự đặc biệt.
+- Authentication → Attack Protection: bật CAPTCHA (Turnstile) + điền `VITE_TURNSTILE_SITE_KEY`.
+- SMTP riêng (xem mục trên).
+
+**Giới hạn:** chặn IP chỉ áp dụng cho API dữ liệu; không chặn được việc tải trang tĩnh (GitHub Pages) hay tấn công DDoS tầng mạng (do GitHub/Supabase xử lý). Yêu cầu đọc (GET) không bị đếm tần suất (giao dịch chỉ đọc). Người dùng chung IP (4G, VPN) có thể bị ảnh hưởng khi ban IP — nên ban có thời hạn.
+
+**Tắt khẩn cấp** (nếu lỡ tự khoá):
+```sql
+alter role authenticator reset pgrst.db_pre_request;
+notify pgrst, 'reload config';
+```
+
+## Bảo mật dữ liệu
 - Publishable key công khai là bình thường — mọi bảng bật **Row Level Security**, mỗi user chỉ đọc/ghi dữ liệu của mình (kể cả realtime).
 - `news_items` chỉ cho đọc; chỉ secret key (GitHub Action) được ghi.
 - Ảnh chart nén WebP trên trình duyệt, lưu bucket private `trade-screenshots` theo thư mục `<user_id>/`.

@@ -7,6 +7,9 @@ import { LoginBackground } from './components/LoginBackground';
 import { isEmailNotConfirmedError, signInWithPassword, signUp } from '../../services/authService';
 import { AnimatePresence } from 'framer-motion';
 import { CheckEmailModal } from './components/CheckEmailModal';
+import { reportFailedLogin } from '../../services/securityService';
+import { useAccessStatus } from '../../hooks/useSecurity';
+import { BanNoticeModal } from '../../components/BanNoticeModal';
 import { log } from '../../lib/logger';
 
 type Mode = 'signin' | 'signup';
@@ -25,6 +28,8 @@ export function LoginPage() {
   const [captchaKey, setCaptchaKey] = useState(0);
   const handleCaptchaToken = useCallback((token: string | null) => setCaptchaToken(token), []);
   const [message, setMessage] = useState<{ tone: 'error' | 'info'; text: string } | null>(null);
+  const { data: access, refetch: refetchAccess } = useAccessStatus();
+  const [isBanNoticeDismissed, setIsBanNoticeDismissed] = useState(false);
   const [checkEmail, setCheckEmail] = useState<{ email: string; reason: 'signup' | 'unconfirmed' } | null>(null);
 
   const handleSubmit = async (event: FormEvent) => {
@@ -46,6 +51,9 @@ export function LoginPage() {
       }
     } catch (error) {
       log.w('[LoginPage] auth failed', error);
+      if (mode === 'signin' && !isEmailNotConfirmedError(error)) {
+        reportFailedLogin(email).then(() => refetchAccess());
+      }
       if (isEmailNotConfirmedError(error)) {
         setCheckEmail({ email, reason: 'unconfirmed' });
         setMessage({ tone: 'error', text: 'Tài khoản chưa xác nhận email.' });
@@ -116,6 +124,9 @@ export function LoginPage() {
           {mode === 'signin' ? 'Chưa có tài khoản? Đăng ký' : 'Đã có tài khoản? Đăng nhập'}
         </button>}
       </motion.form>
+      <AnimatePresence>
+        {access?.banned && !isBanNoticeDismissed && <BanNoticeModal status={access} onClose={() => setIsBanNoticeDismissed(true)} />}
+      </AnimatePresence>
       <AnimatePresence>
         {checkEmail && (
           <CheckEmailModal

@@ -24,5 +24,8 @@ export interface ProfileSettings {
 export interface Profile {
   id: string;
   display_name: string | null;
+  username: string | null;
+  is_discoverable: boolean;
+  share_with_friends: boolean;
   settings: ProfileSettings;
 }

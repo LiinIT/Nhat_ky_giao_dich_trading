@@ -22,6 +22,7 @@ export const PAGE_GUIDES: GuideSection[] = [
   { id: 'journal', title: 'Nhật ký', items: ['Bảng lệnh chọn được cột hiển thị; bấm vào dòng để xem chi tiết (giá thoát, thời gian giữ lệnh...).', 'Kiểu thoát lệnh tự xác định: Chạm TP/SL, Hoà vốn, SL dời, Chốt lời sớm, Cắt lỗ sớm.', 'Nhập báo cáo MT5 / CSV có chống trùng; nút “Dọn trùng” để xoá lệnh trùng đã có.'] },
   { id: 'analysis', title: 'Phân tích & Kiểm kê', items: ['KPI toàn thời gian, equity curve, phân bố R, MAE/MFE.', 'Thống kê theo setup, tâm lý, phiên, giờ, kiểu thoát, tuân thủ quy tắc.', 'Checklist trước khi vào lệnh, kiểm kê định kỳ, công cụ tính khối lượng lệnh.'] },
   { id: 'bets', title: 'Cá cược theo tin', items: ['Kèo Polymarket cho từng lần ra tin (CPI, Fed, ECB, BoE, BoJ...), so với kỳ vọng của thị trường.', 'Kèo volume dưới $20K bị đánh dấu thanh khoản thấp.'] },
+  { id: 'friends', title: 'Bạn bè', items: ['Đặt @username và quyền riêng tư ở trang Tài khoản.', 'Tìm bạn theo @username hoặc tên, gửi/nhận lời mời, chặn khi cần.', 'Xem nhật ký bạn bè (chỉ đọc, kèm lý do vào lệnh theo phương pháp) và bảng xếp hạng tháng theo R / win rate / kỷ luật. Không bao giờ hiển thị số tiền.'] },
   { id: 'market', title: 'Phân tích thị trường', items: ['Sức mạnh tiền tệ tuần này, nhiệt kế tin tức 24h, xác suất Polymarket nổi bật — tự động, không cần AI.', 'Phần AI (tuỳ chọn) chạy Claude Code bằng gói Claude Pro, cần mật khẩu mở khoá.'] },
 ];
 
@@ -51,7 +52,7 @@ export const DATA_SOURCES: GuideSection = {
 export const SHORTCUTS: [string, string][] = [
   ['N', 'Ghi lệnh mới'],
   ['/', 'Tìm kiếm trong nhật ký'],
-  ['1 – 8', 'Chuyển nhanh giữa các trang theo thứ tự menu'],
+  ['1 – 9', 'Chuyển nhanh giữa các trang theo thứ tự menu'],
   ['Esc', 'Đóng popup'],
 ];
 

@@ -4,6 +4,7 @@ import { Modal } from '../../../components/Modal';
 import { CheckMark, ExitTypeBadge, ResultBadge, SideBadge, TrendCell } from '../../../components/Badges';
 import { formatHolding, holdingMinutes } from '../../../utils/exitAnalysis';
 import { TradeOutcome } from '../../../components/TradeOutcome';
+import { EntryReasons } from '../../../components/EntryReasons';
 import { useAccounts } from '../../../hooks/useAccounts';
 import { useDeleteTrade } from '../../../hooks/useTrades';
 import { formatDateTime, formatNumber, formatPrice, formatSigned, valueTone } from '../../../utils/format';
@@ -64,6 +65,10 @@ export function TradeDetailModal({ trade, onClose, onEdit, onDuplicate }: TradeD
         <ResultBadge result={trade.result} />
         <TradeOutcome trade={trade} className="text-lg font-semibold" />
         {trade.pnl !== null && <span className={valueTone(trade.pnl)}>{formatSigned(trade.pnl)}</span>}
+      </div>
+
+      <div className="mb-4">
+        <EntryReasons trade={trade} />
       </div>
 
       <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">

@@ -5,6 +5,8 @@ import type { Trade } from '../../../types/trade';
 import { buildDailyEquityCurve, buildEquityCurve } from '../../../utils/stats';
 import { useChartTheme } from '../../../components/chartTheme';
 import { EmptyState } from '../../../components/StateViews';
+import type { DisplayUnit } from '../../../utils/displayUnit';
+import { toPercent } from '../../../utils/capital';
 
 type View = 'daily' | 'trade';
 const VIEWS: { value: View; label: string }[] = [
@@ -12,11 +14,35 @@ const VIEWS: { value: View; label: string }[] = [
   { value: 'trade', label: 'Theo lệnh' },
 ];
 
-export function EquityCurveChart({ trades }: { trades: Trade[] }) {
+const SERIES = {
+  R: { cumulative: 'cumulativeR', drawdown: 'drawdownR', daily: 'dailyR', cumulativeName: 'R tích luỹ', dailyName: 'R trong ngày', unitLabel: 'R' },
+  money: { cumulative: 'cumulativePnl', drawdown: 'drawdownPnl', daily: 'dailyPnl', cumulativeName: 'Lãi/lỗ tích luỹ', dailyName: 'Lãi/lỗ trong ngày', unitLabel: 'tiền' },
+  percent: { cumulative: 'cumulativePct', drawdown: 'drawdownPct', daily: 'dailyPct', cumulativeName: '% vốn tích luỹ', dailyName: '% vốn trong ngày', unitLabel: '% vốn' },
+} as const;
+
+export function EquityCurveChart({ trades, unit, capital }: { trades: Trade[]; unit: DisplayUnit; capital: number }) {
+  const keys = SERIES[unit];
   const { colors, tooltip } = useChartTheme();
   const [view, setView] = useState<View>('daily');
-  const dailyPoints = useMemo(() => buildDailyEquityCurve(trades), [trades]);
-  const tradePoints = useMemo(() => buildEquityCurve(trades), [trades]);
+  const dailyPoints = useMemo(
+    () =>
+      buildDailyEquityCurve(trades).map((point) => ({
+        ...point,
+        cumulativePct: toPercent(point.cumulativePnl, capital),
+        drawdownPct: toPercent(point.drawdownPnl, capital),
+        dailyPct: toPercent(point.dailyPnl, capital),
+      })),
+    [trades, capital],
+  );
+  const tradePoints = useMemo(
+    () =>
+      buildEquityCurve(trades).map((point) => ({
+        ...point,
+        cumulativePct: toPercent(point.cumulativePnl, capital),
+        drawdownPct: toPercent(point.drawdownPnl, capital),
+      })),
+    [trades, capital],
+  );
   const points = view === 'daily' ? dailyPoints : tradePoints;
 
   if (!tradePoints.length) return <EmptyState message="Chưa có lệnh đã đóng" />;
@@ -45,15 +71,15 @@ export function EquityCurveChart({ trades }: { trades: Trade[] }) {
             <YAxis stroke={colors.axis} fontSize={11} />
             <Tooltip {...tooltip} />
             <ReferenceLine y={0} stroke={colors.axis} strokeOpacity={0.5} />
-            <Area dataKey="drawdownR" name="Drawdown (R)" fill={colors.loss} fillOpacity={0.12} stroke="none" />
+            <Area dataKey={keys.drawdown} name={`Drawdown (${keys.unitLabel})`} fill={colors.loss} fillOpacity={0.12} stroke="none" />
             {view === 'daily' && (
-              <Bar dataKey="dailyR" name="R trong ngày" barSize={10} radius={[3, 3, 0, 0]}>
+              <Bar dataKey={keys.daily} name={keys.dailyName} barSize={10} radius={[3, 3, 0, 0]}>
                 {dailyPoints.map((point) => (
-                  <Cell key={point.date} fill={point.dailyR >= 0 ? colors.profit : colors.loss} fillOpacity={0.7} />
+                  <Cell key={point.date} fill={point[keys.daily] >= 0 ? colors.profit : colors.loss} fillOpacity={0.7} />
                 ))}
               </Bar>
             )}
-            <Line dataKey="cumulativeR" name="R tích luỹ" stroke={colors.line} strokeWidth={2} dot={view === 'daily' && dailyPoints.length < 40} />
+            <Line dataKey={keys.cumulative} name={keys.cumulativeName} stroke={colors.line} strokeWidth={2} dot={view === 'daily' && dailyPoints.length < 40} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>

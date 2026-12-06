@@ -1,23 +1,31 @@
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useChartTheme } from '../../../components/chartTheme';
 import { EmptyState } from '../../../components/StateViews';
+import type { MonthlyTotal } from '../../../utils/stats';
+import type { DisplayUnit } from '../../../utils/displayUnit';
+import { toPercent } from '../../../utils/capital';
 
-export function MonthlyRChart({ months }: { months: { month: string; totalR: number }[] }) {
+const DATA_KEYS = { R: 'totalR', money: 'totalPnl', percent: 'totalPct' } as const;
+const SERIES_NAMES = { R: 'Tổng R', money: 'Lãi/lỗ', percent: '% vốn' } as const;
+
+export function MonthlyRChart({ months, unit, capital }: { months: MonthlyTotal[]; unit: DisplayUnit; capital: number }) {
+  const dataKey = DATA_KEYS[unit];
+  const data = months.map((month) => ({ ...month, totalPct: toPercent(month.totalPnl, capital) }));
   const { colors, tooltip } = useChartTheme();
   if (!months.length) return <EmptyState message="Chưa có dữ liệu" />;
 
   return (
     <div className="h-64">
       <ResponsiveContainer>
-        <BarChart data={months} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+        <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
           <CartesianGrid stroke={colors.grid} strokeDasharray="3 3" vertical={false} />
           <XAxis dataKey="month" stroke={colors.axis} fontSize={11} />
           <YAxis stroke={colors.axis} fontSize={11} />
           <Tooltip {...tooltip} cursor={{ fill: colors.grid, opacity: 0.4 }} />
           <ReferenceLine y={0} stroke={colors.axis} />
-          <Bar dataKey="totalR" name="Tổng R" radius={[4, 4, 0, 0]}>
-            {months.map((month) => (
-              <Cell key={month.month} fill={month.totalR >= 0 ? colors.profit : colors.loss} />
+          <Bar dataKey={dataKey} name={SERIES_NAMES[unit]} radius={[4, 4, 0, 0]}>
+            {data.map((month) => (
+              <Cell key={month.month} fill={month[dataKey] >= 0 ? colors.profit : colors.loss} />
             ))}
           </Bar>
         </BarChart>

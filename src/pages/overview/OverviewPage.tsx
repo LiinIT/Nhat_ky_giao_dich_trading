@@ -8,6 +8,7 @@ import { MarketSessionsClock } from './components/MarketSessionsClock';
 import { AccountTabs } from './components/AccountTabs';
 import { MonthlySummary } from './components/MonthlySummary';
 import { RecentTrades } from './components/RecentTrades';
+import { DisciplineScoreCard } from './components/DisciplineScoreCard';
 import { HotNewsPanel } from './components/HotNewsPanel';
 
 const RECENT_TRADES = 5;
@@ -39,7 +40,10 @@ export function OverviewPage() {
         {!isLoading && !error && trades.length > 0 && (
           <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
             <MonthlySummary trades={trades} />
-            <RecentTrades trades={trades.slice(0, RECENT_TRADES)} />
+            <div className="flex flex-col gap-4">
+              <RecentTrades trades={trades.slice(0, RECENT_TRADES)} />
+              <DisciplineScoreCard trades={trades} />
+            </div>
           </div>
         )}
       </section>

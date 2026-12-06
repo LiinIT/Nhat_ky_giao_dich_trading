@@ -431,5 +431,460 @@ begin
   end loop;
 end $$;
 
+-- =============================================================
+-- BẠN BÈ: @username, tìm kiếm, kết bạn, chia sẻ thống kê/lệnh (chỉ đọc, không có số tiền), xếp hạng
+-- =============================================================
+alter table public.profiles add column if not exists username text;
+alter table public.profiles add column if not exists is_discoverable boolean not null default true;
+alter table public.profiles add column if not exists share_with_friends boolean not null default true;
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'profiles_username_format') then
+    alter table public.profiles add constraint profiles_username_format check (username is null or username ~ '^[a-z0-9_.]{3,20}$');
+  end if;
+end $$;
+create unique index if not exists profiles_username_unique on public.profiles (username) where username is not null;
+
+create table if not exists public.friendships (
+  id uuid primary key default gen_random_uuid(),
+  requester_id uuid not null references auth.users (id) on delete cascade,
+  addressee_id uuid not null references auth.users (id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending', 'accepted', 'blocked')),
+  blocked_by uuid references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  responded_at timestamptz,
+  check (requester_id <> addressee_id)
+);
+create unique index if not exists friendships_pair_unique
+  on public.friendships (least(requester_id, addressee_id), greatest(requester_id, addressee_id));
+
+create or replace function public.friendship_between(a uuid, b uuid)
+returns public.friendships language sql stable security definer set search_path = public as $$
+  select * from public.friendships
+  where least(requester_id, addressee_id) = least(a, b) and greatest(requester_id, addressee_id) = greatest(a, b)
+  limit 1
+$$;
+
+create or replace function public.are_friends(a uuid, b uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((public.friendship_between(a, b)).status = 'accepted', false)
+$$;
+
+create or replace function public.search_people(p_query text)
+returns table (user_id uuid, username text, display_name text, relation text)
+language plpgsql stable security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  query text := lower(trim(coalesce(p_query, '')));
+begin
+  if me is null then raise exception 'Cần đăng nhập'; end if;
+  if char_length(ltrim(query, '@')) < 2 then return; end if;
+  return query
+    select p.id, p.username, p.display_name,
+      case
+        when f.id is null then 'none'
+        when f.status = 'accepted' then 'friend'
+        when f.status = 'pending' and f.requester_id = me then 'outgoing'
+        when f.status = 'pending' then 'incoming'
+        else 'blocked'
+      end
+    from public.profiles p
+    left join lateral (select * from public.friendship_between(me, p.id)) f on true
+    where p.id <> me
+      and p.is_discoverable
+      and (f.id is null or f.status <> 'blocked')
+      and (p.username like ltrim(query, '@') || '%' or lower(coalesce(p.display_name, '')) like '%' || query || '%')
+    order by (p.username = ltrim(query, '@')) desc, p.username nulls last
+    limit 20;
+end;
+$$;
+
+create or replace function public.send_friend_request(p_target uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  existing public.friendships := public.friendship_between(me, p_target);
+  recent int;
+begin
+  if me is null or p_target is null or me = p_target then raise exception 'Yêu cầu không hợp lệ'; end if;
+  if existing.id is not null then
+    if existing.status = 'blocked' then raise exception 'Không thể gửi lời mời'; end if;
+    if existing.status = 'accepted' then raise exception 'Hai bạn đã là bạn bè'; end if;
+    if existing.addressee_id = me then
+      update public.friendships set status = 'accepted', responded_at = now() where id = existing.id;
+      return;
+    end if;
+    raise exception 'Đã gửi lời mời trước đó';
+  end if;
+  select count(*) into recent from public.friendships where requester_id = me and created_at > now() - interval '1 hour';
+  if recent >= 30 then raise exception 'Gửi quá nhiều lời mời, thử lại sau'; end if;
+  insert into public.friendships (requester_id, addressee_id) values (me, p_target);
+end;
+$$;
+
+create or replace function public.respond_friend_request(p_friendship uuid, p_accept boolean)
+returns void language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if p_accept then
+    update public.friendships set status = 'accepted', responded_at = now()
+      where id = p_friendship and addressee_id = me and status = 'pending';
+  else
+    delete from public.friendships where id = p_friendship and addressee_id = me and status = 'pending';
+  end if;
+  if not found then raise exception 'Lời mời không tồn tại'; end if;
+end;
+$$;
+
+create or replace function public.remove_friendship(p_other uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  delete from public.friendships f
+    where least(f.requester_id, f.addressee_id) = least(me, p_other)
+      and greatest(f.requester_id, f.addressee_id) = greatest(me, p_other)
+      and (f.status <> 'blocked' or f.blocked_by = me);
+end;
+$$;
+
+create or replace function public.block_person(p_other uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  existing public.friendships := public.friendship_between(me, p_other);
+begin
+  if me is null or p_other is null or me = p_other then raise exception 'Yêu cầu không hợp lệ'; end if;
+  if existing.id is null then
+    insert into public.friendships (requester_id, addressee_id, status, blocked_by, responded_at) values (me, p_other, 'blocked', me, now());
+  else
+    update public.friendships set status = 'blocked', blocked_by = me, responded_at = now() where id = existing.id;
+  end if;
+end;
+$$;
+
+create or replace function public.my_friendships()
+returns table (friendship_id uuid, other_id uuid, username text, display_name text, status text, direction text, share_with_friends boolean, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select f.id,
+    case when f.requester_id = auth.uid() then f.addressee_id else f.requester_id end,
+    p.username, p.display_name, f.status,
+    case when f.requester_id = auth.uid() then 'outgoing' else 'incoming' end,
+    p.share_with_friends, f.created_at
+  from public.friendships f
+  join public.profiles p on p.id = case when f.requester_id = auth.uid() then f.addressee_id else f.requester_id end
+  where auth.uid() in (f.requester_id, f.addressee_id)
+    and (f.status <> 'blocked' or f.blocked_by = auth.uid())
+  order by f.created_at desc
+$$;
+
+-- Lệnh chia sẻ cho bạn bè: KHÔNG gồm PnL, tài khoản, ghi chú, ảnh, ticket
+create or replace function public.shared_trades(p_owners uuid[], p_from timestamptz, p_limit int default 500)
+returns table (
+  id uuid, user_id uuid, asset text, traded_at timestamptz, closed_at timestamptz, side text, timeframe text, result text,
+  entry numeric, stop_loss numeric, take_profit numeric, exit_price numeric, exit_type text,
+  trend_small_tf text, trend_small text, trend_large_tf text, trend_large text, volatility_pattern text, psychology text,
+  is_standard_setup boolean, entry_factors text[], hit_2r boolean, hit_3r boolean, moved_entry_at_1_5r boolean,
+  risk_reward numeric, rr_achieved numeric, rules_followed text[], rules_total smallint, is_news_trade boolean, needs_review boolean
+)
+language sql stable security definer set search_path = public as $$
+  select t.id, t.user_id, t.asset, t.traded_at, t.closed_at, t.side, t.timeframe, t.result,
+    t.entry, t.stop_loss, t.take_profit, t.exit_price, t.exit_type,
+    t.trend_small_tf, t.trend_small, t.trend_large_tf, t.trend_large, t.volatility_pattern, t.psychology,
+    t.is_standard_setup, t.entry_factors, t.hit_2r, t.hit_3r, t.moved_entry_at_1_5r,
+    t.risk_reward, t.rr_achieved, t.rules_followed, t.rules_total, t.is_news_trade, t.needs_review
+  from public.trades t
+  join public.profiles p on p.id = t.user_id
+  where t.user_id = any (p_owners)
+    and (t.user_id = auth.uid() or (p.share_with_friends and public.are_friends(auth.uid(), t.user_id)))
+    and (p_from is null or t.traded_at >= p_from)
+  order by t.traded_at desc
+  limit least(coalesce(p_limit, 500), 2000)
+$$;
+
+revoke execute on function public.search_people(text) from anon;
+revoke execute on function public.send_friend_request(uuid) from anon;
+revoke execute on function public.respond_friend_request(uuid, boolean) from anon;
+revoke execute on function public.remove_friendship(uuid) from anon;
+revoke execute on function public.block_person(uuid) from anon;
+revoke execute on function public.my_friendships() from anon;
+revoke execute on function public.shared_trades(uuid[], timestamptz, int) from anon;
+
+alter table public.friendships enable row level security;
+drop policy if exists "own friendships" on public.friendships;
+create policy "own friendships" on public.friendships for select to authenticated
+  using (auth.uid() in (requester_id, addressee_id));
+
+do $$ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'friendships') then
+    alter publication supabase_realtime add table public.friendships;
+  end if;
+end $$;
+
+-- =============================================================
+-- BẢO MẬT: ban IP / tài khoản, giới hạn ghi, tự ban, admin, lịch sử
+-- Tắt khẩn cấp:  alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';
+-- =============================================================
+create table if not exists public.app_admins (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.bans (
+  id uuid primary key default gen_random_uuid(),
+  target_type text not null check (target_type in ('ip', 'user')),
+  ip text,
+  user_id uuid references auth.users (id) on delete set null,
+  user_email text,
+  reason text not null check (char_length(reason) between 3 and 500),
+  source text not null default 'manual' check (source in ('manual', 'auto')),
+  expires_at timestamptz,
+  created_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  revoked_at timestamptz,
+  revoked_by uuid references auth.users (id) on delete set null,
+  revoke_reason text,
+  check ((target_type = 'ip' and ip is not null) or (target_type = 'user' and user_id is not null))
+);
+create index if not exists bans_ip_active_idx on public.bans (ip) where revoked_at is null;
+create index if not exists bans_user_active_idx on public.bans (user_id) where revoked_at is null;
+create index if not exists bans_created_idx on public.bans (created_at desc);
+
+create table if not exists public.security_events (
+  id bigint generated always as identity primary key,
+  kind text not null check (kind in ('rate_limit', 'failed_login', 'auto_ban', 'blocked_request')),
+  ip text,
+  user_id uuid,
+  detail jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+create index if not exists security_events_created_idx on public.security_events (created_at desc);
+create index if not exists security_events_ip_kind_idx on public.security_events (ip, kind, created_at desc);
+
+-- Giới hạn kích thước dữ liệu (chỉ kiểm tra dòng mới/sửa — NOT VALID)
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'trades_note_length') then
+    alter table public.trades add constraint trades_note_length check (char_length(coalesce(note, '')) <= 5000) not valid;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'rules_content_length') then
+    alter table public.trading_rules add constraint rules_content_length check (char_length(content) <= 500) not valid;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'reviews_text_length') then
+    alter table public.trading_reviews add constraint reviews_text_length
+      check (char_length(coalesce(went_well, '')) <= 5000 and char_length(coalesce(to_improve, '')) <= 5000) not valid;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'news_reviews_note_length') then
+    alter table public.news_reviews add constraint news_reviews_note_length check (char_length(coalesce(note, '')) <= 2000) not valid;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'profiles_settings_size') then
+    alter table public.profiles add constraint profiles_settings_size check (pg_column_size(settings) <= 51200) not valid;
+  end if;
+end $$;
+
+create or replace function public.request_ip()
+returns text language sql stable as $$
+  select nullif(trim(split_part(coalesce(
+    current_setting('request.headers', true)::json ->> 'x-forwarded-for',
+    current_setting('request.headers', true)::json ->> 'cf-connecting-ip',
+    current_setting('request.headers', true)::json ->> 'x-real-ip',
+    ''), ',', 1)), '')
+$$;
+
+create or replace function public.is_admin(uid uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select uid is not null and exists (select 1 from public.app_admins where user_id = uid)
+$$;
+
+create or replace function public.active_ban_for(p_ip text, p_user uuid)
+returns public.bans language sql stable security definer set search_path = public as $$
+  select * from public.bans
+  where revoked_at is null
+    and (expires_at is null or expires_at > now())
+    and ((target_type = 'ip' and p_ip is not null and ip = p_ip) or (target_type = 'user' and p_user is not null and user_id = p_user))
+  order by expires_at nulls first
+  limit 1
+$$;
+
+-- Chạy trước MỌI yêu cầu tới API dữ liệu (PostgREST pre-request)
+create or replace function public.check_request()
+returns void language plpgsql stable security definer set search_path = public as $$
+declare
+  ban public.bans;
+  uid uuid := auth.uid();
+begin
+  if coalesce(current_setting('request.jwt.claims', true)::json ->> 'role', '') = 'service_role' then return; end if;
+  if current_setting('request.path', true) in ('/rpc/check_access', '/rpc/report_failed_login') then return; end if;
+  if public.is_admin(uid) then return; end if;
+  ban := public.active_ban_for(public.request_ip(), uid);
+  if ban.id is not null then
+    raise sqlstate 'PT403' using message = 'Truy cập bị chặn: ' || ban.reason,
+      detail = coalesce('Hết hạn: ' || to_char(ban.expires_at at time zone 'Asia/Ho_Chi_Minh', 'HH24:MI DD/MM/YYYY'), 'Vĩnh viễn');
+  end if;
+end;
+$$;
+grant execute on function public.check_request() to anon, authenticated;
+
+create or replace function public.auto_ban_ip(p_ip text, p_reason text)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  previous int;
+  duration interval;
+begin
+  if p_ip is null or (public.active_ban_for(p_ip, null)).id is not null then return; end if;
+  select count(*) into previous from public.bans
+    where target_type = 'ip' and ip = p_ip and source = 'auto' and created_at > now() - interval '30 days';
+  duration := case when previous = 0 then interval '1 hour' when previous = 1 then interval '24 hours' else interval '7 days' end;
+  insert into public.bans (target_type, ip, reason, source, expires_at)
+    values ('ip', p_ip, p_reason || ' (lần ' || (previous + 1)::text || ')', 'auto', now() + duration);
+  insert into public.security_events (kind, ip, detail) values ('auto_ban', p_ip, jsonb_build_object('reason', p_reason, 'duration', duration::text));
+end;
+$$;
+
+-- Giới hạn ghi theo tài khoản/IP: vượt mức thì BỎ QUA dòng (để vẫn ghi được log), tái phạm thì tự ban IP
+create or replace function public.enforce_write_limits()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  per_minute int := case tg_table_name when 'trades' then 300 else 60 end;
+  per_day int := case tg_table_name when 'trades' then 5000 else 1000 end;
+  recent_minute int;
+  recent_day int;
+  ip text := public.request_ip();
+  violations int;
+begin
+  if new.user_id is null or public.is_admin(new.user_id) then return new; end if;
+  execute format('select count(*) filter (where created_at > now() - interval ''1 minute''), count(*) from %I.%I where user_id = $1 and created_at > now() - interval ''1 day''', tg_table_schema, tg_table_name)
+    into recent_minute, recent_day using new.user_id;
+  if recent_minute < per_minute and recent_day < per_day then return new; end if;
+  insert into public.security_events (kind, ip, user_id, detail)
+    values ('rate_limit', ip, new.user_id, jsonb_build_object('table', tg_table_name, 'per_minute', recent_minute, 'per_day', recent_day));
+  select count(*) into violations from public.security_events
+    where kind = 'rate_limit' and ip is not distinct from public.request_ip() and created_at > now() - interval '10 minutes';
+  if violations >= 5 then perform public.auto_ban_ip(ip, 'Vượt giới hạn ghi dữ liệu nhiều lần'); end if;
+  return null;
+end;
+$$;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['trades', 'trading_accounts', 'account_transactions', 'trading_rules', 'trading_reviews', 'news_reviews']
+  loop
+    execute format('drop trigger if exists enforce_write_limits on public.%I', t);
+    execute format('create trigger enforce_write_limits before insert on public.%I for each row execute function public.enforce_write_limits()', t);
+  end loop;
+end $$;
+
+-- Trang đăng nhập báo đăng nhập sai; 10 lần / 15 phút từ một IP => tự ban IP
+create or replace function public.report_failed_login(p_email text)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  ip text := public.request_ip();
+  failures int;
+begin
+  insert into public.security_events (kind, ip, detail)
+    values ('failed_login', ip, jsonb_build_object('email', left(lower(coalesce(p_email, '')), 120)));
+  select count(*) into failures from public.security_events
+    where kind = 'failed_login' and ip is not distinct from public.request_ip() and created_at > now() - interval '15 minutes';
+  if failures >= 10 then perform public.auto_ban_ip(ip, 'Đăng nhập sai quá nhiều lần'); end if;
+end;
+$$;
+grant execute on function public.report_failed_login(text) to anon, authenticated;
+
+create or replace function public.check_access()
+returns json language plpgsql stable security definer set search_path = public as $$
+declare
+  ban public.bans := public.active_ban_for(public.request_ip(), auth.uid());
+begin
+  return json_build_object(
+    'banned', ban.id is not null and not public.is_admin(auth.uid()),
+    'target_type', ban.target_type,
+    'reason', ban.reason,
+    'expires_at', ban.expires_at,
+    'is_admin', public.is_admin(auth.uid())
+  );
+end;
+$$;
+grant execute on function public.check_access() to anon, authenticated;
+
+-- ===== Admin RPC =====
+create or replace function public.admin_ban(p_target_type text, p_ip text, p_email text, p_reason text, p_hours int)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare
+  admin_id uuid := auth.uid();
+  target_user uuid;
+  expires timestamptz := case when p_hours is null then null else now() + make_interval(hours => p_hours) end;
+  new_id uuid;
+begin
+  if not public.is_admin(admin_id) then raise exception 'Chỉ admin mới được ban'; end if;
+  if char_length(coalesce(trim(p_reason), '')) < 3 then raise exception 'Cần nhập lý do (≥ 3 ký tự)'; end if;
+  if p_target_type = 'user' then
+    select id into target_user from auth.users where lower(email) = lower(trim(p_email));
+    if target_user is null then raise exception 'Không tìm thấy tài khoản %', p_email; end if;
+    if target_user = admin_id or public.is_admin(target_user) then raise exception 'Không thể ban admin'; end if;
+    insert into public.bans (target_type, user_id, user_email, reason, expires_at, created_by)
+      values ('user', target_user, lower(trim(p_email)), trim(p_reason), expires, admin_id) returning id into new_id;
+    update auth.users set banned_until = coalesce(expires, 'infinity'::timestamptz) where id = target_user;
+  elsif p_target_type = 'ip' then
+    if coalesce(trim(p_ip), '') = '' then raise exception 'Cần nhập IP'; end if;
+    insert into public.bans (target_type, ip, reason, expires_at, created_by)
+      values ('ip', trim(p_ip), trim(p_reason), expires, admin_id) returning id into new_id;
+  else
+    raise exception 'Loại ban không hợp lệ';
+  end if;
+  return new_id;
+end;
+$$;
+
+create or replace function public.admin_unban(p_ban_id uuid, p_reason text)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  admin_id uuid := auth.uid();
+  target public.bans;
+begin
+  if not public.is_admin(admin_id) then raise exception 'Chỉ admin mới được gỡ ban'; end if;
+  if char_length(coalesce(trim(p_reason), '')) < 3 then raise exception 'Cần nhập lý do gỡ ban (≥ 3 ký tự)'; end if;
+  update public.bans set revoked_at = now(), revoked_by = admin_id, revoke_reason = trim(p_reason)
+    where id = p_ban_id and revoked_at is null returning * into target;
+  if target.id is null then raise exception 'Ban không tồn tại hoặc đã được gỡ'; end if;
+  if target.target_type = 'user' and (public.active_ban_for(null, target.user_id)).id is null then
+    update auth.users set banned_until = null where id = target.user_id;
+  end if;
+end;
+$$;
+
+create or replace function public.admin_search_users(p_query text)
+returns table (id uuid, email text, created_at timestamptz, last_sign_in_at timestamptz, banned_until timestamptz, is_admin boolean)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin(auth.uid()) then raise exception 'Chỉ admin'; end if;
+  return query
+    select u.id, u.email::text, u.created_at, u.last_sign_in_at, u.banned_until, public.is_admin(u.id)
+    from auth.users u
+    where p_query is null or u.email ilike '%' || p_query || '%'
+    order by u.created_at desc
+    limit 50;
+end;
+$$;
+
+revoke execute on function public.admin_ban(text, text, text, text, int) from anon;
+revoke execute on function public.admin_unban(uuid, text) from anon;
+revoke execute on function public.admin_search_users(text) from anon;
+revoke execute on function public.auto_ban_ip(text, text) from anon, authenticated;
+
+alter table public.app_admins enable row level security;
+alter table public.bans enable row level security;
+alter table public.security_events enable row level security;
+
+drop policy if exists "own admin row" on public.app_admins;
+create policy "own admin row" on public.app_admins for select to authenticated using (user_id = auth.uid());
+drop policy if exists "admins read bans" on public.bans;
+create policy "admins read bans" on public.bans for select to authenticated using (public.is_admin(auth.uid()));
+drop policy if exists "admins read security events" on public.security_events;
+create policy "admins read security events" on public.security_events for select to authenticated using (public.is_admin(auth.uid()));
+
+-- Bật kiểm tra trước mỗi yêu cầu
+alter role authenticator set pgrst.db_pre_request = 'public.check_request';
+notify pgrst, 'reload config';
+
 -- Làm mới schema cache của API để nhận cột mới ngay (tránh lỗi "Could not find the '...' column in the schema cache").
 notify pgrst, 'reload schema';

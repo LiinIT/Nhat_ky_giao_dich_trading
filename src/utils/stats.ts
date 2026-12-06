@@ -11,8 +11,12 @@ export interface TradeStats {
   averageR: number;
   profitFactor: number | null;
   totalPnl: number;
+  averagePnl: number;
+  profitFactorPnl: number | null;
   maxDrawdownR: number;
   currentDrawdownR: number;
+  maxDrawdownPnl: number;
+  currentDrawdownPnl: number;
   longestWinStreak: number;
   longestLossStreak: number;
   standardSetupRate: number;
@@ -23,6 +27,8 @@ export interface EquityPoint {
   tradeNumber: number;
   cumulativeR: number;
   drawdownR: number;
+  cumulativePnl: number;
+  drawdownPnl: number;
 }
 
 export interface BreakdownRow {
@@ -31,6 +37,8 @@ export interface BreakdownRow {
   winRate: number;
   totalR: number;
   averageR: number;
+  totalPnl: number;
+  averagePnl: number;
 }
 
 export function closedTradesOf(trades: Trade[]): Trade[] {
@@ -43,6 +51,10 @@ export function sortByTradedAt(trades: Trade[]): Trade[] {
 
 function rOf(trade: Trade): number {
   return trade.rr_achieved ?? 0;
+}
+
+function pnlOf(trade: Trade): number {
+  return trade.pnl ?? 0;
 }
 
 function longestStreak(trades: Trade[], result: Trade['result']): number {
@@ -58,14 +70,20 @@ function longestStreak(trades: Trade[], result: Trade['result']): number {
 export function buildEquityCurve(trades: Trade[]): EquityPoint[] {
   let cumulativeR = 0;
   let peakR = 0;
+  let cumulativePnl = 0;
+  let peakPnl = 0;
   return sortByTradedAt(closedTradesOf(trades)).map((trade, index) => {
     cumulativeR += rOf(trade);
     peakR = Math.max(peakR, cumulativeR);
+    cumulativePnl += pnlOf(trade);
+    peakPnl = Math.max(peakPnl, cumulativePnl);
     return {
       label: new Date(trade.traded_at).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }),
       tradeNumber: index + 1,
       cumulativeR: round(cumulativeR),
       drawdownR: round(cumulativeR - peakR),
+      cumulativePnl: round(cumulativePnl),
+      drawdownPnl: round(cumulativePnl - peakPnl),
     };
   });
 }
@@ -77,6 +95,9 @@ export function computeStats(trades: Trade[]): TradeStats {
   const grossProfitR = closed.reduce((sum, trade) => sum + Math.max(rOf(trade), 0), 0);
   const grossLossR = closed.reduce((sum, trade) => sum + Math.abs(Math.min(rOf(trade), 0)), 0);
   const totalR = grossProfitR - grossLossR;
+  const grossProfitPnl = closed.reduce((sum, trade) => sum + Math.max(pnlOf(trade), 0), 0);
+  const grossLossPnl = closed.reduce((sum, trade) => sum + Math.abs(Math.min(pnlOf(trade), 0)), 0);
+  const totalPnl = grossProfitPnl - grossLossPnl;
   const curve = buildEquityCurve(closed);
   const decisive = wins + losses;
 
@@ -90,9 +111,13 @@ export function computeStats(trades: Trade[]): TradeStats {
     totalR: round(totalR),
     averageR: closed.length ? round(totalR / closed.length) : 0,
     profitFactor: grossLossR ? round(grossProfitR / grossLossR) : null,
-    totalPnl: round(closed.reduce((sum, trade) => sum + (trade.pnl ?? 0), 0)),
+    totalPnl: round(totalPnl),
+    averagePnl: closed.length ? round(totalPnl / closed.length) : 0,
+    profitFactorPnl: grossLossPnl ? round(grossProfitPnl / grossLossPnl) : null,
     maxDrawdownR: curve.reduce((min, point) => Math.min(min, point.drawdownR), 0),
     currentDrawdownR: curve.at(-1)?.drawdownR ?? 0,
+    maxDrawdownPnl: curve.reduce((min, point) => Math.min(min, point.drawdownPnl), 0),
+    currentDrawdownPnl: curve.at(-1)?.drawdownPnl ?? 0,
     longestWinStreak: longestStreak(closed, 'win'),
     longestLossStreak: longestStreak(closed, 'loss'),
     standardSetupRate: closed.length
@@ -119,19 +144,30 @@ export function breakdownBy(trades: Trade[], keyOf: (trade: Trade) => string[]):
         winRate: stats.winRate,
         totalR: stats.totalR,
         averageR: stats.averageR,
+        totalPnl: stats.totalPnl,
+        averagePnl: stats.averagePnl,
       };
     })
     .sort((a, b) => b.totalR - a.totalR);
 }
 
-export function monthlyR(trades: Trade[]): { month: string; totalR: number }[] {
-  const months = new Map<string, number>();
+export interface MonthlyTotal {
+  month: string;
+  totalR: number;
+  totalPnl: number;
+}
+
+export function monthlyR(trades: Trade[]): MonthlyTotal[] {
+  const months = new Map<string, MonthlyTotal>();
   for (const trade of sortByTradedAt(closedTradesOf(trades))) {
     const date = new Date(trade.traded_at);
     const month = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-    months.set(month, (months.get(month) ?? 0) + rOf(trade));
+    const total = months.get(month) ?? { month, totalR: 0, totalPnl: 0 };
+    total.totalR = round(total.totalR + rOf(trade));
+    total.totalPnl = round(total.totalPnl + pnlOf(trade));
+    months.set(month, total);
   }
-  return [...months.entries()].map(([month, totalR]) => ({ month, totalR: round(totalR) }));
+  return [...months.values()];
 }
 
 function round(value: number): number {
@@ -249,17 +285,24 @@ export interface DailyEquityPoint {
   dailyR: number;
   cumulativeR: number;
   drawdownR: number;
+  dailyPnl: number;
+  cumulativePnl: number;
+  drawdownPnl: number;
   trades: number;
 }
 
 export function buildDailyEquityCurve(trades: Trade[]): DailyEquityPoint[] {
   let cumulativeR = 0;
   let peakR = 0;
+  let cumulativePnl = 0;
+  let peakPnl = 0;
   return [...dailyResults(trades).values()]
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((day) => {
       cumulativeR = round(cumulativeR + day.totalR);
       peakR = Math.max(peakR, cumulativeR);
+      cumulativePnl = round(cumulativePnl + day.pnl);
+      peakPnl = Math.max(peakPnl, cumulativePnl);
       const [, month, dayOfMonth] = day.date.split('-');
       return {
         date: day.date,
@@ -267,6 +310,9 @@ export function buildDailyEquityCurve(trades: Trade[]): DailyEquityPoint[] {
         dailyR: day.totalR,
         cumulativeR,
         drawdownR: round(cumulativeR - peakR),
+        dailyPnl: day.pnl,
+        cumulativePnl,
+        drawdownPnl: round(cumulativePnl - peakPnl),
         trades: day.trades,
       };
     });

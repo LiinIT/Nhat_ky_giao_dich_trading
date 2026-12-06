@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchProfile, updateProfile } from '../services/profileService';
+import { fetchProfile, updateProfile, type ProfileChanges } from '../services/profileService';
 import { DEFAULT_OPTIONS } from '../constants/options';
 import { useCurrentUser } from './authContext';
 import { log } from '../lib/logger';
-import type { OptionLists, ProfileSettings, RiskLimits } from '../types/profile';
+import type { OptionLists, RiskLimits } from '../types/profile';
 
 const PROFILE_KEY = ['profile'];
 
@@ -22,7 +22,7 @@ export function useUpdateProfile() {
   const user = useCurrentUser();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (changes: { display_name?: string; settings?: ProfileSettings }) =>
+    mutationFn: (changes: ProfileChanges) =>
       updateProfile(user.id, changes),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: PROFILE_KEY }),
     onError: (error) => log.e('[useUpdateProfile] failed', error),

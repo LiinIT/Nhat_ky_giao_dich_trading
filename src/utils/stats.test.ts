@@ -155,3 +155,19 @@ describe('dayDisplay', () => {
     expect(dayDisplay(day({ totalR: 2, pnl: 300, trades: 3, missingR: 1 }))).toMatchObject({ tone: 'profit', isRPartial: true });
   });
 });
+
+describe('money metrics', () => {
+  it('computes PnL totals, profit factor and drawdown alongside R', () => {
+    const at = (day: number) => new Date(2026, 11, day, 10).toISOString();
+    const trades = [
+      makeTrade({ traded_at: at(1), rr_achieved: 2, pnl: 300 }),
+      makeTrade({ traded_at: at(2), rr_achieved: -1, pnl: -150, result: 'loss' }),
+      makeTrade({ traded_at: at(3), rr_achieved: -1, pnl: -100, result: 'loss' }),
+    ];
+    const stats = computeStats(trades);
+    expect(stats).toMatchObject({ totalPnl: 50, profitFactorPnl: 1.2, maxDrawdownPnl: -250, currentDrawdownPnl: -250 });
+    expect(stats.averagePnl).toBeCloseTo(16.67, 2);
+    expect(buildDailyEquityCurve(trades).map((point) => point.cumulativePnl)).toEqual([300, 150, 50]);
+    expect(breakdownBy(trades, (trade) => [trade.asset])[0]).toMatchObject({ totalPnl: 50 });
+  });
+});

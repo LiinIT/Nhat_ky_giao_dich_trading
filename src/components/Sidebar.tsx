@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { BookOpen, Dices, LayoutDashboard, Newspaper, NotebookPen, PieChart, Sparkles, Wallet } from 'lucide-react';
+import { BookOpen, Dices, LayoutDashboard, Newspaper, NotebookPen, PieChart, ShieldCheck, Sparkles, Users, Wallet } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export const NAV_ITEMS = [
@@ -9,14 +9,18 @@ export const NAV_ITEMS = [
   { to: '/analysis', label: 'Phân tích & Kiểm kê', Icon: PieChart },
   { to: '/bets', label: 'Cá cược theo tin', Icon: Dices },
   { to: '/market', label: 'Phân tích thị trường', Icon: Sparkles },
+  { to: '/friends', label: 'Bạn bè', Icon: Users },
   { to: '/accounts', label: 'Tài khoản', Icon: Wallet },
   { to: '/guide', label: 'Hướng dẫn & Miễn trừ', Icon: BookOpen },
 ];
 
-export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+const ADMIN_ITEM = { to: '/admin', label: 'Quản trị', Icon: ShieldCheck };
+
+export function Sidebar({ onNavigate, isAdmin = false }: { onNavigate?: () => void; isAdmin?: boolean }) {
+  const items = isAdmin ? [...NAV_ITEMS, ADMIN_ITEM] : NAV_ITEMS;
   return (
     <nav className="flex flex-col gap-1">
-      {NAV_ITEMS.map((item) => (
+      {items.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}

@@ -2,6 +2,7 @@ import { BookOpen, Database, FileCode2, Keyboard, LayoutGrid, Rocket, ShieldAler
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
+import { SUPPORT_EMAIL, SUPPORT_ZALO, SUPPORT_ZALO_URL } from '../../constants/support';
 import { Card } from '../../components/Card';
 import { GuideCard } from './components/GuideCard';
 import { DATA_SOURCES, DISCLAIMER, MT5_IMPORT, PAGE_GUIDES, QUICK_START, SHORTCUTS } from './guideContent';
@@ -59,6 +60,10 @@ export function GuidePage() {
           <ol className="list-decimal space-y-2 pl-5 text-sm leading-6 text-text/85">
             {DISCLAIMER.map((paragraph) => <li key={paragraph}>{paragraph}</li>)}
           </ol>
+          <p className="mt-4 text-sm text-muted">
+            Hỗ trợ: <a className="text-accent hover:underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> · Zalo{' '}
+            <a className="text-accent hover:underline" href={SUPPORT_ZALO_URL} target="_blank" rel="noreferrer">{SUPPORT_ZALO}</a>
+          </p>
         </Card>
       </section>
     </>
