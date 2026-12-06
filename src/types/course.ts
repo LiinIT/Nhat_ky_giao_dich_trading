@@ -51,6 +51,11 @@ export interface Combo {
   examples?: ComboExample[];
 }
 
+export interface ComboDistinction {
+  comboId: string;
+  difference: string;
+}
+
 export type ChartSource = 'Zoom Trader' | 'TrendForge.FX';
 
 export interface ComboExample {

@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { COMBOS, COURSE_MODULES, GLOSSARY } from '../constants/course';
+import { COMBO_DISTINCTIONS } from '../constants/course/comboDistinctions';
 import { ENTRY_FACTOR_GROUPS } from '../constants/entryFactorGroups';
 import type { Diagram } from '../types/course';
 import { findConceptModule, normalizeText, searchConcepts, searchGlossary } from './courseSearch';
@@ -62,6 +63,18 @@ describe('course content integrity', () => {
       GLOSSARY.map((term) => term.term),
     ];
     expect(lists.filter((list) => new Set(list).size !== list.length)).toEqual([]);
+  });
+
+  it('has unique combo ids and compares every combo with existing, different combos', () => {
+    const comboIds = COMBOS.map((combo) => combo.id);
+    expect(new Set(comboIds).size).toBe(comboIds.length);
+    expect(comboIds.filter((id) => !COMBO_DISTINCTIONS[id]?.length)).toEqual([]);
+    const broken = Object.entries(COMBO_DISTINCTIONS).flatMap(([id, items]) =>
+      [id, ...items.map((item) => item.comboId)].filter((ref, index) => !comboIds.includes(ref) || (index > 0 && ref === id)),
+    );
+    expect(broken).toEqual([]);
+    const duplicated = Object.entries(COMBO_DISTINCTIONS).filter(([, items]) => new Set(items.map((item) => item.comboId)).size !== items.length);
+    expect(duplicated.map(([id]) => id)).toEqual([]);
   });
 
   it('uses every lesson image exactly once, and every example image exists', () => {
