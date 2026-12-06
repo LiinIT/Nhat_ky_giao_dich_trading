@@ -39,3 +39,17 @@ export function valueTone(value: number | null | undefined): string {
   if (!value) return 'text-muted';
   return value > 0 ? 'text-profit' : 'text-loss';
 }
+
+function signOf(value: number): string {
+  if (value > 0) return '+';
+  return value < 0 ? '-' : '';
+}
+
+const moneyFormatter = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export function formatSignedMoney(value: number | null | undefined, currency = 'USD'): string {
+  if (value === null || value === undefined) return '—';
+  const amount = moneyFormatter.format(Math.abs(value));
+  const sign = signOf(value);
+  return currency.toUpperCase() === 'USD' ? `${sign}$${amount}` : `${sign}${amount} ${currency.toUpperCase()}`;
+}

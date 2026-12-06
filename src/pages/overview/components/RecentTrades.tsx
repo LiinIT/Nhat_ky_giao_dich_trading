@@ -5,7 +5,8 @@ import { useAccounts } from '../../../hooks/useAccounts';
 import { Card } from '../../../components/Card';
 import { ResultBadge, SideBadge } from '../../../components/Badges';
 import { EmptyState } from '../../../components/StateViews';
-import { formatDateTime, formatPrice, formatSigned, valueTone } from '../../../utils/format';
+import { formatDateTime, formatPrice } from '../../../utils/format';
+import { TradeOutcome } from '../../../components/TradeOutcome';
 
 export function RecentTrades({ trades }: { trades: Trade[] }) {
   const { data: accounts = [] } = useAccounts();
@@ -39,7 +40,7 @@ export function RecentTrades({ trades }: { trades: Trade[] }) {
                 </p>
               </div>
               <div className="flex flex-col items-end gap-1">
-                <span className={`font-semibold ${valueTone(trade.rr_achieved)}`}>{formatSigned(trade.rr_achieved, 'R')}</span>
+                <TradeOutcome trade={trade} className="font-semibold" />
                 <ResultBadge result={trade.result} />
               </div>
             </li>

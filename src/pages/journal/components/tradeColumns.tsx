@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import type { Trade } from '../../../types/trade';
+import { TradeOutcome } from '../../../components/TradeOutcome';
 import { CheckMark, ExitTypeBadge, ResultBadge, SideBadge, TrendCell } from '../../../components/Badges';
-import { formatDate, formatNumber, formatPercent, formatPrice, formatSigned, valueTone } from '../../../utils/format';
+import { formatDate, formatNumber, formatPercent, formatPrice } from '../../../utils/format';
 
 export interface TradeColumn {
   id: string;
@@ -52,7 +53,7 @@ export const TRADE_COLUMNS: TradeColumn[] = [
     label: 'R:R',
     defaultVisible: true,
     align: 'right',
-    render: (t) => <span className={`font-medium ${valueTone(t.rr_achieved)}`}>{formatSigned(t.rr_achieved, 'R')}</span>,
+    render: (t) => <TradeOutcome trade={t} />,
   },
   { id: 'mae_r', label: 'MAE', defaultVisible: false, align: 'right', render: (t) => (t.mae_r === null ? '—' : `${formatNumber(t.mae_r)}R`) },
   { id: 'mfe_r', label: 'MFE', defaultVisible: false, align: 'right', render: (t) => (t.mfe_r === null ? '—' : `${formatNumber(t.mfe_r)}R`) },
