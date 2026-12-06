@@ -56,3 +56,31 @@ export function countdownUrgency(targetIso: string | null, now: number): 'urgent
   if (minutes <= 6 * 60) return 'soon';
   return 'later';
 }
+
+const PRIORITY_CURRENCY = 'USD';
+
+export function headlineEvents(news: NewsItem[], now: number, horizonMs: number, limit: number): NewsItem[] {
+  return news
+    .filter((item) => {
+      if (item.kind !== 'event' || item.impact !== 'High' || !item.published_at) return false;
+      const time = new Date(item.published_at).getTime();
+      return time > now && time <= now + horizonMs;
+    })
+    .sort((a, b) => {
+      const priority = Number(b.currency === PRIORITY_CURRENCY) - Number(a.currency === PRIORITY_CURRENCY);
+      return priority || (a.published_at ?? '').localeCompare(b.published_at ?? '');
+    })
+    .slice(0, limit);
+}
+
+export function formatPreciseCountdown(targetIso: string | null, now: number): string {
+  if (!targetIso) return '';
+  const totalSeconds = Math.max(0, Math.floor((new Date(targetIso).getTime() - now) / 1000));
+  const days = Math.floor(totalSeconds / 86_400);
+  const hours = Math.floor((totalSeconds % 86_400) / 3_600);
+  const minutes = Math.floor((totalSeconds % 3_600) / 60);
+  const seconds = totalSeconds % 60;
+  if (days > 0) return `${days}n ${hours}h`;
+  if (hours > 0) return `${hours}h ${String(minutes).padStart(2, '0')}m`;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}

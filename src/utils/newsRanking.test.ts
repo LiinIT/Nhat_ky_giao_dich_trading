@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NewsItem } from '../types/news';
-import { countdownUrgency, formatCountdown, hotArticles, upcomingEvents } from './newsRanking';
+import { countdownUrgency, formatCountdown, formatPreciseCountdown, headlineEvents, hotArticles, upcomingEvents } from './newsRanking';
 
 const now = new Date('2026-06-01T12:00:00Z').getTime();
 const minutes = (n: number) => new Date(now + n * 60_000).toISOString();
@@ -55,5 +55,30 @@ describe('formatCountdown / countdownUrgency', () => {
     expect(countdownUrgency(minutes(30), now)).toBe('urgent');
     expect(countdownUrgency(minutes(180), now)).toBe('soon');
     expect(countdownUrgency(minutes(600), now)).toBe('later');
+  });
+});
+
+describe('headlineEvents', () => {
+  it('keeps upcoming High-impact events within the horizon, USD first then by time', () => {
+    const events = headlineEvents(
+      [
+        item({ id: 'eur-soon', kind: 'event', impact: 'High', currency: 'EUR', published_at: minutes(10) }),
+        item({ id: 'usd-later', kind: 'event', impact: 'High', currency: 'USD', published_at: minutes(300) }),
+        item({ id: 'usd-soon', kind: 'event', impact: 'High', currency: 'USD', published_at: minutes(60) }),
+        item({ id: 'usd-medium', kind: 'event', impact: 'Medium', currency: 'USD', published_at: minutes(30) }),
+        item({ id: 'usd-past', kind: 'event', impact: 'High', currency: 'USD', published_at: minutes(-5) }),
+        item({ id: 'usd-far', kind: 'event', impact: 'High', currency: 'USD', published_at: minutes(60 * 24 * 9) }),
+      ],
+      now, 7 * 24 * 60 * 60_000, 5,
+    );
+    expect(events.map((e) => e.id)).toEqual(['usd-soon', 'usd-later', 'eur-soon']);
+  });
+});
+
+describe('formatPreciseCountdown', () => {
+  it('shows seconds under an hour', () => {
+    expect(formatPreciseCountdown(minutes(5), now)).toBe('05:00');
+    expect(formatPreciseCountdown(minutes(90), now)).toBe('1h 30m');
+    expect(formatPreciseCountdown(minutes(60 * 50), now)).toBe('2n 2h');
   });
 });

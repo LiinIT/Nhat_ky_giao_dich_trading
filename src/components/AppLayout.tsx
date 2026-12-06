@@ -10,6 +10,7 @@ import { useCurrentUser } from '../hooks/authContext';
 import { log } from '../lib/logger';
 import { LoadingState } from './StateViews';
 import { ThemeSwitcher } from './ThemeSwitcher';
+import { HeaderNewsTicker } from './HeaderNewsTicker';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useRealtimeSync } from '../hooks/useRealtimeSync';
 import { useThemeProfileSync } from '../hooks/useThemeProfileSync';
@@ -89,9 +90,10 @@ export function AppLayout() {
             <button className="btn-ghost h-9 w-9 shrink-0 p-0 lg:hidden" onClick={() => setIsMenuOpen(true)} aria-label="Mở menu">
               <Menu className="h-4 w-4" />
             </button>
-            <div className="min-w-0 flex-1 sm:w-56 sm:flex-none">
+            <div className="w-32 min-w-0 shrink sm:w-56">
               <AccountSelect />
             </div>
+            <HeaderNewsTicker />
             <div className="ml-auto shrink-0">
               <ThemeSwitcher />
             </div>
