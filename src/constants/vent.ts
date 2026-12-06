@@ -1,4 +1,4 @@
-import type { BlockedTermCategory, Mood } from '../types/vent';
+import type { BlockedTermCategory, Mood, TextColorTag } from '../types/vent';
 
 export const VENT_MAX_LENGTH = 3000;
 export const VENT_MAX_EMOTIONS = 6;
@@ -33,3 +33,19 @@ export const BLOCKED_TERM_CATEGORY_LABELS: Record<BlockedTermCategory, string> =
 };
 
 export const BLOCKED_TERM_CATEGORIES = Object.keys(BLOCKED_TERM_CATEGORY_LABELS) as BlockedTermCategory[];
+
+export const TEXT_COLORS: { tag: TextColorTag; label: string; textClass: string; swatchClass: string }[] = [
+  { tag: 'red', label: 'Đỏ', textClass: 'text-loss', swatchClass: 'bg-loss' },
+  { tag: 'yellow', label: 'Vàng', textClass: 'text-warn', swatchClass: 'bg-warn' },
+  { tag: 'green', label: 'Xanh lá', textClass: 'text-profit', swatchClass: 'bg-profit' },
+  { tag: 'purple', label: 'Tím', textClass: 'text-accent', swatchClass: 'bg-accent' },
+  { tag: 'pink', label: 'Hồng', textClass: 'text-tertiary', swatchClass: 'bg-tertiary' },
+  { tag: 'gray', label: 'Xám', textClass: 'text-muted', swatchClass: 'bg-muted' },
+];
+
+export const EMOJI_GROUPS: { label: string; emojis: string[] }[] = [
+  { label: 'Buồn / áp lực', emojis: ['😭', '😢', '😞', '😔', '🥲', '😩', '😰', '😱', '🤯', '😵‍💫', '😴', '💔'] },
+  { label: 'Bực bội', emojis: ['😤', '😡', '🤬', '😒', '🙄', '😬'] },
+  { label: 'Vui / biết ơn', emojis: ['🙂', '😊', '😄', '😁', '🤩', '🥳', '😌', '🥰', '🙏', '❤️', '🤗', '✨'] },
+  { label: 'Trading', emojis: ['📈', '📉', '💸', '💰', '🎯', '🔥', '🧊', '🛑', '⏳', '☕', '🧘', '💪'] },
+];

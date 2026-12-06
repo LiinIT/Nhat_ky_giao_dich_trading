@@ -4,6 +4,7 @@ import { MOODS } from '../../../constants/vent';
 import { useDeleteVentPost } from '../../../hooks/useVent';
 import type { VentPost } from '../../../types/vent';
 import { formatDateTime } from '../../../utils/format';
+import { RichText } from './RichText';
 import { VentTradeBadge } from './VentTradeBadge';
 
 export function VentPostCard({ post, canModerate }: { post: VentPost; canModerate: boolean }) {
@@ -41,7 +42,7 @@ export function VentPostCard({ post, canModerate }: { post: VentPost; canModerat
           </button>
         )}
       </header>
-      <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{post.content}</p>
+      <RichText content={post.content} />
       {(post.emotions.length > 0 || post.trade_date || post.trade_asset) && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {post.emotions.map((emotion) => (

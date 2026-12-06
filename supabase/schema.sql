@@ -1035,13 +1035,14 @@ insert into public.vent_blocked_terms (term, category, match_accents) values
 on conflict do nothing;
 
 -- Chuẩn hoá thành chuỗi từ cách nhau 1 dấu cách, có dấu cách 2 đầu, để so khớp nguyên từ/cụm từ.
+-- Bỏ thẻ định dạng [b] [i] [red]… trước (khớp RICH_TAGS ở src/utils/richText.ts) để không lách được kiểu za[b][/b]lo.
 create or replace function public.vent_tokens(p_text text, p_keep_accents boolean)
 returns text language sql immutable as $$
   select ' ' || btrim(regexp_replace(
     case when p_keep_accents then base
       else translate(base, 'àáạảãăằắặẳẵâầấậẩẫèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ', 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd') end,
     '[[:space:]!-/:-@\[-`{-~]+', ' ', 'g')) || ' '
-  from (select translate(lower(normalize(coalesce(p_text, ''), NFC)),
+  from (select translate(lower(normalize(regexp_replace(coalesce(p_text, ''), '\[/?(b|i|red|yellow|green|purple|pink|gray)\]', '', 'g'), NFC)),
     'AÀÁẠẢÃĂẰẮẶẲẴÂẦẤẬẨẪEÈÉẸẺẼÊỀẾỆỂỄIÌÍỊỈĨOÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠUÙÚỤỦŨƯỪỨỰỬỮYỲÝỴỶỸĐ', 'aàáạảãăằắặẳẵâầấậẩẫeèéẹẻẽêềếệểễiìíịỉĩoòóọỏõôồốộổỗơờớợởỡuùúụủũưừứựửữyỳýỵỷỹđ') as base) s
 $$;
 
@@ -1054,7 +1055,9 @@ declare
   hit public.vent_blocked_terms;
   reason text;
 begin
-  if raw ~ '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' then
+  if btrim(plain) = '' then
+    reason := 'Bài viết đang trống.';
+  elsif raw ~ '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' then
     reason := 'Không để email liên hệ.';
   elsif raw ~ '(https?://|www\.|t\.me/|zalo\.me|bit\.ly)' or raw ~ '[a-z0-9-]+\.(com|net|org|vn|io|me|xyz|top|link|site|online|info|club)\M' then
     reason := 'Không để đường link.';

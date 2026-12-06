@@ -38,3 +38,7 @@ export interface VentBlockedTerm {
 }
 
 export type VentBlockedTermInput = Pick<VentBlockedTerm, 'term' | 'category' | 'match_accents'>;
+
+export type TextColorTag = 'red' | 'yellow' | 'green' | 'purple' | 'pink' | 'gray';
+export type RichTag = 'b' | 'i' | TextColorTag;
+export type RichNode = string | { tag: RichTag; children: RichNode[] };
