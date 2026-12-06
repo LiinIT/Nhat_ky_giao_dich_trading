@@ -82,7 +82,7 @@ export const ICT_MODULE: CourseModule = {
       example: 'Vàng quét đỉnh 2040 lên 2043, rồi nến M15 giảm mạnh phá đáy 2030 → MSS giảm. Bán khi hồi về FVG.',
       journalFactor: 'MSS (market structure shift)',
       diagram: {
-        candles: buildCandles(55, [59, { c: 63, l: 61 }, { c: 60, l: 58.5 }, 64, 68, { o: 68, c: 67, h: 72 }, 62, 55, 53]),
+        candles: buildCandles(55, [59, { c: 63, l: 58.8 }, { c: 60, l: 58.5 }, 64, 68, { o: 68, c: 67, h: 72 }, 62, 55, 53]),
         annotations: [
           { kind: 'mark', at: 5, price: 72, label: 'Quét đỉnh', tone: 'bear' },
           { kind: 'line', price: 58.5, from: 2, to: 8, label: 'MSS', tone: 'accent', dashed: true },
@@ -159,7 +159,7 @@ export const ICT_MODULE: CourseModule = {
       example: 'FVG giảm 2010–2016. Giá tăng đóng cửa 2020. Giá về 2014 → mua, cắt lỗ 2008.',
       journalFactor: 'Inversion FVG (IFVG)',
       diagram: {
-        candles: buildCandles(70, [69, { c: 68, l: 67 }, { c: 59, h: 67.5, l: 58 }, { c: 57, h: 61 }, 56, 60, 66, 69, { c: 66, l: 64 }, 70, 74]),
+        candles: buildCandles(70, [69, { c: 68, l: 67 }, { c: 59, h: 68.5, l: 58 }, { c: 57, h: 61 }, 56, 60, 66, 69, { c: 66, l: 64 }, 70, 74]),
         annotations: [
           { kind: 'zone', from: 1, top: 67, bottom: 61, label: 'FVG giảm → IFVG', tone: 'accent' },
           { kind: 'mark', at: 8, price: 64, label: 'Retest', tone: 'bull', below: true },

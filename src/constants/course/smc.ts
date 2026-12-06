@@ -262,7 +262,7 @@ export const SMC_MODULE: CourseModule = {
       example: 'Vàng đi ngang 1995–2000 ba nến rồi tăng lên 2030. Vùng cầu 1995–2000. Lần đầu giá về 2000 → mua.',
       journalFactor: 'Supply / Demand zone',
       diagram: {
-        candles: buildCandles(66, [62, 57, { c: 54.5, h: 55.5, l: 53 }, { o: 54.5, c: 55, h: 56, l: 53.2 }, { c: 54.6, l: 53.1 }, 62, 69, 73, 68, { c: 62, l: 56.5 }, 65, 71]),
+        candles: buildCandles(66, [62, 57, { c: 54.5, h: 57.5, l: 53 }, { o: 54.5, c: 55, h: 56, l: 53.2 }, { c: 54.6, l: 53.1 }, 62, 69, 73, 68, { c: 62, l: 56.5 }, 65, 71]),
         annotations: [{ kind: 'zone', from: 2, top: 56, bottom: 53, label: 'Vùng cầu', tone: 'bull' }],
       },
     },
