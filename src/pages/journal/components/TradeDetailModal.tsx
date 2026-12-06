@@ -1,13 +1,14 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import type { Trade } from '../../../types/trade';
 import { Modal } from '../../../components/Modal';
-import { CheckMark, ExitTypeBadge, ResultBadge, SideBadge, TrendCell } from '../../../components/Badges';
-import { formatHolding, holdingMinutes } from '../../../utils/exitAnalysis';
+import { ResultBadge, SideBadge } from '../../../components/Badges';
 import { TradeOutcome } from '../../../components/TradeOutcome';
 import { EntryReasons } from '../../../components/EntryReasons';
 import { useAccounts } from '../../../hooks/useAccounts';
 import { useDeleteTrade } from '../../../hooks/useTrades';
-import { formatDateTime, formatNumber, formatPrice, formatSigned, valueTone } from '../../../utils/format';
+import { formatDateTime, formatSigned, valueTone } from '../../../utils/format';
+import { buildTradeDetailFields } from './tradeDetailFields';
+import { TradeDetailItem } from './TradeDetailItem';
 import { TradeScreenshot } from './TradeScreenshot';
 
 interface TradeDetailModalProps {
@@ -17,21 +18,14 @@ interface TradeDetailModalProps {
   onDuplicate: () => void;
 }
 
-function DetailItem({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
-  return (
-    <div className={className}>
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="mt-0.5 text-sm">{children ?? '—'}</dd>
-    </div>
-  );
-}
-
 export function TradeDetailModal({ trade, onClose, onEdit, onDuplicate }: TradeDetailModalProps) {
   const { data: accounts = [] } = useAccounts();
   const deleteTrade = useDeleteTrade();
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const accountName = accounts.find((account) => account.id === trade.account_id)?.name;
   const screenshotPath = trade.screenshot_path;
+  const fields = buildTradeDetailFields(trade, accountName);
+  const hasEntryReasons = trade.entry_factors.length > 0 || Boolean(trade.volatility_pattern || trade.trend_large || trade.trend_small);
 
   const handleDelete = () => deleteTrade.mutate(trade, { onSuccess: onClose });
 
@@ -76,44 +70,21 @@ export function TradeDetailModal({ trade, onClose, onEdit, onDuplicate }: TradeD
             {trade.pnl !== null && <span className={valueTone(trade.pnl)}>{formatSigned(trade.pnl)}</span>}
           </div>
 
-          <div className="mb-4">
-            <EntryReasons trade={trade} />
-          </div>
+          {hasEntryReasons && (
+            <div className="mb-4">
+              <EntryReasons trade={trade} />
+            </div>
+          )}
 
-          <dl className={`grid grid-cols-2 gap-4 ${screenshotPath ? 'lg:grid-cols-3' : 'md:grid-cols-4'}`}>
-            <DetailItem label="Tài khoản">{accountName}</DetailItem>
-            <DetailItem label="TF">{trade.timeframe}</DetailItem>
-            <DetailItem label="Entry">{formatPrice(trade.entry)}</DetailItem>
-            <DetailItem label="SL / TP">{`${formatPrice(trade.stop_loss)} / ${formatPrice(trade.take_profit)}`}</DetailItem>
-            <DetailItem label="Thoát lệnh"><ExitTypeBadge exitType={trade.exit_type} /></DetailItem>
-            <DetailItem label="Giá thoát">{formatPrice(trade.exit_price)}</DetailItem>
-            <DetailItem label="Thời gian đóng">{formatDateTime(trade.closed_at)}</DetailItem>
-            <DetailItem label="Thời gian giữ lệnh">{formatHolding(holdingMinutes(trade.traded_at, trade.closed_at))}</DetailItem>
-            <DetailItem label="Xu hướng khung nhỏ"><TrendCell timeframe={trade.trend_small_tf} trend={trade.trend_small} /></DetailItem>
-            <DetailItem label="Xu hướng khung lớn"><TrendCell timeframe={trade.trend_large_tf} trend={trade.trend_large} /></DetailItem>
-            <DetailItem label="Mô hình biến động">{trade.volatility_pattern}</DetailItem>
-            <DetailItem label="Tâm lý">{trade.psychology}</DetailItem>
-            <DetailItem label="Setup tiêu chuẩn"><CheckMark value={trade.is_standard_setup} /></DetailItem>
-            <DetailItem label="Risk/Reward">{trade.risk_reward === null ? '—' : `1:${formatNumber(trade.risk_reward)}`}</DetailItem>
-            <DetailItem label="R:R đạt">{trade.rr_achieved === null ? <span className="text-warn">Chưa tính được</span> : formatSigned(trade.rr_achieved, 'R')}</DetailItem>
-            <DetailItem label="2R"><CheckMark value={trade.hit_2r} /></DetailItem>
-            <DetailItem label="3R"><CheckMark value={trade.hit_3r} /></DetailItem>
-            <DetailItem label="1,5R kéo entry"><CheckMark value={trade.moved_entry_at_1_5r} /></DetailItem>
-            <DetailItem label="MAE / MFE">{`${formatNumber(trade.mae_r)}R / ${formatNumber(trade.mfe_r)}R`}</DetailItem>
-            <DetailItem label="Quy tắc tuân thủ">{trade.rules_total ? `${trade.rules_followed.length}/${trade.rules_total}` : '—'}</DetailItem>
-            <DetailItem label="Theo tin"><CheckMark value={trade.is_news_trade} /></DetailItem>
-            <DetailItem label={`Yếu tố vào lệnh (${trade.entry_factors.length})`} className="col-span-full">
-              {trade.entry_factors.length > 0 ? (
-                <ul className="list-disc space-y-0.5 pl-5 marker:text-tertiary sm:columns-2 sm:gap-6">
-                  {trade.entry_factors.map((factor) => (
-                    <li key={factor} className="break-inside-avoid">{factor}</li>
-                  ))}
-                </ul>
-              ) : (
-                '—'
-              )}
-            </DetailItem>
-          </dl>
+          {fields.length > 0 && (
+            <dl className={`grid grid-cols-2 gap-4 ${screenshotPath ? 'lg:grid-cols-3' : 'md:grid-cols-4'}`}>
+              {fields.map((field) => (
+                <TradeDetailItem key={field.label} label={field.label} isWide={field.isWide}>
+                  {field.content}
+                </TradeDetailItem>
+              ))}
+            </dl>
+          )}
 
           {trade.note && (
             <div className="mt-4">
