@@ -16,6 +16,7 @@ export interface RiskLimits {
 }
 
 export interface ProfileSettings {
+  theme?: 'dark' | 'light' | 'green';
   options?: Partial<OptionLists>;
   riskLimits?: Partial<RiskLimits>;
 }

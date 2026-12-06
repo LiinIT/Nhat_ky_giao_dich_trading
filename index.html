@@ -11,11 +11,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <meta name="theme-color" content="#0e0c12" />
+    <meta name="theme-color" content="#fbf7fe" />
     <script>
+      document.documentElement.dataset.theme = 'light';
       try {
         var theme = localStorage.getItem('theme');
-        if (theme === 'light' || theme === 'green' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.theme = theme === 'green' || theme === 'dark' ? theme : 'light';
       } catch (e) {}
     </script>
     <title>Nhật ký giao dịch</title>

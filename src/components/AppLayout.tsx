@@ -12,6 +12,7 @@ import { LoadingState } from './StateViews';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useRealtimeSync } from '../hooks/useRealtimeSync';
+import { useThemeProfileSync } from '../hooks/useThemeProfileSync';
 
 function FrozenOutlet() {
   const outlet = useOutlet();
@@ -27,6 +28,7 @@ export function AppLayout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   useKeyboardShortcuts();
   useRealtimeSync(user.id);
+  useThemeProfileSync();
 
   const handleSignOut = () => {
     signOut().catch((error) => log.e('[AppLayout] signOut failed', error));

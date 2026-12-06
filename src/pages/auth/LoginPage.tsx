@@ -3,7 +3,10 @@ import { AppLogo } from '../../components/AppLogo';
 import { motion } from 'framer-motion';
 import { TurnstileWidget } from '../../components/TurnstileWidget';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher';
-import { signInWithPassword, signUp } from '../../services/authService';
+import { LoginBackground } from './components/LoginBackground';
+import { isEmailNotConfirmedError, signInWithPassword, signUp } from '../../services/authService';
+import { AnimatePresence } from 'framer-motion';
+import { CheckEmailModal } from './components/CheckEmailModal';
 import { log } from '../../lib/logger';
 
 type Mode = 'signin' | 'signup';
@@ -22,6 +25,7 @@ export function LoginPage() {
   const [captchaKey, setCaptchaKey] = useState(0);
   const handleCaptchaToken = useCallback((token: string | null) => setCaptchaToken(token), []);
   const [message, setMessage] = useState<{ tone: 'error' | 'info'; text: string } | null>(null);
+  const [checkEmail, setCheckEmail] = useState<{ email: string; reason: 'signup' | 'unconfirmed' } | null>(null);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -37,10 +41,16 @@ export function LoginPage() {
         await signInWithPassword(email, password, token);
       } else {
         await signUp(email, password, displayName, token);
-        setMessage({ tone: 'info', text: 'Đăng ký thành công. Kiểm tra email để xác nhận tài khoản.' });
+        setCheckEmail({ email, reason: 'signup' });
+        setPassword('');
       }
     } catch (error) {
       log.w('[LoginPage] auth failed', error);
+      if (isEmailNotConfirmedError(error)) {
+        setCheckEmail({ email, reason: 'unconfirmed' });
+        setMessage({ tone: 'error', text: 'Tài khoản chưa xác nhận email.' });
+        return;
+      }
       setMessage({ tone: 'error', text: error instanceof Error ? error.message : 'Đăng nhập thất bại' });
     } finally {
       setIsSubmitting(false);
@@ -50,8 +60,9 @@ export function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-full items-center justify-center p-4">
-      <div className="absolute right-4 top-4">
+    <div className="relative flex min-h-full items-center justify-center overflow-hidden p-4">
+      <LoginBackground />
+      <div className="absolute right-4 top-4 z-10">
         <ThemeSwitcher />
       </div>
       <motion.form
@@ -59,7 +70,7 @@ export function LoginPage() {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 300, damping: 28 }}
         onSubmit={handleSubmit}
-        className="w-full max-w-sm space-y-4 glass rounded-[28px] p-7 ring-1 ring-white/[0.05]">
+        className="glass relative z-10 w-full max-w-sm space-y-4 rounded-[28px] p-7 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)] ring-1 ring-white/[0.08]">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold"><AppLogo size={32} /> Nhật ký giao dịch</h1>
           <p className="mt-1 text-sm text-muted">{mode === 'signin' ? 'Đăng nhập để tiếp tục' : 'Tạo tài khoản mới'}</p>
@@ -105,6 +116,19 @@ export function LoginPage() {
           {mode === 'signin' ? 'Chưa có tài khoản? Đăng ký' : 'Đã có tài khoản? Đăng nhập'}
         </button>}
       </motion.form>
+      <AnimatePresence>
+        {checkEmail && (
+          <CheckEmailModal
+            email={checkEmail.email}
+            reason={checkEmail.reason}
+            onDone={() => {
+              setCheckEmail(null);
+              setMode('signin');
+              setMessage(null);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

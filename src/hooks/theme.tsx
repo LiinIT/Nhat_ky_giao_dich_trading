@@ -5,21 +5,22 @@ import { APP_ICON_BACKGROUND_ACCENT_RATIO, buildAppIconSvg, mixHex } from '../ut
 export type ThemeName = 'dark' | 'light' | 'green';
 
 const STORAGE_KEY = 'theme';
-const THEMES: ThemeName[] = ['dark', 'light', 'green'];
+export const THEMES: ThemeName[] = ['dark', 'light', 'green'];
+export const DEFAULT_THEME: ThemeName = 'light';
 
 interface ThemeState {
   theme: ThemeName;
   setTheme: (theme: ThemeName) => void;
 }
 
-const ThemeContext = createContext<ThemeState>({ theme: 'dark', setTheme: () => undefined });
+const ThemeContext = createContext<ThemeState>({ theme: DEFAULT_THEME, setTheme: () => undefined });
 
 function readStoredTheme(): ThemeName {
   try {
     const stored = localStorage.getItem(STORAGE_KEY) as ThemeName | null;
-    return stored && THEMES.includes(stored) ? stored : 'dark';
+    return stored && THEMES.includes(stored) ? stored : DEFAULT_THEME;
   } catch {
-    return 'dark';
+    return DEFAULT_THEME;
   }
 }
 

@@ -33,6 +33,20 @@ export async function signUp(email: string, password: string, displayName: strin
   if (error) throw error;
 }
 
+export async function resendSignupEmail(email: string): Promise<void> {
+  log.d(`[authService] resendSignupEmail email=${email}`);
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email,
+    options: { emailRedirectTo: window.location.origin + window.location.pathname },
+  });
+  if (error) throw error;
+}
+
+export function isEmailNotConfirmedError(error: unknown): boolean {
+  return error instanceof Error && /email not confirmed/i.test(error.message);
+}
+
 export async function signOut(): Promise<void> {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
