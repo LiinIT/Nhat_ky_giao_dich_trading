@@ -11,12 +11,17 @@ export type Annotation =
   | { kind: 'zone'; from: number; to?: number; top: number; bottom: number; label: string; tone: Tone }
   | { kind: 'line'; price: number; from?: number; to?: number; label: string; tone: Tone; dashed?: boolean }
   | { kind: 'mark'; at: number; price: number; label: string; tone: Tone; below?: boolean }
-  | { kind: 'segment'; from: number; fromPrice: number; to: number; toPrice: number; label: string; tone: Tone };
+  | { kind: 'segment'; from: number; fromPrice: number; to: number; toPrice: number; label: string; tone: Tone }
+  | { kind: 'divider'; at: number; label: string };
 
 export interface Diagram {
   candles: Candle[];
   annotations: Annotation[];
   caption?: string;
+}
+
+export interface ChartSlide extends Diagram {
+  title: string;
 }
 
 export interface Concept {
@@ -47,7 +52,7 @@ export interface Combo {
   target: string;
   example: string;
   avoid: string[];
-  diagram?: Diagram;
+  slides: ChartSlide[];
   examples?: ComboExample[];
 }
 
@@ -72,6 +77,7 @@ export interface GlossaryTerm {
   full: string;
   meaning: string;
   conceptId?: string;
+  aliases?: string[];
 }
 
 export interface CourseModule {

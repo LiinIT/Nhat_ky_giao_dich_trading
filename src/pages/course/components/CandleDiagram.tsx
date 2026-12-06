@@ -1,13 +1,22 @@
 import type { Annotation, Diagram, Tone } from '../../../types/course';
+import { useChartTermTooltip } from '../../../hooks/useChartTermTooltip';
 import { priceRange } from '../../../utils/candleBuilder';
+import { ChartTermTooltip } from './ChartTermTooltip';
 
-const VIEW_WIDTH = 300;
-const MAX_STEP = 24;
-const BODY_RATIO = 0.58;
-const PADDING_X = 10;
-const PADDING_Y = 18;
-const HEIGHT = 170;
-const EDGE_SLOTS = 1;
+interface DiagramLayout {
+  viewWidth: number;
+  height: number;
+  paddingX: number;
+  paddingY: number;
+  maxStep: number;
+  wickWidth: number;
+  edgeSlots: number;
+  svgClass: string;
+}
+
+const COMPACT_LAYOUT: DiagramLayout = { viewWidth: 300, height: 170, paddingX: 10, paddingY: 18, maxStep: 24, wickWidth: 1.2, edgeSlots: 1, svgClass: 'mx-auto h-auto w-full max-w-xl' };
+const WIDE_LAYOUT: DiagramLayout = { viewWidth: 900, height: 380, paddingX: 14, paddingY: 30, maxStep: 22, wickWidth: 1, edgeSlots: 4, svgClass: 'h-auto w-full min-w-[720px]' };
+const BODY_RATIO = 0.62;
 const LABEL_HALO = { paintOrder: 'stroke', stroke: 'var(--color-surface-2)', strokeWidth: 3, strokeLinejoin: 'round' } as const;
 
 const TONE_FILL: Record<Tone, string> = { bull: 'fill-profit', bear: 'fill-loss', accent: 'fill-accent', muted: 'fill-muted' };
@@ -17,30 +26,48 @@ function annotationPrices(annotations: Annotation[]): number[] {
   return annotations.flatMap((annotation) => {
     if (annotation.kind === 'zone') return [annotation.top, annotation.bottom];
     if (annotation.kind === 'segment') return [annotation.fromPrice, annotation.toPrice];
+    if (annotation.kind === 'divider') return [];
     return [annotation.price];
   });
 }
 
-export function CandleDiagram({ diagram }: { diagram: Diagram }) {
+export function CandleDiagram({ diagram, wide = false }: { diagram: Diagram; wide?: boolean }) {
   const { candles, annotations, caption } = diagram;
-  const width = VIEW_WIDTH;
-  const step = Math.min(MAX_STEP, (VIEW_WIDTH - PADDING_X * 2) / candles.length);
+  const { tooltip, bindTerm } = useChartTermTooltip();
+  const layout = wide ? WIDE_LAYOUT : COMPACT_LAYOUT;
+  const width = layout.viewWidth;
+  const height = layout.height;
+  const labelSize = wide ? 'text-[11px]' : 'text-[9px]';
+  const step = Math.min(layout.maxStep, (width - layout.paddingX * 2) / candles.length);
   const bodyWidth = step * BODY_RATIO;
-  const offsetX = (VIEW_WIDTH - candles.length * step) / 2;
+  const offsetX = (width - candles.length * step) / 2;
   const { min, max } = priceRange(candles, annotationPrices(annotations));
   const span = max - min || 1;
-  const y = (price: number) => PADDING_Y + ((max - price) / span) * (HEIGHT - PADDING_Y * 2);
+  const y = (price: number) => layout.paddingY + ((max - price) / span) * (height - layout.paddingY * 2);
   const x = (index: number) => offsetX + index * step + step / 2;
   const left = (index: number | undefined) => (index === undefined ? offsetX : x(index) - step / 2);
   const right = (index: number | undefined) => (index === undefined ? width - offsetX : x(index) + step / 2);
   const markAnchor = (index: number) => {
-    if (index < EDGE_SLOTS) return 'start';
-    return index >= candles.length - EDGE_SLOTS ? 'end' : 'middle';
+    if (index < layout.edgeSlots) return 'start';
+    return index >= candles.length - layout.edgeSlots ? 'end' : 'middle';
   };
 
   return (
     <figure className="rounded-2xl bg-surface-2/60 p-2 ring-1 ring-border/50">
-      <svg viewBox={`0 0 ${width} ${HEIGHT}`} className="mx-auto h-auto w-full max-w-xl" role="img" aria-label={caption ?? 'Biểu đồ minh hoạ'}>
+      <div className={wide ? 'overflow-x-auto' : undefined}>
+      <svg viewBox={`0 0 ${width} ${height}`} className={layout.svgClass} role="img" aria-label={caption ?? 'Biểu đồ minh hoạ'}>
+        {annotations.map((annotation, index) => {
+          if (annotation.kind !== 'divider') return null;
+          const dividerX = x(annotation.at) - step / 2;
+          return (
+            <g key={`divider-${index}`}>
+              <line x1={dividerX} x2={dividerX} y1={4} y2={height - 4} className="stroke-muted" strokeWidth={1} strokeDasharray="2 4" opacity={0.6} />
+              <text x={dividerX + 4} y={12} style={LABEL_HALO} className={`fill-muted ${labelSize} font-semibold`} {...bindTerm(annotation.label)}>
+                {annotation.label}
+              </text>
+            </g>
+          );
+        })}
         {annotations.map((annotation, index) => {
           if (annotation.kind !== 'zone') return null;
           const top = y(annotation.top);
@@ -52,6 +79,7 @@ export function CandleDiagram({ diagram }: { diagram: Diagram }) {
                 width={right(annotation.to) - left(annotation.from)}
                 height={Math.max(2, y(annotation.bottom) - top)}
                 className={`${TONE_FILL[annotation.tone]} opacity-20`}
+                {...bindTerm(annotation.label)}
               />
             </g>
           );
@@ -63,8 +91,8 @@ export function CandleDiagram({ diagram }: { diagram: Diagram }) {
           const bodyHeight = Math.max(1.5, Math.abs(y(candle.open) - y(candle.close)));
           return (
             <g key={`candle-${index}`}>
-              <line x1={x(index)} x2={x(index)} y1={y(candle.high)} y2={y(candle.low)} className={TONE_STROKE[tone]} strokeWidth={1.2} />
-              <rect x={x(index) - bodyWidth / 2} y={bodyTop} width={bodyWidth} height={bodyHeight} rx={1.5} className={TONE_FILL[tone]} />
+              <line x1={x(index)} x2={x(index)} y1={y(candle.high)} y2={y(candle.low)} className={TONE_STROKE[tone]} strokeWidth={layout.wickWidth} />
+              <rect x={x(index) - bodyWidth / 2} y={bodyTop} width={bodyWidth} height={bodyHeight} rx={wide ? 1 : 1.5} className={TONE_FILL[tone]} />
             </g>
           );
         })}
@@ -82,7 +110,7 @@ export function CandleDiagram({ diagram }: { diagram: Diagram }) {
                   strokeWidth={1}
                   strokeDasharray={annotation.dashed ? '4 3' : undefined}
                 />
-                <text x={right(annotation.to) - 2} y={lineY - 3} textAnchor="end" style={LABEL_HALO} className={`${TONE_FILL[annotation.tone]} text-[9px] font-semibold`}>
+                <text x={right(annotation.to) - 2} y={lineY - 3} textAnchor="end" style={LABEL_HALO} className={`${TONE_FILL[annotation.tone]} ${labelSize} font-semibold`} {...bindTerm(annotation.label)}>
                   {annotation.label}
                 </text>
               </g>
@@ -90,7 +118,7 @@ export function CandleDiagram({ diagram }: { diagram: Diagram }) {
           }
           if (annotation.kind === 'zone') {
             return (
-              <text key={`zone-label-${index}`} x={left(annotation.from) + 3} y={y(annotation.top) - 3} style={LABEL_HALO} className={`${TONE_FILL[annotation.tone]} text-[9px] font-semibold`}>
+              <text key={`zone-label-${index}`} x={left(annotation.from) + 3} y={y(annotation.top) - 3} style={LABEL_HALO} className={`${TONE_FILL[annotation.tone]} ${labelSize} font-semibold`} {...bindTerm(annotation.label)}>
                 {annotation.label}
               </text>
             );
@@ -106,7 +134,7 @@ export function CandleDiagram({ diagram }: { diagram: Diagram }) {
                   className={TONE_STROKE[annotation.tone]}
                   strokeWidth={1.2}
                 />
-                <text x={x(annotation.to)} y={y(annotation.toPrice) + 11} textAnchor="end" style={LABEL_HALO} className={`${TONE_FILL[annotation.tone]} text-[9px] font-semibold`}>
+                <text x={x(annotation.to)} y={y(annotation.toPrice) + 11} textAnchor="end" style={LABEL_HALO} className={`${TONE_FILL[annotation.tone]} ${labelSize} font-semibold`} {...bindTerm(annotation.label)}>
                   {annotation.label}
                 </text>
               </g>
@@ -117,7 +145,7 @@ export function CandleDiagram({ diagram }: { diagram: Diagram }) {
             const offset = annotation.below ? 12 : -8;
             return (
               <g key={`mark-${index}`}>
-                <text x={x(annotation.at)} y={markY + offset} textAnchor={markAnchor(annotation.at)} style={LABEL_HALO} className={`${TONE_FILL[annotation.tone]} text-[9px] font-bold`}>
+                <text x={x(annotation.at)} y={markY + offset} textAnchor={markAnchor(annotation.at)} style={LABEL_HALO} className={`${TONE_FILL[annotation.tone]} ${labelSize} font-bold`} {...bindTerm(annotation.label)}>
                   {annotation.label}
                 </text>
               </g>
@@ -126,7 +154,9 @@ export function CandleDiagram({ diagram }: { diagram: Diagram }) {
           return null;
         })}
       </svg>
+      </div>
       {caption && <figcaption className="mt-1 px-1 text-[11px] text-muted">{caption}</figcaption>}
+      <ChartTermTooltip tooltip={tooltip} />
     </figure>
   );
 }

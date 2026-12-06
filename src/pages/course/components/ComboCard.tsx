@@ -2,7 +2,7 @@ import { Ban, Crosshair, Flag, ListOrdered, ShieldAlert } from 'lucide-react';
 import type { Combo } from '../../../types/course';
 import { Card } from '../../../components/Card';
 import { comboAnchorId } from '../../../utils/courseAnchors';
-import { CandleDiagram } from './CandleDiagram';
+import { ChartSlides } from './ChartSlides';
 import { ComboDistinctions } from './ComboDistinctions';
 import { ComboExamples } from './ComboExamples';
 import { ConceptSection } from './ConceptSection';
@@ -15,7 +15,7 @@ const LEVEL_STYLES: Record<Combo['level'], string> = {
 
 export function ComboCard({ combo }: { combo: Combo }) {
   return (
-    <div id={comboAnchorId(combo.id)} className="scroll-mt-4">
+    <div id={comboAnchorId(combo.id)} className="scroll-mt-24">
       <Card>
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <h3 className="font-semibold">{combo.name}</h3>
@@ -27,9 +27,9 @@ export function ComboCard({ combo }: { combo: Combo }) {
             <span key={item} className="rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent ring-1 ring-accent/25">{item}</span>
           ))}
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
+        <ChartSlides slides={combo.slides} />
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
           <div className="space-y-3">
-            {combo.diagram && <CandleDiagram diagram={combo.diagram} />}
             <ol className="space-y-1.5">
               <li className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent">
                 <ListOrdered className="h-3.5 w-3.5" /> Các bước

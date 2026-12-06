@@ -1,5 +1,5 @@
 import type { Combo } from '../../types/course';
-import { buildCandles } from '../../utils/candleBuilder';
+import { COMBO_SLIDES } from './comboCharts';
 import {
   CONTINUATION_EXAMPLES,
   HTF_POI_LTF_EXAMPLES,
@@ -38,17 +38,7 @@ export const COMBOS: Combo[] = [
     example: 'Vàng M15: hai đáy 1990, quét xuống 1986, tăng lên 2002 phá đỉnh 1998 để lại FVG 1993–1996. Mua 1995, cắt lỗ 1985, mục tiêu 2015 → R:R 1:2.',
     avoid: ['CHoCH ngược xu hướng H4.', 'Cú phá yếu, không để lại FVG.'],
     examples: SWEEP_CHOCH_FVG_EXAMPLES,
-    diagram: {
-      candles: buildCandles(70, [66, { c: 62, l: 60.5 }, 64, { c: 66, h: 67 }, 63, { c: 61, l: 60.2 }, { o: 61, c: 60.5, h: 62, l: 56.5 }, 63, 70, 71, { c: 67, l: 66 }, 73, 78]),
-      annotations: [
-        { kind: 'line', price: 60.2, from: 1, to: 6, label: 'SSL', tone: 'muted', dashed: true },
-        { kind: 'mark', at: 6, price: 56.5, label: '1. Quét', tone: 'bull', below: true },
-        { kind: 'line', price: 67, from: 3, to: 8, label: '', tone: 'accent', dashed: true },
-        { kind: 'mark', at: 8, price: 71.5, label: '2. CHoCH', tone: 'accent' },
-        { kind: 'zone', from: 7, top: 68.5, bottom: 64.5, label: '3. FVG', tone: 'bull' },
-        { kind: 'line', price: 56, from: 6, label: 'SL', tone: 'bear', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['sweep-choch-fvg'],
   },
   {
     id: 'htf-poi-ltf',
@@ -66,16 +56,7 @@ export const COMBOS: Combo[] = [
     stopLoss: 'Dưới đáy khung nhỏ (thường chỉ vài giá).',
     target: 'Đỉnh H4 gần nhất.',
     example: 'H4 vàng tăng, OB 1995–2000. Giá vào 1998, M15 CHoCH tăng, FVG 2001–2003. Mua 2002, cắt lỗ 1996, mục tiêu đỉnh H4 2030 → R:R ≈ 1:4,6.',
-    diagram: {
-      candles: buildCandles(56, [62, 68, { c: 74, h: 75 }, 70, 66, 62.5, { c: 59, l: 57.5 }, { c: 61, h: 61.5, l: 58 }, { c: 66, l: 60.5 }, { c: 68, l: 64 }, { c: 65, l: 63.2 }, 70, 74]),
-      annotations: [
-        { kind: 'zone', from: 5, top: 62, bottom: 57, label: 'OB H4', tone: 'accent' },
-        { kind: 'zone', from: 7, top: 64, bottom: 61.5, label: 'FVG M5', tone: 'bull' },
-        { kind: 'line', price: 75, from: 2, label: 'Đỉnh H4 (mục tiêu)', tone: 'bull', dashed: true },
-        { kind: 'mark', at: 8, price: 67.5, label: 'CHoCH', tone: 'accent' },
-        { kind: 'mark', at: 10, price: 63.2, label: 'Vào', tone: 'bull', below: true },
-      ],
-    },
+    slides: COMBO_SLIDES['htf-poi-ltf'],
     avoid: ['Vùng H4 đã bị chạm nhiều lần.', 'Không có CHoCH khung nhỏ mà vẫn vào.'],
     examples: HTF_POI_LTF_EXAMPLES,
   },
@@ -96,18 +77,7 @@ export const COMBOS: Combo[] = [
     target: 'Thanh khoản đối diện: đáy/đỉnh cũ, EQL/EQH, thanh khoản khung lớn.',
     example: 'Vàng H1: hai đỉnh 2050, giá quét lên 2054 rồi phá đáy 2040 (MSS). OB 2046–2049 → bán 2047, cắt lỗ 2055, mục tiêu đáy cũ 2023 → R:R 1:3.',
     avoid: ['Cú quét không có MSS theo sau — chỉ là giá đang phá vỡ thật.', 'OB đã bị giá chạm lại một lần trước đó.'],
-    diagram: {
-      candles: buildCandles(60, [64, { c: 68, h: 70 }, 65, { c: 68.5, h: 69.8 }, { c: 66, h: 69 }, { c: 69, h: 72.5 }, { c: 62, l: 61 }, 60.5, 64, { c: 67.5, h: 68.2 }, 63, 58, { c: 55, l: 53.5 }]),
-      annotations: [
-        { kind: 'line', price: 70, from: 1, to: 4, label: 'EQH', tone: 'muted', dashed: true },
-        { kind: 'mark', at: 5, price: 72.5, label: '1. Quét', tone: 'bear' },
-        { kind: 'line', price: 63.5, from: 2, to: 6, label: '', tone: 'accent', dashed: true },
-        { kind: 'mark', at: 6, price: 61, label: '2. MSS', tone: 'accent', below: true },
-        { kind: 'zone', from: 5, top: 69, bottom: 66, label: '3. OB', tone: 'bear' },
-        { kind: 'line', price: 74.5, from: 6, label: 'SL', tone: 'bear', dashed: true },
-        { kind: 'line', price: 58.5, from: 0, label: 'Đáy cũ (mục tiêu)', tone: 'bull', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['sweep-mss-ob'],
     examples: SWEEP_MSS_OB_EXAMPLES,
   },
   {
@@ -127,18 +97,7 @@ export const COMBOS: Combo[] = [
     target: 'Đỉnh/đáy tạo ra cú phá, hoặc thanh khoản khung lớn.',
     example: 'GBPJPY H1 giảm: MSS để lại OB 210.35–210.50, đỉnh hồi 210.10 là IDM. Giá quét 210.10 lên 210.38 → bán 210.35, cắt lỗ 210.55, mục tiêu 209.15 → R:R 1:6.',
     avoid: ['IDM chưa bị quét mà giá đã bật — bỏ, không đuổi.', 'Giá quét IDM nhưng đóng cửa xuyên qua OB.'],
-    diagram: {
-      candles: buildCandles(60, [56, { c: 53, l: 51.5 }, 57, { c: 63, h: 64 }, 61, { c: 66, h: 67 }, 63, { c: 60.5, l: 58.8 }, { c: 56.5, l: 55.2 }, 60, 64, { c: 69, h: 70 }]),
-      annotations: [
-        { kind: 'zone', from: 1, top: 56, bottom: 52, label: 'OB', tone: 'bull' },
-        { kind: 'mark', at: 3, price: 64, label: 'MSS', tone: 'accent' },
-        { kind: 'line', price: 59.5, from: 4, to: 7, label: 'IDM', tone: 'muted', dashed: true },
-        { kind: 'mark', at: 7, price: 58.8, label: '1. Quét IDM', tone: 'bear', below: true },
-        { kind: 'mark', at: 8, price: 55.2, label: '2. Vào', tone: 'bull', below: true },
-        { kind: 'line', price: 51, from: 1, label: 'SL', tone: 'bear', dashed: true },
-        { kind: 'line', price: 67, from: 5, label: 'Đỉnh (mục tiêu)', tone: 'bull', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['idm-ob'],
     examples: IDM_OB_EXAMPLES,
   },
   {
@@ -158,17 +117,7 @@ export const COMBOS: Combo[] = [
     target: 'Đỉnh/đáy kế tiếp (thanh khoản ngoài).',
     example: 'NZDUSD M45: BOS tăng để lại OB 0.5452–0.5456. Giá hồi về → mua 0.54563, cắt lỗ 0.54511, mục tiêu đỉnh 0.55009 → R:R ≈ 1:8.',
     avoid: ['Xu hướng đã chạy rất xa, gần vùng HTF ngược chiều.', 'Nhịp hồi phá qua đáy/đỉnh tạo BOS — cấu trúc đã hỏng.'],
-    diagram: {
-      candles: buildCandles(50, [54, { c: 58, h: 59.5 }, 55.5, 53.5, 58, { c: 63, h: 64 }, 61, { c: 57, l: 55 }, 61, 65, { c: 69, h: 70 }]),
-      annotations: [
-        { kind: 'line', price: 59.5, from: 1, to: 5, label: '', tone: 'accent', dashed: true },
-        { kind: 'mark', at: 5, price: 64, label: 'BOS', tone: 'accent' },
-        { kind: 'zone', from: 3, top: 55.5, bottom: 52, label: 'OB', tone: 'bull' },
-        { kind: 'mark', at: 7, price: 55, label: 'Vào', tone: 'bull', below: true },
-        { kind: 'line', price: 51.5, from: 3, label: 'SL', tone: 'bear', dashed: true },
-        { kind: 'line', price: 69.5, from: 5, label: 'Đỉnh kế tiếp (mục tiêu)', tone: 'bull', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['continuation-ob'],
     examples: CONTINUATION_EXAMPLES,
   },
   {
@@ -187,16 +136,7 @@ export const COMBOS: Combo[] = [
     stopLoss: 'Dưới đáy cú lừa.',
     target: 'Đỉnh phiên Á, rồi đỉnh ngày hôm trước.',
     example: 'Bias tăng. Mở cửa 2010, đáy phiên Á 2005. 14:20 giá quét 2001, M5 MSS tăng, FVG 2004–2006 → mua 2005, cắt lỗ 2000, mục tiêu 2025.',
-    diagram: {
-      candles: buildCandles(62, [62.5, 61.5, 62.2, 61.8, 62.4, { c: 60, l: 59 }, { c: 57, l: 55.5 }, { o: 57, c: 59, h: 59.5 }, { c: 64, l: 58.5 }, { c: 66, l: 61.5 }, { c: 62.5, l: 60.8 }, 67, 71]),
-      annotations: [
-        { kind: 'line', price: 62, label: 'Mở cửa ngày', tone: 'muted', dashed: true },
-        { kind: 'zone', from: 0, to: 4, top: 64, bottom: 60, label: 'Phiên Á', tone: 'muted' },
-        { kind: 'mark', at: 6, price: 55.5, label: 'Judas quét đáy Á', tone: 'bear', below: true },
-        { kind: 'mark', at: 8, price: 65.5, label: 'MSS', tone: 'accent' },
-        { kind: 'zone', from: 7, top: 61.5, bottom: 59.5, label: 'FVG', tone: 'bull' },
-      ],
-    },
+    slides: COMBO_SLIDES['po3-killzone'],
     avoid: ['Ngày có tin đỏ lớn (NFP, CPI, FOMC) — PO3 dễ bị phá vỡ.', 'Cú lừa quá sâu phá cấu trúc khung lớn.'],
   },
   {
@@ -216,15 +156,7 @@ export const COMBOS: Combo[] = [
     target: 'Thanh khoản đối diện.',
     example: 'Breaker vàng 2008–2012, FVG 2009–2014 → giao nhau 2009–2012. Mua 2011, cắt lỗ 2006.',
     avoid: ['Không có cú quét trước đó (chỉ là Mitigation, yếu hơn).'],
-    diagram: {
-      candles: buildCandles(56, [58, { c: 62, h: 63 }, 58, 54, { c: 51, l: 48 }, 56, { c: 58, h: 59 }, { c: 66, l: 57.5 }, { c: 69, l: 63 }, { c: 64, l: 61.5 }, 68, 73]),
-      annotations: [
-        { kind: 'zone', from: 1, top: 62, bottom: 58, label: 'Breaker', tone: 'accent' },
-        { kind: 'zone', from: 6, top: 63, bottom: 59, label: 'FVG', tone: 'bull' },
-        { kind: 'mark', at: 4, price: 48, label: 'Quét', tone: 'bear', below: true },
-        { kind: 'mark', at: 9, price: 61.5, label: 'Vào', tone: 'bull', below: true },
-      ],
-    },
+    slides: COMBO_SLIDES['unicorn'],
   },
   {
     id: 'ote-ob',
@@ -237,16 +169,7 @@ export const COMBOS: Combo[] = [
     stopLoss: 'Dưới đáy sóng (mức 100%).',
     target: 'Đỉnh vừa tạo, hoặc mở rộng -0.27.',
     example: 'NQ sóng 20.000 → 20.200, OTE 20.042–20.076, có OB 20.050–20.060. Mua 20.058, cắt lỗ 19.990, mục tiêu 20.200.',
-    diagram: {
-      candles: buildCandles(53, [{ c: 50, l: 49.5 }, 54, { c: 57.5, h: 58 }, { c: 55.5, l: 54.8 }, { c: 61, l: 55 }, 66, { c: 70, h: 70.5 }, 67, 63, { c: 59, l: 56 }, { o: 59, c: 62, l: 55.5 }, 66, 71]),
-      annotations: [
-        { kind: 'zone', from: 3, top: 57.5, bottom: 55.5, label: 'OB', tone: 'accent' },
-        { kind: 'line', price: 57.5, from: 6, label: 'Fib 0.62', tone: 'muted', dashed: true },
-        { kind: 'line', price: 53.9, from: 6, label: 'Fib 0.79', tone: 'muted', dashed: true },
-        { kind: 'mark', at: 6, price: 70.5, label: 'Đỉnh mới (BOS)', tone: 'bull' },
-        { kind: 'mark', at: 10, price: 55.5, label: 'Vào', tone: 'bull', below: true },
-      ],
-    },
+    slides: COMBO_SLIDES['ote-ob'],
     avoid: ['Giá hồi quá 79% và đóng cửa dưới OB — sóng có thể đã hỏng.'],
   },
   {
@@ -265,15 +188,7 @@ export const COMBOS: Combo[] = [
     stopLoss: 'Ngoài FVG hoặc ngoài đỉnh/đáy vừa quét.',
     target: 'Thanh khoản gần nhất phía đối diện (tối thiểu 1:2).',
     example: '22:12 NQ quét đỉnh 20.150, rơi tạo FVG giảm 20.120–20.135. 22:30 giá hồi về 20.130 → bán, cắt lỗ 20.160, mục tiêu 20.060.',
-    diagram: {
-      candles: buildCandles(60, [61, { c: 63, h: 64 }, 62, { c: 63.2, h: 63.9 }, { c: 65, h: 66.5, l: 63 }, { o: 65, c: 60, h: 65.5 }, { c: 56, h: 61 }, { c: 59, h: 62.3 }, 55, 52]),
-      annotations: [
-        { kind: 'line', price: 64, from: 1, to: 3, label: 'BSL', tone: 'muted', dashed: true },
-        { kind: 'mark', at: 4, price: 66.5, label: 'Quét đỉnh', tone: 'bear' },
-        { kind: 'zone', from: 4, top: 63, bottom: 61, label: 'FVG giảm', tone: 'bear' },
-        { kind: 'mark', at: 7, price: 62.3, label: 'Bán', tone: 'bear' },
-      ],
-    },
+    slides: COMBO_SLIDES['silver-bullet-fvg'],
     avoid: ['Hết giờ mà chưa có setup → nghỉ, không cố.'],
   },
   {
@@ -287,15 +202,7 @@ export const COMBOS: Combo[] = [
     stopLoss: 'Dưới đáy Spring.',
     target: 'Đỉnh vùng tích luỹ, rồi xa hơn khi có SOS.',
     example: 'Vàng đi ngang 1950–1990. Thủng 1944 rồi về 1952 (Spring). M15 CHoCH tăng → mua 1955, cắt lỗ 1942, mục tiêu 1990.',
-    diagram: {
-      candles: buildCandles(56, [60, 57, 59.5, 57.5, 60, { c: 57, l: 55.6 }, { c: 56, l: 52.5 }, 58, 62.5, { c: 60.5, l: 59.5 }, 64, 68]),
-      annotations: [
-        { kind: 'zone', from: 0, to: 6, top: 61.5, bottom: 55.5, label: 'Vùng tích luỹ', tone: 'muted' },
-        { kind: 'mark', at: 6, price: 52.5, label: 'Spring', tone: 'bull', below: true },
-        { kind: 'line', price: 61.5, from: 4, to: 8, label: 'CHoCH', tone: 'accent', dashed: true },
-        { kind: 'mark', at: 9, price: 59.5, label: 'Vào', tone: 'bull', below: true },
-      ],
-    },
+    slides: COMBO_SLIDES['spring-choch'],
     avoid: ['Giá đóng cửa nhiều nến dưới đáy vùng — đó là phá thật, không phải Spring.'],
   },
   {
@@ -310,13 +217,7 @@ export const COMBOS: Combo[] = [
     target: 'Kháng cự tiếp theo, R:R ≥ 1:2.',
     example: 'EURUSD kháng cự 1.0900 bị phá, giá lên 1.0940 rồi về 1.0902 tạo pin bar → mua 1.0910, cắt lỗ 1.0890, mục tiêu 1.0950.',
     avoid: ['Retest bằng nến thân dài đóng cửa ngược lại dưới kháng cự cũ.'],
-    diagram: {
-      candles: buildCandles(50, [54, { c: 58, h: 60 }, 55, { c: 58.5, h: 60.2 }, 54, 57, 66, 68, { o: 65, c: 66, h: 67, l: 60.3 }, 70, 74]),
-      annotations: [
-        { kind: 'line', price: 60.2, label: 'Kháng cự cũ → hỗ trợ', tone: 'accent', dashed: true },
-        { kind: 'mark', at: 8, price: 60.3, label: 'Pin bar', tone: 'bull', below: true },
-      ],
-    },
+    slides: COMBO_SLIDES['breakout-retest-pin'],
   },
   {
     id: 'crt',
@@ -339,16 +240,7 @@ export const COMBOS: Combo[] = [
       'Biên độ quá nhỏ (nến doji) — mục tiêu không đáng rủi ro.',
       'Ngược xu hướng D1 mạnh, hoặc sắp có tin đỏ.',
     ],
-    diagram: {
-      candles: buildCandles(44, [47, 50, { o: 50, c: 58, h: 60, l: 48 }, { c: 56.5, h: 63, l: 55 }, { c: 49, h: 57.5, l: 47.5 }, { c: 48.5, l: 47.2 }, 50]),
-      annotations: [
-        { kind: 'line', price: 60, from: 2, label: 'CRT High', tone: 'muted', dashed: true },
-        { kind: 'line', price: 54, from: 2, label: '50%', tone: 'accent', dashed: true },
-        { kind: 'line', price: 48, from: 2, label: 'CRT Low (mục tiêu)', tone: 'bull', dashed: true },
-        { kind: 'mark', at: 3, price: 63, label: 'Quét → đóng vào trong', tone: 'bear' },
-        { kind: 'line', price: 64.5, from: 4, label: 'SL', tone: 'bear', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['crt'],
   },
   {
     id: 'cisd',
@@ -371,17 +263,7 @@ export const COMBOS: Combo[] = [
       'Ngược bias khung lớn: CISD rất nhạy nên dễ ra tín hiệu giả.',
       'Ngoài Kill Zone, thị trường đi ngang.',
     ],
-    diagram: {
-      candles: buildCandles(66, [64, 61, 62.5, 59.5, { c: 57.5, l: 56 }, { c: 56, l: 53.5 }, { c: 63.5, h: 64 }, { c: 61.5, l: 60.5 }, 65, { c: 68, h: 69 }]),
-      annotations: [
-        { kind: 'line', price: 67.5, from: 0, label: 'Đỉnh cũ (mục tiêu)', tone: 'bull', dashed: true },
-        { kind: 'line', price: 62.5, from: 3, to: 7, label: 'Giá mở chuỗi giảm', tone: 'accent', dashed: true },
-        { kind: 'mark', at: 5, price: 53.5, label: '1. Quét', tone: 'bull', below: true },
-        { kind: 'mark', at: 6, price: 64, label: '2. CISD', tone: 'accent' },
-        { kind: 'mark', at: 7, price: 60.5, label: '3. Vào', tone: 'bull', below: true },
-        { kind: 'line', price: 53, from: 5, label: 'SL', tone: 'bear', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['cisd'],
   },
   {
     id: 'quasimodo',
@@ -404,18 +286,7 @@ export const COMBOS: Combo[] = [
       'Giá hồi đóng cửa trên vai trái — mô hình hỏng.',
       'Mức QML đã bị chạm nhiều lần trước khi đặt lệnh.',
     ],
-    diagram: {
-      candles: buildCandles(50, [54, { c: 58, h: 59 }, 55, { c: 53, l: 52 }, 57, { c: 61.5, h: 63 }, 57, { c: 51, l: 50 }, 54, { c: 58, h: 59.2 }, 55, { c: 50, l: 48.5 }, { c: 47, l: 45.5 }]),
-      annotations: [
-        { kind: 'line', price: 59, from: 1, to: 8, label: 'QML (vai trái)', tone: 'accent', dashed: true },
-        { kind: 'line', price: 52, from: 3, to: 7, label: '', tone: 'muted', dashed: true },
-        { kind: 'mark', at: 5, price: 63, label: 'HH quét', tone: 'bear' },
-        { kind: 'mark', at: 7, price: 50, label: 'LL phá', tone: 'accent', below: true },
-        { kind: 'mark', at: 9, price: 59.2, label: 'Vào', tone: 'bear' },
-        { kind: 'line', price: 63.8, from: 5, label: 'SL', tone: 'bear', dashed: true },
-        { kind: 'line', price: 46, from: 7, label: 'Mục tiêu', tone: 'bull', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['quasimodo'],
   },
   {
     id: 'utad-lpsy',
@@ -437,17 +308,7 @@ export const COMBOS: Combo[] = [
       'Bán ngay ở UTAD khi chưa có SOW — vùng có thể là tái tích luỹ và giá bị cuốn lên.',
       'LPSY hồi sâu vào giữa vùng với khối lượng lớn.',
     ],
-    diagram: {
-      candles: buildCandles(56, [{ c: 59.5, h: 60 }, { c: 53, l: 51.5 }, 57, { c: 59, h: 60.2 }, 54, { c: 52, l: 50.5 }, 56, 58.5, { c: 59, h: 63 }, 53, { c: 50, l: 49 }, { c: 55, h: 56 }, 51, { c: 46, l: 45 }]),
-      annotations: [
-        { kind: 'zone', from: 0, to: 8, top: 60.2, bottom: 50.5, label: 'Vùng phân phối', tone: 'muted' },
-        { kind: 'mark', at: 8, price: 63, label: 'UTAD', tone: 'bear' },
-        { kind: 'mark', at: 10, price: 49, label: 'SOW', tone: 'accent', below: true },
-        { kind: 'mark', at: 11, price: 56, label: 'LPSY', tone: 'bear' },
-        { kind: 'line', price: 57, from: 11, label: 'SL', tone: 'bear', dashed: true },
-        { kind: 'line', price: 45.5, from: 10, label: 'Mục tiêu', tone: 'bull', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['utad-lpsy'],
   },
   {
     id: 'sweep-ifvg',
@@ -469,18 +330,7 @@ export const COMBOS: Combo[] = [
       'Chỉ có râu đâm qua FVG, thân nến không đóng cửa vượt — chưa đảo vai.',
       'Không có cú quét trước đó — IFVG yếu hơn nhiều.',
     ],
-    diagram: {
-      candles: buildCandles(66, [65, { c: 59, h: 65.5, l: 58.5 }, { c: 58, h: 60.5, l: 57 }, 59.5, { c: 57, l: 54.5 }, { c: 65, h: 65.5, l: 56.5 }, { c: 62.5, l: 61 }, 66, { c: 69.5, h: 70.5 }]),
-      annotations: [
-        { kind: 'zone', from: 1, to: 7, top: 63.5, bottom: 60.5, label: 'FVG giảm → IFVG', tone: 'accent' },
-        { kind: 'line', price: 57, from: 2, to: 4, label: 'SSL', tone: 'muted', dashed: true },
-        { kind: 'mark', at: 4, price: 54.5, label: '1. Quét', tone: 'bull', below: true },
-        { kind: 'mark', at: 5, price: 65.5, label: '2. Đóng vượt', tone: 'accent' },
-        { kind: 'mark', at: 6, price: 61, label: '3. Vào', tone: 'bull', below: true },
-        { kind: 'line', price: 54, from: 4, label: 'SL', tone: 'bear', dashed: true },
-        { kind: 'line', price: 67.5, from: 0, to: 3, label: 'Đỉnh cũ (mục tiêu)', tone: 'bull', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['sweep-ifvg'],
   },
   {
     id: 'asian-judas',
@@ -503,17 +353,7 @@ export const COMBOS: Combo[] = [
       'Giá phá biên rồi đi luôn, không có MSS quay lại — đó là breakout thật.',
       'Ngày có tin đỏ giờ London.',
     ],
-    diagram: {
-      candles: buildCandles(60, [{ c: 61, h: 62, l: 59.5 }, { c: 59.5, h: 61.5, l: 58.5 }, { c: 61.5, h: 62, l: 59 }, { c: 60, h: 61.8, l: 58.2 }, { c: 59, h: 60.5, l: 58 }, { c: 56, l: 55 }, { c: 59.5, l: 55.5 }, { c: 63, h: 63.5 }, { c: 61.5, l: 60.5 }, 65, { c: 68, h: 69 }]),
-      annotations: [
-        { kind: 'zone', from: 0, to: 4, top: 62, bottom: 58, label: 'Biên phiên Á', tone: 'muted' },
-        { kind: 'mark', at: 5, price: 55, label: 'Judas', tone: 'bull', below: true },
-        { kind: 'mark', at: 7, price: 63.5, label: 'MSS', tone: 'accent' },
-        { kind: 'mark', at: 8, price: 60.5, label: 'Vào', tone: 'bull', below: true },
-        { kind: 'line', price: 54.5, from: 5, label: 'SL', tone: 'bear', dashed: true },
-        { kind: 'line', price: 68.5, from: 7, label: 'TP2', tone: 'bull', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['asian-judas'],
   },
   {
     id: 'pdh-pdl-sweep',
@@ -535,18 +375,7 @@ export const COMBOS: Combo[] = [
       'Nến khung lớn đóng cửa vững bên ngoài PDH/PDL — đó là phá thật.',
       'Bias tuần mạnh cùng chiều cú phá (ví dụ tuần tăng mạnh mà đi bán ở PDH).',
     ],
-    diagram: {
-      candles: buildCandles(54, [{ c: 58, h: 62 }, { c: 55, l: 53 }, 57, 60, { c: 61, h: 64 }, { c: 55, l: 54.5 }, { c: 58.5, h: 59.5 }, 55, { c: 52, l: 51.5 }]),
-      annotations: [
-        { kind: 'line', price: 62, from: 0, label: 'PDH', tone: 'muted', dashed: true },
-        { kind: 'line', price: 53, from: 1, label: 'PDL (mục tiêu)', tone: 'bull', dashed: true },
-        { kind: 'mark', at: 4, price: 64, label: 'Quét PDH', tone: 'bear' },
-        { kind: 'line', price: 55.5, from: 3, to: 5, label: '', tone: 'accent', dashed: true },
-        { kind: 'mark', at: 5, price: 54.5, label: 'MSS', tone: 'accent', below: true },
-        { kind: 'mark', at: 6, price: 59.5, label: 'Vào', tone: 'bear' },
-        { kind: 'line', price: 64.5, from: 4, label: 'SL', tone: 'bear', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['pdh-pdl-sweep'],
   },
   {
     id: 'orb-ny',
@@ -569,16 +398,7 @@ export const COMBOS: Combo[] = [
       'Phá ngược bias rồi quay vào trong biên ngay — dấu hiệu bẫy, chuyển sang tư duy quét thanh khoản.',
       'Có tin lớn lúc 22:00 (giờ VN) ngay sau khi phá.',
     ],
-    diagram: {
-      candles: buildCandles(60, [{ c: 61.5, h: 62, l: 58.5 }, { c: 59, h: 61.8, l: 58 }, { c: 61, h: 61.8, l: 58.5 }, { c: 64.5, h: 65 }, { c: 63, l: 62.1 }, 66, { c: 69, h: 70 }, 68, { c: 71, h: 71.5 }]),
-      annotations: [
-        { kind: 'zone', from: 0, to: 1, top: 62, bottom: 58, label: 'Opening range', tone: 'muted' },
-        { kind: 'mark', at: 3, price: 65, label: 'Đóng cửa phá', tone: 'accent' },
-        { kind: 'mark', at: 4, price: 62.1, label: 'Retest → Vào', tone: 'bull', below: true },
-        { kind: 'line', price: 60, from: 3, label: 'SL (giữa biên)', tone: 'bear', dashed: true },
-        { kind: 'line', price: 66, from: 3, label: 'TP1 = 1× biên', tone: 'bull', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['orb-ny'],
   },
   {
     id: 'smt-sweep',
@@ -600,17 +420,7 @@ export const COMBOS: Combo[] = [
       'Hai cặp vừa có tin riêng (ví dụ tin GBP) — tương quan tạm thời bị phá.',
       'SMT ngược xu hướng khung lớn mà không có vùng quan tâm.',
     ],
-    diagram: {
-      candles: buildCandles(64, [61, { c: 58, l: 56.5 }, 61, { c: 62.5, h: 63.5 }, 59, { c: 55.5, l: 54.5 }, { c: 60, l: 55 }, { c: 64, h: 64.5 }, { c: 62, l: 61 }, 66, { c: 69, h: 70 }]),
-      annotations: [
-        { kind: 'line', price: 56.5, from: 1, to: 5, label: 'SSL', tone: 'muted', dashed: true },
-        { kind: 'mark', at: 5, price: 54.5, label: 'Cặp A: đáy thấp hơn', tone: 'bull', below: true },
-        { kind: 'segment', from: 1, fromPrice: 51, to: 5, toPrice: 52.5, label: 'Cặp B: đáy cao hơn → SMT', tone: 'accent' },
-        { kind: 'mark', at: 7, price: 64.5, label: 'MSS', tone: 'accent' },
-        { kind: 'mark', at: 8, price: 61, label: 'Vào', tone: 'bull', below: true },
-        { kind: 'line', price: 69.5, from: 7, label: 'Mục tiêu', tone: 'bull', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['smt-sweep'],
   },
   {
     id: 'opening-gap-fvg',
@@ -632,18 +442,7 @@ export const COMBOS: Combo[] = [
       'Gap quá nhỏ so với biến động bình thường — không có ý nghĩa.',
       'Giá xuyên qua cả gap không phản ứng — chờ gap cũ hơn hoặc bỏ.',
     ],
-    diagram: {
-      candles: buildCandles(55, [57, 58, { o: 61, c: 62, h: 63, l: 60.5 }, 60.5, { c: 59.5, h: 61, l: 58.8 }, { c: 63.5, h: 64 }, { c: 66, l: 63 }, { c: 64, l: 62.5 }, 67, { c: 70, h: 71 }]),
-      annotations: [
-        { kind: 'zone', from: 1, to: 4, top: 61, bottom: 58, label: 'NDOG', tone: 'accent' },
-        { kind: 'line', price: 59.5, from: 1, to: 4, label: 'CE', tone: 'muted', dashed: true },
-        { kind: 'mark', at: 4, price: 58.8, label: '1. Chạm CE', tone: 'bull', below: true },
-        { kind: 'zone', from: 5, top: 63, bottom: 61, label: 'FVG', tone: 'bull' },
-        { kind: 'mark', at: 7, price: 62.5, label: '2. Vào', tone: 'bull', below: true },
-        { kind: 'line', price: 57.5, from: 4, label: 'SL', tone: 'bear', dashed: true },
-        { kind: 'line', price: 70.5, from: 6, label: 'Mục tiêu', tone: 'bull', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['opening-gap-fvg'],
   },
   {
     id: 'mmxm',
@@ -665,18 +464,7 @@ export const COMBOS: Combo[] = [
       'Chưa có PD array khung lớn mà đã đoán SMR — dễ bắt dao rơi.',
       'Chương trình bán chưa rõ bậc thang (chỉ là một nhịp rơi thẳng).',
     ],
-    diagram: {
-      candles: buildCandles(70, [{ c: 71, h: 72, l: 69 }, { c: 69.5, h: 71.5, l: 69 }, 66, 67.5, 63, 64.5, { c: 60, l: 59 }, { c: 58, l: 56 }, { c: 62, l: 57.5 }, { c: 60.5, l: 59.5 }, 65, 63.5, 68, { c: 71, h: 72 }]),
-      annotations: [
-        { kind: 'zone', from: 0, to: 1, top: 72, bottom: 69, label: 'Tích luỹ gốc', tone: 'muted' },
-        { kind: 'mark', at: 3, price: 69, label: 'Bán bậc thang', tone: 'bear' },
-        { kind: 'zone', from: 6, to: 8, top: 58.5, bottom: 55.5, label: 'PD array HTF', tone: 'bull' },
-        { kind: 'mark', at: 7, price: 56, label: 'SMR', tone: 'accent', below: true },
-        { kind: 'mark', at: 9, price: 59.5, label: 'Vào', tone: 'bull', below: true },
-        { kind: 'line', price: 55, from: 7, label: 'SL', tone: 'bear', dashed: true },
-        { kind: 'line', price: 69, from: 1, label: 'Mục tiêu cuối', tone: 'bull', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['mmxm'],
   },
   {
     id: 'volume-profile-vwap',
@@ -698,16 +486,6 @@ export const COMBOS: Combo[] = [
       'Giá đóng cửa xuyên qua VWAP nhiều lần — thị trường đi ngang, VWAP mất tác dụng.',
       'Thị trường thiếu dữ liệu khối lượng tập trung (Forex spot) — chỉ nên dùng với futures/chỉ số/crypto.',
     ],
-    diagram: {
-      candles: buildCandles(55, [57, 59, 58, 60, 62, { c: 64.5, h: 65 }, 63, { c: 61, l: 60.2 }, 64, { c: 67, h: 68 }]),
-      annotations: [
-        { kind: 'zone', from: 0, to: 4, top: 62.5, bottom: 56.5, label: 'Value Area', tone: 'muted' },
-        { kind: 'line', price: 60, from: 0, to: 5, label: 'POC', tone: 'accent', dashed: true },
-        { kind: 'segment', from: 0, fromPrice: 56, to: 9, toPrice: 63.5, label: 'VWAP', tone: 'bull' },
-        { kind: 'mark', at: 7, price: 60.2, label: 'Vào', tone: 'bull', below: true },
-        { kind: 'line', price: 58.8, from: 7, label: 'SL', tone: 'bear', dashed: true },
-        { kind: 'line', price: 67.5, from: 5, label: 'Mục tiêu', tone: 'bull', dashed: true },
-      ],
-    },
+    slides: COMBO_SLIDES['volume-profile-vwap'],
   },
 ];

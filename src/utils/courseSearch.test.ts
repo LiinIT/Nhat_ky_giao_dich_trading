@@ -8,10 +8,16 @@ import { findConceptModule, normalizeText, searchConcepts, searchGlossary } from
 
 const allConcepts = COURSE_MODULES.flatMap((module) => module.concepts);
 const allFactors = new Set(ENTRY_FACTOR_GROUPS.flatMap((group) => group.factors));
+const allDiagrams: { id: string; diagram: Diagram }[] = [
+  ...allConcepts.flatMap((concept) => (concept.diagram ? [{ id: concept.id, diagram: concept.diagram }] : [])),
+  ...COMBOS.flatMap((combo) => combo.slides.map((slide) => ({ id: `${combo.id} / ${slide.title}`, diagram: slide }))),
+];
+const MIN_COMBO_CANDLES = 50;
+const MAX_COMBO_CANDLES = 100;
 
 function annotationIndexes(diagram: Diagram): number[] {
   return diagram.annotations.flatMap((annotation) => {
-    if (annotation.kind === 'mark') return [annotation.at];
+    if (annotation.kind === 'mark' || annotation.kind === 'divider') return [annotation.at];
     if (annotation.kind === 'segment') return [annotation.from, annotation.to];
     return [annotation.from, annotation.to].filter((index): index is number => index !== undefined);
   });
@@ -35,24 +41,30 @@ describe('course content integrity', () => {
   });
 
   it('keeps diagram annotations inside the candle range', () => {
-    const diagrams = [...allConcepts, ...COMBOS].flatMap((item) => (item.diagram ? [{ id: item.id, diagram: item.diagram }] : []));
-    const broken = diagrams.filter(({ diagram }) => annotationIndexes(diagram).some((index) => index < 0 || index >= diagram.candles.length));
+    const broken = allDiagrams.filter(({ diagram }) => annotationIndexes(diagram).some((index) => index < 0 || index >= diagram.candles.length));
     expect(broken.map(({ id }) => id)).toEqual([]);
   });
 
   it('draws candles whose wicks wrap the body', () => {
-    const diagrams = [...allConcepts, ...COMBOS].flatMap((item) => (item.diagram ? [{ id: item.id, diagram: item.diagram }] : []));
-    const broken = diagrams.filter(({ diagram }) =>
+    const broken = allDiagrams.filter(({ diagram }) =>
       diagram.candles.some((candle) => candle.high < Math.max(candle.open, candle.close) || candle.low > Math.min(candle.open, candle.close)),
     );
     expect(broken.map(({ id }) => id)).toEqual([]);
   });
 
   it('gives every concept and combo a diagram, and every concept common mistakes', () => {
-    const withoutDiagram = [...allConcepts, ...COMBOS].filter((item) => !item.diagram).map((item) => item.id);
+    const withoutDiagram = [...allConcepts.filter((concept) => !concept.diagram), ...COMBOS.filter((combo) => combo.slides.length === 0)].map((item) => item.id);
     const withoutMistakes = allConcepts.filter((concept) => !concept.mistakes?.length).map((concept) => concept.id);
     expect(withoutDiagram).toEqual([]);
     expect(withoutMistakes).toEqual([]);
+  });
+
+  it('draws every combo slide wide enough (50–100 candles) with unique slide titles', () => {
+    const outOfRange = COMBOS.flatMap((combo) => combo.slides)
+      .filter((slide) => slide.candles.length < MIN_COMBO_CANDLES || slide.candles.length > MAX_COMBO_CANDLES)
+      .map((slide) => `${slide.title}: ${slide.candles.length}`);
+    expect(outOfRange).toEqual([]);
+    expect(COMBOS.filter((combo) => new Set(combo.slides.map((slide) => slide.title)).size !== combo.slides.length).map((combo) => combo.id)).toEqual([]);
   });
 
   it('has no duplicated list items that would collide as React keys', () => {

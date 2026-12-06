@@ -6,6 +6,7 @@ import { useCourseProgress } from '../../hooks/useCourseProgress';
 import { log } from '../../lib/logger';
 import { findConceptModule, searchConcepts, searchGlossary } from '../../utils/courseSearch';
 import { ComboCard } from './components/ComboCard';
+import { ComboTree } from './components/ComboTree';
 import { CourseProgress } from './components/CourseProgress';
 import { CourseSearchBox } from './components/CourseSearchBox';
 import { GlossaryList } from './components/GlossaryList';
@@ -76,11 +77,14 @@ export function CoursePage() {
         />
       )}
       {tab === 'combos' && (
-        <div className="space-y-4">
-          <p className="text-sm text-muted">Ghép nhiều khái niệm thành một kế hoạch vào lệnh hoàn chỉnh. Nên hiểu phần Lý thuyết trước.</p>
-          {COMBOS.map((combo) => (
-            <ComboCard key={combo.id} combo={combo} />
-          ))}
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_16rem]">
+          <div className="min-w-0 space-y-4">
+            <p className="text-sm text-muted">Ghép nhiều khái niệm thành một kế hoạch vào lệnh hoàn chỉnh. Nên hiểu phần Lý thuyết trước. Rê chuột (hoặc chạm) vào nhãn trên chart để xem giải thích thuật ngữ.</p>
+            {COMBOS.map((combo) => (
+              <ComboCard key={combo.id} combo={combo} />
+            ))}
+          </div>
+          <ComboTree combos={COMBOS} />
         </div>
       )}
       {tab === 'process' && <ProcessSteps />}
