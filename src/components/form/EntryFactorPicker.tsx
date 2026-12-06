@@ -135,7 +135,7 @@ export function EntryFactorPicker({ label, value, onChange, customFactors, onCre
                   })}
                 </div>
               )}
-              <div className="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto">
+              <div className="flex max-h-64 flex-wrap gap-1.5 overflow-y-auto">
                 {visibleFactors.length === 0 && (
                   <p className="text-xs text-muted">{search ? 'Không tìm thấy — gõ ở ô trên rồi Enter để thêm mới.' : 'Chưa có yếu tố tự thêm.'}</p>
                 )}

@@ -9,6 +9,9 @@ describe('entry factor catalog', () => {
     expect(methodologyOf('Pin bar')).toBe('Price Action');
     expect(methodologyOf('Asian range')).toBe('PO3 / AMD');
     expect(methodologyOf('Setup riêng của tôi')).toBe('Của bạn');
+    expect(methodologyOf('CISD (change in state of delivery)')).toBe('ICT');
+    expect(methodologyOf('Volume Profile POC')).toBe('Volume & Order flow');
+    expect(methodologyOf('Gartley')).toBe('Harmonic & Elliott');
   });
 
   it('has no duplicated factor names across groups', () => {
