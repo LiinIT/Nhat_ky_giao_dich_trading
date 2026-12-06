@@ -1,7 +1,9 @@
 import { Lock } from 'lucide-react';
 import type { NewsItem, NewsReview } from '../../../types/news';
 import { BiasBadge } from '../../../components/Badges';
-import { eventPriority, parseIndicatorValue } from '../../../utils/eventPriority';
+import { parseIndicatorValue } from '../../../utils/eventPriority';
+import { eventSignal } from '../../../utils/eventSignal';
+import { AssetSignalChips } from '../../../components/AssetSignalChips';
 import { EventCountdown } from './EventCountdown';
 import { PriorityChip } from './PriorityChip';
 import { ReviewCell } from './ReviewCell';
@@ -39,6 +41,7 @@ function AiForecastCell({ event, isAiUnlocked }: { event: NewsItem; isAiUnlocked
 
 export function EconomicEventRow({ event, now, isAiUnlocked, review, onReview }: EconomicEventRowProps) {
   const isPast = new Date(event.published_at ?? 0).getTime() <= now;
+  const { priority, assets } = eventSignal(event, isAiUnlocked);
 
   return (
     <tr className={`border-b border-border/40 transition-colors hover:bg-surface-2/50 ${isPast && !event.data.actual ? 'opacity-70' : ''}`}>
@@ -64,7 +67,10 @@ export function EconomicEventRow({ event, now, isAiUnlocked, review, onReview }:
         <AiForecastCell event={event} isAiUnlocked={isAiUnlocked} />
       </td>
       <td className="py-2.5 pr-3 align-top">
-        <PriorityChip priority={eventPriority(event, isAiUnlocked)} />
+        <PriorityChip priority={priority} />
+      </td>
+      <td className="py-2.5 pr-3 align-top">
+        <AssetSignalChips assets={assets} />
       </td>
       <td className="whitespace-nowrap py-2.5 pl-2 pr-5 align-top">
         <ReviewCell item={event} review={review} onReview={onReview} />

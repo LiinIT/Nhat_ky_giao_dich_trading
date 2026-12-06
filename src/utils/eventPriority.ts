@@ -4,7 +4,7 @@ const INVERSE_INDICATORS = ['unemployment', 'jobless', 'claims'];
 const DAY_MS = 86_400_000;
 const WEEK_DAYS = 7;
 
-export type PriorityBasis = 'actual' | 'ai' | 'forecast';
+export type PriorityBasis = 'actual' | 'ai' | 'crowd' | 'forecast';
 
 export type CurrencyStrength = 'strong' | 'weak';
 

@@ -4,7 +4,7 @@ import { topOutcome } from './polymarketMatch';
 
 const HOUR_MS = 3_600_000;
 const NEWS_WINDOW_MS = 24 * HOUR_MS;
-const BASIS_WEIGHT = { actual: 2, forecast: 1, ai: 1 } as const;
+const BASIS_WEIGHT = { actual: 2, forecast: 1, ai: 1, crowd: 1 } as const;
 const IMPACT_WEIGHT: Record<string, number> = { High: 2, Medium: 1 };
 
 export interface CurrencyStrengthRow {

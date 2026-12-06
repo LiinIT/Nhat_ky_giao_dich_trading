@@ -1,7 +1,7 @@
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import type { EventPriority } from '../../../utils/eventPriority';
 
-const BASIS_LABELS = { actual: 'theo thực tế', ai: 'AI dự báo', forecast: 'theo kỳ vọng' } as const;
+const BASIS_LABELS = { actual: 'theo thực tế', ai: 'AI dự báo', crowd: 'đám đông cược', forecast: 'theo kỳ vọng' } as const;
 
 export function PriorityChip({ priority }: { priority: EventPriority | null }) {
   if (!priority) return <span className="text-muted">—</span>;
