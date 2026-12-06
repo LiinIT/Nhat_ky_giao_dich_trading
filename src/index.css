@@ -65,6 +65,22 @@ body,
   height: 100%;
 }
 
+/* Chống tràn ngang trên điện thoại: ô grid được phép co nhỏ hơn nội dung (bảng tự cuộn ngang bên trong) */
+html,
+body {
+  overflow-x: clip;
+}
+
+:where(.grid) > * {
+  min-width: 0;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
 body {
   transition: background-color 0.3s ease, color 0.3s ease;
   background: var(--color-bg);

@@ -84,15 +84,15 @@ export function AppLayout() {
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center gap-3 px-4 pt-3 lg:px-6">
-          <div className="glass flex w-full items-center gap-3 rounded-full px-3 py-2 ring-1 ring-white/[0.05]">
-            <button className="btn-ghost h-9 w-9 p-0 lg:hidden" onClick={() => setIsMenuOpen(true)} aria-label="Mở menu">
+        <header className="sticky top-0 z-20 flex items-center gap-3 px-3 pt-3 sm:px-4 lg:px-6">
+          <div className="glass flex w-full min-w-0 items-center gap-2 rounded-full px-2 py-2 ring-1 ring-white/[0.05] sm:gap-3 sm:px-3">
+            <button className="btn-ghost h-9 w-9 shrink-0 p-0 lg:hidden" onClick={() => setIsMenuOpen(true)} aria-label="Mở menu">
               <Menu className="h-4 w-4" />
             </button>
-            <div className="w-56">
+            <div className="min-w-0 flex-1 sm:w-56 sm:flex-none">
               <AccountSelect />
             </div>
-            <div className="ml-auto">
+            <div className="ml-auto shrink-0">
               <ThemeSwitcher />
             </div>
           </div>
@@ -106,7 +106,7 @@ export function AppLayout() {
             <ShieldBan className="h-4 w-4 shrink-0" /> Truy cập đang bị chặn — bấm để xem chi tiết và liên hệ hỗ trợ.
           </button>
         )}
-        <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 lg:p-6">
+        <main className="mx-auto w-full min-w-0 max-w-[1400px] flex-1 px-3 py-4 sm:p-4 lg:p-6">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}

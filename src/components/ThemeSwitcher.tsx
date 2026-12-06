@@ -20,7 +20,7 @@ export function ThemeSwitcher() {
           aria-checked={theme === value}
           title={label}
           onClick={() => setTheme(value)}
-          className={`relative flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+          className={`relative flex h-7 w-7 items-center justify-center rounded-full transition-colors sm:h-8 sm:w-8 ${
             theme === value ? 'text-on-accent' : 'text-muted hover:text-text'
           }`}
         >

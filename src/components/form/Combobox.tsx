@@ -24,6 +24,8 @@ interface ComboboxProps {
 
 const DROPDOWN_MAX_HEIGHT = 260;
 const DROPDOWN_GAP = 6;
+const MIN_DROPDOWN_WIDTH = 180;
+const VIEWPORT_MARGIN = 8;
 
 const normalize = (option: string | ComboOption): ComboOption =>
   typeof option === 'string' ? { value: option, label: option } : option;
@@ -69,11 +71,13 @@ export function Combobox({
     if (!rect) return;
     const spaceBelow = window.innerHeight - rect.bottom;
     const placeAbove = spaceBelow < DROPDOWN_MAX_HEIGHT && rect.top > spaceBelow;
+    const width = Math.min(Math.max(rect.width, MIN_DROPDOWN_WIDTH), window.innerWidth - VIEWPORT_MARGIN * 2);
+    const left = Math.min(Math.max(rect.left, VIEWPORT_MARGIN), window.innerWidth - width - VIEWPORT_MARGIN);
     setPosition({
       top: placeAbove ? undefined : rect.bottom + DROPDOWN_GAP,
       bottom: placeAbove ? window.innerHeight - rect.top + DROPDOWN_GAP : undefined,
-      left: rect.left,
-      width: rect.width,
+      left,
+      width,
       placeAbove,
     });
   };
@@ -183,7 +187,7 @@ export function Combobox({
                   top: position.top,
                   bottom: position.bottom,
                   left: position.left,
-                  width: Math.max(position.width, 180),
+                  width: position.width,
                   transformOrigin: position.placeAbove ? 'bottom' : 'top',
                 }}
                 className="glass fixed z-[61] overflow-hidden rounded-2xl border border-border shadow-2xl"

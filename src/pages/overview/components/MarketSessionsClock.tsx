@@ -38,7 +38,7 @@ export function MarketSessionsClock() {
         </div>
 
         <div className="relative space-y-2">
-          <div className="grid grid-cols-[88px_1fr_96px] gap-3 text-[9px] text-muted">
+          <div className="grid grid-cols-[64px_minmax(0,1fr)_70px] sm:grid-cols-[88px_minmax(0,1fr)_112px] gap-3 text-[9px] text-muted">
             <span />
             <div className="relative h-3">
               {HOUR_TICKS.map((hour) => (
@@ -52,7 +52,7 @@ export function MarketSessionsClock() {
           {windows.map((window) => (
             <SessionTimelineRow key={window.session.id} window={window} now={now} />
           ))}
-          <div className="pointer-events-none absolute inset-y-0 grid w-full grid-cols-[88px_1fr_96px] gap-3">
+          <div className="pointer-events-none absolute inset-y-0 grid w-full grid-cols-[64px_minmax(0,1fr)_70px] sm:grid-cols-[88px_minmax(0,1fr)_112px] gap-3">
             <span />
             <div className="relative">
               <span className="absolute inset-y-0 w-px bg-text/70" style={{ left: `${nowPercent}%` }}>

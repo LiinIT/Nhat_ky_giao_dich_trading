@@ -11,10 +11,10 @@ function segmentsOf(window: SessionWindow): [number, number][] {
 
 export function SessionTimelineRow({ window, now }: { window: SessionWindow; now: number }) {
   const color = `var(${window.session.colorVar})`;
-  const status = window.isOpen ? `còn ${formatDuration(window.end - now)}` : `mở sau ${formatDuration(window.start - now)}`;
+  const status = window.isOpen ? `còn ${formatDuration(window.end - now)}` : `sau ${formatDuration(window.start - now)}`;
 
   return (
-    <div className="grid grid-cols-[88px_1fr_96px] items-center gap-3 text-xs">
+    <div className="grid grid-cols-[64px_minmax(0,1fr)_70px] sm:grid-cols-[88px_minmax(0,1fr)_112px] items-center gap-3 text-xs">
       <div className="min-w-0">
         <p className="flex items-center gap-1.5 font-medium">
           <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
@@ -39,11 +39,12 @@ export function SessionTimelineRow({ window, now }: { window: SessionWindow; now
         ))}
       </div>
       <span
-        className={`justify-self-end rounded-full px-2 py-0.5 text-[10px] font-medium whitespace-nowrap ${
+        className={`justify-self-end truncate rounded-full px-1.5 py-0.5 text-[10px] font-medium whitespace-nowrap sm:px-2 ${
           window.isOpen ? 'bg-profit/15 text-profit' : 'bg-surface-3 text-muted'
         }`}
       >
-        {window.isOpen ? 'Mở' : 'Đóng'} · {status}
+        <span className="hidden sm:inline">{window.isOpen ? 'Mở' : 'Đóng'} · </span>
+        {status}
       </span>
     </div>
   );

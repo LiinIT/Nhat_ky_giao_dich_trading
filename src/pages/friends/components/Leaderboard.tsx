@@ -75,15 +75,15 @@ export function Leaderboard({ friendships }: { friendships: FriendshipRow[] }) {
             <motion.li
               key={row.id}
               layout
-              className={`grid grid-cols-[32px_1fr_repeat(4,minmax(0,72px))] items-center gap-2 rounded-2xl px-3 py-2 text-sm ${row.isMe ? 'bg-accent/10 ring-1 ring-accent/40' : 'bg-surface-2/50'}`}
+              className={`grid grid-cols-[28px_minmax(0,1fr)_64px_52px] items-center gap-2 rounded-2xl px-3 py-2 text-sm sm:grid-cols-[32px_minmax(0,1fr)_repeat(4,minmax(0,72px))] ${row.isMe ? 'bg-accent/10 ring-1 ring-accent/40' : 'bg-surface-2/50'}`}
             >
               <span className="flex justify-center font-bold">
                 {index < 3 ? <Medal className={`h-5 w-5 ${MEDAL_COLORS[index]}`} /> : index + 1}
               </span>
               <span className="truncate font-medium">{row.label}</span>
-              <span className="text-right text-xs text-muted">{row.trades} lệnh</span>
+              <span className="hidden text-right text-xs text-muted sm:block">{row.trades} lệnh</span>
               <span className={`text-right font-semibold tabular-nums ${valueTone(row.totalR)}`}>{formatSigned(row.totalR, 'R')}</span>
-              <span className="text-right tabular-nums">{formatPercent(row.winRate)}</span>
+              <span className="hidden text-right tabular-nums sm:block">{formatPercent(row.winRate)}</span>
               <span className="text-right tabular-nums">{row.discipline}<span className="text-[10px] text-muted">/100</span></span>
             </motion.li>
           ))}
