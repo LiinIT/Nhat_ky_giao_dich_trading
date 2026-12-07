@@ -106,6 +106,7 @@ export const guide = {
   understoodClickUnmark: 'Đã hiểu — bấm để bỏ đánh dấu',
   markAsUnderstood: 'Đánh dấu đã hiểu',
   progress: 'Tiến độ',
+  progressSyncFailed: 'Chưa lưu được tiến độ, kiểm tra kết nối rồi thử lại.',
   clearSearch: 'Xoá tìm kiếm',
   noTermsFound: 'Không tìm thấy thuật ngữ.',
   viewLesson: 'Xem bài học',

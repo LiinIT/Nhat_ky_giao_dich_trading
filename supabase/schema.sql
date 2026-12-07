@@ -744,8 +744,8 @@ $$;
 create or replace function public.enforce_write_limits()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare
-  per_minute int := case tg_table_name when 'trades' then 300 when 'vent_posts' then 3 else 60 end;
-  per_day int := case tg_table_name when 'trades' then 5000 when 'vent_posts' then 30 else 1000 end;
+  per_minute int := case tg_table_name when 'trades' then 300 when 'course_progress' then 300 when 'vent_posts' then 3 else 60 end;
+  per_day int := case tg_table_name when 'trades' then 5000 when 'course_progress' then 3000 when 'vent_posts' then 30 else 1000 end;
   recent_minute int;
   recent_day int;
   ip text := public.request_ip();
@@ -1091,6 +1091,38 @@ $$;
 drop trigger if exists vent_moderate on public.vent_posts;
 create trigger vent_moderate before insert on public.vent_posts for each row execute function public.vent_moderate();
 revoke execute on function public.vent_moderate() from anon, authenticated;
+
+-- =============================================================
+-- TIẾN ĐỘ KHOÁ HỌC: bài đã đánh dấu "đã hiểu", đồng bộ giữa các thiết bị
+-- id riêng làm khoá chính để sự kiện DELETE của realtime không lộ user_id.
+-- =============================================================
+create table if not exists public.course_progress (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  concept_id text not null check (concept_id ~ '^[a-z0-9-]{1,64}$'),
+  created_at timestamptz not null default now(),
+  unique (user_id, concept_id)
+);
+
+alter table public.course_progress enable row level security;
+
+drop policy if exists "own rows" on public.course_progress;
+create policy "own rows" on public.course_progress
+  for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+drop trigger if exists enforce_write_limits on public.course_progress;
+create trigger enforce_write_limits before insert on public.course_progress
+  for each row execute function public.enforce_write_limits();
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'course_progress'
+  ) then
+    alter publication supabase_realtime add table public.course_progress;
+  end if;
+end $$;
 
 -- Bật kiểm tra trước mỗi yêu cầu
 alter role authenticator set pgrst.db_pre_request = 'public.check_request';

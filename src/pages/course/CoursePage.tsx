@@ -30,7 +30,7 @@ export function CoursePage() {
   const [query, setQuery] = useState('');
   const [activeModuleId, setActiveModuleId] = useState(COURSE_MODULES[0].id);
   const [openConceptId, setOpenConceptId] = useState<string | null>(null);
-  const { learnedIds, toggleLearned } = useCourseProgress();
+  const { learnedIds, toggleLearned, hasSyncError } = useCourseProgress();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const searchMatches = useMemo(() => (tab === 'theory' && query.trim() ? searchConcepts(COURSE_MODULES, query) : null), [tab, query]);
@@ -67,6 +67,7 @@ export function CoursePage() {
         <PillTabs tabs={TABS} value={tab} onChange={changeTab} layoutId="course-tab" />
         <CourseProgress learned={learnedCount} total={TOTAL_CONCEPTS} />
       </div>
+      {hasSyncError && <p className="mb-4 text-sm text-loss">{i18n.t('guide.progressSyncFailed')}</p>}
       {(tab === 'theory' || tab === 'glossary') && (
         <div className="mb-4">
           <CourseSearchBox value={query} onChange={setQuery} placeholder={tab === 'theory' ? i18n.t('guide.searchLessonsObFvg') : i18n.t('guide.searchTermsBosSsl')} />

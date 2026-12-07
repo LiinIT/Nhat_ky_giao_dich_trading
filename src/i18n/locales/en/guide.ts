@@ -109,6 +109,7 @@ export const guide: Translation<typeof viGuide> = {
   understoodClickUnmark: 'Understood — click to unmark',
   markAsUnderstood: 'Mark as understood',
   progress: 'Progress',
+  progressSyncFailed: 'Couldn\'t save progress. Check your connection and try again.',
   clearSearch: 'Clear search',
   noTermsFound: 'No terms found.',
   viewLesson: 'View lesson',
