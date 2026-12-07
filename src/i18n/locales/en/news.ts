@@ -109,4 +109,5 @@ export const news: Translation<typeof viNews> = {
   up2: '{{up}} up',
   down2: '{{down}} down',
   countedFromHeadlinesUp: 'Counted from headlines (up/down keywords + subject). No AI.',
+  learnAboutRelease: 'Learn about this release in the Course',
 };

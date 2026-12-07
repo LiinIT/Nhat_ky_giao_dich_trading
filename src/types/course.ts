@@ -80,9 +80,15 @@ export interface GlossaryTerm {
   aliases?: string[];
 }
 
+export interface AppLink {
+  path: string;
+  label: string;
+}
+
 export interface CourseModule {
   id: string;
   title: string;
   description: string;
+  appLink?: AppLink;
   concepts: Concept[];
 }

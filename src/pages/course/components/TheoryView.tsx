@@ -1,3 +1,5 @@
+import { ArrowUpRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { CourseModule } from '../../../types/course';
 import type { ConceptMatch } from '../../../utils/courseSearch';
 import { ConceptCard } from './ConceptCard';
@@ -25,7 +27,14 @@ export function TheoryView({ modules, activeModuleId, searchMatches, openConcept
       {!searchMatches && (
         <>
           <ModulePicker modules={modules} activeId={activeModule.id} learnedIds={learnedIds} onSelect={onSelectModule} />
-          <p className="text-sm text-muted">{activeModule.description}</p>
+          <p className="text-sm text-muted">
+            {activeModule.description}
+            {activeModule.appLink && (
+              <Link to={activeModule.appLink.path} className="ml-2 inline-flex items-center gap-0.5 font-medium text-accent hover:underline">
+                {activeModule.appLink.label} <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+          </p>
         </>
       )}
       {searchMatches && searchMatches.length > 0 && <p className="text-sm text-muted">{i18n.t('guide.matchingLessons', { count: searchMatches.length })}</p>}

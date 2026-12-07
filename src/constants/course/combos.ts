@@ -1,5 +1,6 @@
 import type { Combo } from '../../types/course';
 import { COMBO_SLIDES } from './comboCharts';
+import { NEWS_COMBO_SLIDES } from './newsComboCharts';
 import {
   CONTINUATION_EXAMPLES,
   HTF_POI_LTF_EXAMPLES,
@@ -487,5 +488,75 @@ export const COMBOS: Combo[] = [
       'Thị trường thiếu dữ liệu khối lượng tập trung (Forex spot) — chỉ nên dùng với futures/chỉ số/crypto.',
     ],
     slides: COMBO_SLIDES['volume-profile-vwap'],
+  },
+  {
+    id: 'news-sweep-mss',
+    name: 'Sau tin: Spike quét → MSS',
+    level: 'Trung bình',
+    summary: 'Không đoán tin. Để cú giật đầu tiên quét thanh khoản quanh vùng đi ngang trước tin, rồi vào theo MSS khi hướng thật lộ diện.',
+    ingredients: ['Tin đỏ trên lịch kinh tế', 'Vùng đi ngang trước tin (đỉnh/đáy = thanh khoản)', 'Spike quét một đầu', 'MSS + FVG trên M5'],
+    steps: [
+      'Trước tin: đóng lệnh, đánh dấu đỉnh và đáy của vùng đi ngang trước tin.',
+      'Tin ra: không làm gì trong 5–15 phút đầu, chỉ ghi nhận Actual so với Forecast.',
+      'Chờ spike quét qua một đầu vùng rồi quay lại.',
+      'Trên M5 chờ MSS ngược chiều cú quét, ưu tiên khi hướng MSS khớp với độ lệch số liệu.',
+      'Vào ở FVG/OB của nhịp MSS.',
+    ],
+    entry: 'FVG/OB vừa tạo bởi nhịp MSS sau cú spike.',
+    stopLoss: 'Ngoài đỉnh/đáy của spike (cộng thêm biên cho spread còn giãn).',
+    target: 'Đầu bên kia của vùng đi ngang trước tin, rồi thanh khoản phiên kế tiếp.',
+    example: 'Vàng đi ngang 2.338–2.346 trước NFP. NFP mạnh hơn dự báo, vàng giật lên 2.352 rồi quay xuống, M5 MSS giảm, FVG 2.346–2.347 → bán 2.346,5, cắt lỗ 2.353, mục tiêu 2.334 → R:R ≈ 1:1,9.',
+    avoid: [
+      'Vào trong 5 phút đầu khi spread còn giãn.',
+      'MSS ngược với độ lệch số liệu và ngược bias khung lớn.',
+      'Spike chạy một mạch không quay lại — đó là xu hướng thật, đừng bắt đỉnh/đáy.',
+    ],
+    slides: NEWS_COMBO_SLIDES['news-sweep-mss'],
+  },
+  {
+    id: 'news-candle-half',
+    name: 'Nến tin → hồi 50% → theo hướng thật',
+    level: 'Trung bình',
+    summary: 'Khi số liệu lệch rõ so với dự báo, nến tin thường cho hướng đúng. Chờ giá hồi về 50% nến tin, giữ được thì vào theo hướng nến tin.',
+    ingredients: ['Độ lệch lớn giữa Actual và Forecast', 'Nến tin M5 thân dài', 'Mức 50% của nến tin', 'Nến từ chối hoặc MSS nhỏ tại 50%'],
+    steps: [
+      'Xác nhận tin lệch rõ so với dự báo và hướng nến tin khớp với độ lệch.',
+      'Đánh dấu đỉnh, đáy và 50% của nến tin M5.',
+      'Chờ giá hồi về 50%; không đuổi theo nến tin.',
+      'Vào khi có nến từ chối hoặc MSS nhỏ tại 50%.',
+    ],
+    entry: 'Tại 50% nến tin sau nến từ chối.',
+    stopLoss: 'Ngoài đáy (đỉnh) của nến tin.',
+    target: 'Đỉnh (đáy) nến tin cộng thêm một lần chiều dài nến tin.',
+    example: 'CPI thấp hơn dự báo 0,2%. Nasdaq M5 nến tin từ 18.100 lên 18.200. Giá hồi về 18.150 (50%), nến búa → mua 18.155, cắt lỗ 18.095, mục tiêu 18.300 → R:R ≈ 1:2,4.',
+    avoid: [
+      'Số liệu sát dự báo — nến tin chỉ là nhiễu.',
+      'Giá đóng cửa xuyên qua 50% về sát đáy nến tin — phản ứng đang thất bại.',
+      'Ngay sau đó có tin khác hoặc họp báo (ví dụ FOMC).',
+    ],
+    slides: NEWS_COMBO_SLIDES['news-candle-half'],
+  },
+  {
+    id: 'fomc-next-day',
+    name: 'Biên đêm FOMC → giao dịch ngày hôm sau',
+    level: 'Nâng cao',
+    summary: 'Đứng ngoài đêm FOMC. Đỉnh và đáy tạo ra trong đêm là thanh khoản; ngày hôm sau đầu London giá hay quét một đầu rồi chạy về đầu kia.',
+    ingredients: ['Đỉnh / đáy đêm FOMC (14:00–16:00 New York)', 'Kill Zone London ngày hôm sau', 'Quét một đầu biên', 'MSS khung nhỏ'],
+    steps: [
+      'Đêm FOMC: không giao dịch, chỉ đánh dấu đỉnh và đáy từ 14:00 đến hết họp báo.',
+      'Ngày hôm sau: xem nến D1 đêm FOMC đóng cửa ở nửa trên hay nửa dưới biên để chọn bias.',
+      'Trong Kill Zone London chờ giá quét một đầu biên, ưu tiên đầu ngược với bias.',
+      'Chờ MSS trên M15/M5, vào ở FVG/OB, mục tiêu đầu bên kia biên.',
+    ],
+    entry: 'FVG/OB sau MSS, khi giá đã quay lại vào trong biên FOMC.',
+    stopLoss: 'Ngoài đỉnh/đáy của cú quét.',
+    target: 'TP1 giữa biên FOMC, TP2 đầu bên kia biên.',
+    example: 'Đêm FOMC vàng chạy 2.318–2.352 rồi đóng gần đáy. Sáng hôm sau London quét 2.355 rồi M15 MSS giảm → bán 2.346, cắt lỗ 2.357, TP1 2.335, TP2 2.319 → R:R 1:1 / 1:2,5.',
+    avoid: [
+      'Biên đêm FOMC quá hẹp (thị trường không bất ngờ) — không có thanh khoản đáng kể.',
+      'Có tin đỏ khác trong ngày hôm sau.',
+      'Giá phá biên và đóng cửa H1 vững bên ngoài — phá thật, không phải quét.',
+    ],
+    slides: NEWS_COMBO_SLIDES['fomc-next-day'],
   },
 ];

@@ -5,11 +5,12 @@ import { COMBO_DISTINCTIONS as RAW_COMBO_DISTINCTIONS } from './comboDistinction
 import { COMBOS as RAW_COMBOS, TRADING_PROCESS as RAW_TRADING_PROCESS } from './combos';
 import { GLOSSARY as RAW_GLOSSARY } from './glossary';
 import { ICT_MODULE } from './ict';
+import { NEWS_MODULE } from './news';
 import { PRICE_ACTION_MODULE } from './priceAction';
 import { SMC_MODULE } from './smc';
 import { WYCKOFF_MODULE } from './wyckoff';
 
-export const COURSE_MODULES: CourseModule[] = localizeCourse([BASICS_MODULE, PRICE_ACTION_MODULE, SMC_MODULE, ICT_MODULE, WYCKOFF_MODULE]);
+export const COURSE_MODULES: CourseModule[] = localizeCourse([BASICS_MODULE, PRICE_ACTION_MODULE, SMC_MODULE, ICT_MODULE, WYCKOFF_MODULE, NEWS_MODULE]);
 export const COMBOS = localizeCourse(RAW_COMBOS);
 export const TRADING_PROCESS = localizeCourse(RAW_TRADING_PROCESS);
 export const GLOSSARY = localizeCourse(RAW_GLOSSARY);

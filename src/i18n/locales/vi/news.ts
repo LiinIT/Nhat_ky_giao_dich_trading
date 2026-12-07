@@ -106,4 +106,5 @@ export const news = {
   up2: '{{up}} tăng',
   down2: '{{down}} giảm',
   countedFromHeadlinesUp: 'Đếm theo tiêu đề tin (từ khoá tăng/giảm + đối tượng). Không dùng AI.',
+  learnAboutRelease: 'Học về loại tin này trong Khoá học',
 };

@@ -1,8 +1,10 @@
-import { Lock } from 'lucide-react';
+import { GraduationCap, Lock } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { NewsItem, NewsReview } from '../../../types/news';
 import { BiasBadge } from '../../../components/Badges';
 import { parseIndicatorValue } from '../../../utils/eventPriority';
 import { eventSignal } from '../../../utils/eventSignal';
+import { courseLessonPath, newsLessonId } from '../../../utils/newsLessons';
 import { AssetSignalChips } from '../../../components/AssetSignalChips';
 import { EventCountdown } from './EventCountdown';
 import { PriorityChip } from './PriorityChip';
@@ -43,6 +45,7 @@ function AiForecastCell({ event, isAiUnlocked }: { event: NewsItem; isAiUnlocked
 export function EconomicEventRow({ event, now, isAiUnlocked, review, onReview }: EconomicEventRowProps) {
   const isPast = new Date(event.published_at ?? 0).getTime() <= now;
   const { priority, assets } = eventSignal(event, isAiUnlocked);
+  const lessonId = newsLessonId(event.title);
 
   return (
     <tr className={`border-b border-border/40 transition-colors hover:bg-surface-2/50 ${isPast && !event.data.actual ? 'opacity-70' : ''}`}>
@@ -55,7 +58,19 @@ export function EconomicEventRow({ event, now, isAiUnlocked, review, onReview }:
           {event.currency}
         </span>
       </td>
-      <td className="min-w-[180px] py-2.5 pr-3 align-top">{event.title}</td>
+      <td className="min-w-[180px] py-2.5 pr-3 align-top">
+        {event.title}
+        {lessonId && (
+          <Link
+            to={courseLessonPath(lessonId)}
+            className="ml-1.5 inline-flex align-middle text-muted hover:text-accent"
+            title={i18n.t('news.learnAboutRelease')}
+            aria-label={i18n.t('news.learnAboutRelease')}
+          >
+            <GraduationCap className="h-3.5 w-3.5" />
+          </Link>
+        )}
+      </td>
       <td className="py-2.5 pr-3 text-right align-top text-muted tabular-nums">{event.data.previous || '—'}</td>
       <td className="py-2.5 pr-3 text-right align-top tabular-nums">
         <div className="flex flex-col items-end">

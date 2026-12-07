@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
 import { PillTabs, type PillTab } from '../../components/PillTabs';
 import { COMBOS, COURSE_MODULES, GLOSSARY } from '../../constants/course';
@@ -30,6 +31,7 @@ export function CoursePage() {
   const [activeModuleId, setActiveModuleId] = useState(COURSE_MODULES[0].id);
   const [openConceptId, setOpenConceptId] = useState<string | null>(null);
   const { learnedIds, toggleLearned } = useCourseProgress();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const searchMatches = useMemo(() => (tab === 'theory' && query.trim() ? searchConcepts(COURSE_MODULES, query) : null), [tab, query]);
   const glossaryTerms = useMemo(() => searchGlossary(GLOSSARY, query), [query]);
@@ -44,6 +46,14 @@ export function CoursePage() {
     setActiveModuleId(moduleId);
     setOpenConceptId(conceptId);
   };
+
+  const linkedConceptId = searchParams.get('concept');
+  useEffect(() => {
+    if (!linkedConceptId) return;
+    log.i(`[course] open linked concept id=${linkedConceptId}`);
+    openConcept(linkedConceptId);
+    setSearchParams({}, { replace: true });
+  }, [linkedConceptId]);
 
   const changeTab = (next: Tab) => {
     setTab(next);

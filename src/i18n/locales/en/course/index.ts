@@ -2,6 +2,7 @@ import { basicsEn } from './basics';
 import { priceActionEn } from './priceAction';
 import { smcEn } from './smc';
 import { ictEn } from './ict';
+import { newsEn } from './news';
 import { wyckoffEn } from './wyckoff';
 import { comboChartsEn } from './comboCharts';
 import { comboExamplesEn } from './comboExamples';
@@ -20,4 +21,5 @@ export const COURSE_EN: Record<string, string> = {
   ...combosEn,
   ...glossaryEn,
   ...comboDistinctionsEn,
+  ...newsEn,
 };

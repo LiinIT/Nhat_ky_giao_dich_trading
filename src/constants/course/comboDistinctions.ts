@@ -104,4 +104,19 @@ export const COMBO_DISTINCTIONS: Record<string, ComboDistinction[]> = {
     { comboId: 'continuation-ob', difference: 'Cùng là hồi về vùng để vào thuận xu hướng; ở đây vùng được xác định bằng khối lượng (POC/VWAP), không phải bằng nến (OB/FVG).' },
     { comboId: 'breakout-retest-pin', difference: 'VAH/VAL cũ hoạt động như hỗ trợ/kháng cự, nhưng được đo bằng khối lượng giao dịch thay vì số lần chạm.' },
   ],
+  'news-sweep-mss': [
+    { comboId: 'sweep-choch-fvg', difference: 'Cùng quét rồi đổi cấu trúc, nhưng thanh khoản ở đây là vùng đi ngang trước tin và chất xúc tác là chính cú tin; phải chờ spread hẹp lại trước khi vào.' },
+    { comboId: 'news-candle-half', difference: 'Ở đây đánh ngược cú spike đầu tiên; Nến tin → 50% đi cùng hướng nến tin khi số liệu lệch rõ.' },
+    { comboId: 'pdh-pdl-sweep', difference: 'Cùng ý tưởng quét một mức ai cũng thấy rồi MSS; ở đây mức đó là biên trước tin, chỉ xuất hiện vào giờ ra tin.' },
+  ],
+  'news-candle-half': [
+    { comboId: 'news-sweep-mss', difference: 'Đi cùng hướng nến tin; Spike quét → MSS đi ngược cú giật đầu tiên. Độ lệch số liệu càng lớn càng nên ưu tiên đi cùng nến tin.' },
+    { comboId: 'continuation-ob', difference: 'Cùng là hồi về rồi vào thuận hướng; ở đây vùng hồi là 50% của một nến tin duy nhất, không phải OB/FVG của nhịp BOS.' },
+    { comboId: 'crt', difference: 'Cả hai dùng biên độ một cây nến; CRT đánh ngược cú quét về đầu bên kia, còn ở đây đi tiếp theo hướng nến tin.' },
+  ],
+  'fomc-next-day': [
+    { comboId: 'pdh-pdl-sweep', difference: 'Gần giống quét PDH/PDL, nhưng biên được tạo trong đêm FOMC nên rộng và nhiều thanh khoản hơn; chỉ dùng ngày sau FOMC.' },
+    { comboId: 'crt', difference: 'Có thể coi biên đêm FOMC như một nến CRT; khác ở chỗ ở đây luôn chờ MSS khung nhỏ trong Kill Zone London.' },
+    { comboId: 'news-sweep-mss', difference: 'Spike quét → MSS vào ngay sau tin; ở đây đứng ngoài lúc tin và chờ đến phiên London hôm sau.' },
+  ],
 };
