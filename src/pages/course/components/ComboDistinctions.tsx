@@ -1,6 +1,5 @@
 import { GitCompareArrows } from 'lucide-react';
-import { COMBOS } from '../../../constants/course';
-import { COMBO_DISTINCTIONS } from '../../../constants/course/comboDistinctions';
+import { COMBO_DISTINCTIONS, COMBOS } from '../../../constants/course';
 import { log } from '../../../lib/logger';
 import { comboAnchorId } from '../../../utils/courseAnchors';
 import { i18n } from '../../../i18n';

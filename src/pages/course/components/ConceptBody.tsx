@@ -3,6 +3,7 @@ import type { Concept } from '../../../types/course';
 import { CandleDiagram } from './CandleDiagram';
 import { ConceptSection } from './ConceptSection';
 import { i18n } from '../../../i18n';
+import { displayValue } from '../../../i18n/valueLabels';
 
 export function ConceptBody({ concept }: { concept: Concept }) {
   return (
@@ -15,7 +16,7 @@ export function ConceptBody({ concept }: { concept: Concept }) {
         {concept.journalFactor && (
           <p className="flex items-center gap-1.5 text-xs text-muted">
             <NotebookPen className="h-3.5 w-3.5" />
-            {i18n.t('guide.journalChooseFactor')} <span className="rounded-md bg-surface-3 px-1.5 py-0.5 font-medium text-text">{concept.journalFactor}</span>
+            {i18n.t('guide.journalChooseFactor')} <span className="rounded-md bg-surface-3 px-1.5 py-0.5 font-medium text-text">{displayValue(concept.journalFactor)}</span>
           </p>
         )}
       </div>

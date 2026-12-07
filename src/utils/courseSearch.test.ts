@@ -1,7 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { COMBOS, COURSE_MODULES, GLOSSARY } from '../constants/course';
-import { COMBO_DISTINCTIONS } from '../constants/course/comboDistinctions';
+import { COMBO_DISTINCTIONS, COMBOS, COURSE_MODULES, GLOSSARY } from '../constants/course';
 import { ENTRY_FACTOR_GROUPS } from '../constants/entryFactorGroups';
 import type { Diagram } from '../types/course';
 import { findConceptModule, normalizeText, searchConcepts, searchGlossary } from './courseSearch';
