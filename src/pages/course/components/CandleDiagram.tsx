@@ -116,7 +116,11 @@ export function CandleDiagram({ diagram, wide = false }: { diagram: Diagram; wid
                   strokeWidth={1}
                   strokeDasharray={annotation.dashed ? '4 3' : undefined}
                 />
-                <text x={right(annotation.to) - 2} y={lineY - 3} textAnchor="end" style={LABEL_HALO} className={`${TONE_FILL[annotation.tone]} ${labelSize} font-semibold`} {...bindTerm(annotation.label)}>
+                <text
+                  x={annotation.labelSide === 'start' ? left(annotation.from) + 2 : right(annotation.to) - 2}
+                  y={lineY - 3}
+                  textAnchor={annotation.labelSide === 'start' ? 'start' : 'end'}
+                  style={LABEL_HALO} className={`${TONE_FILL[annotation.tone]} ${labelSize} font-semibold`} {...bindTerm(annotation.label)}>
                   {annotation.label}
                 </text>
               </g>

@@ -1,7 +1,7 @@
 import { COURSE_EN } from './locales/en/course';
 import { i18n } from '.';
 
-const UNTRANSLATED_KEYS = new Set(['id', 'comboId', 'conceptId', 'journalFactor', 'level', 'direction', 'source', 'image', 'tone', 'kind', 'path', 'requires', 'side']);
+const UNTRANSLATED_KEYS = new Set(['id', 'comboId', 'conceptId', 'journalFactor', 'level', 'direction', 'source', 'image', 'tone', 'kind', 'path', 'requires', 'side', 'labelSide']);
 
 export function translateCourseData<T>(data: T, dictionary: Record<string, string>): T {
   const cache = new WeakMap<object, unknown>();

@@ -10,7 +10,7 @@ export interface Candle {
 
 export type Annotation =
   | { kind: 'zone'; from: number; to?: number; top: number; bottom: number; label: string; tone: Tone }
-  | { kind: 'line'; price: number; from?: number; to?: number; label: string; tone: Tone; dashed?: boolean }
+  | { kind: 'line'; price: number; from?: number; to?: number; label: string; tone: Tone; dashed?: boolean; labelSide?: 'start' | 'end' }
   | { kind: 'mark'; at: number; price: number; label: string; tone: Tone; below?: boolean }
   | { kind: 'segment'; from: number; fromPrice: number; to: number; toPrice: number; label: string; tone: Tone }
   | { kind: 'divider'; at: number; label: string }

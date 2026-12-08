@@ -1,7 +1,24 @@
-import type { CourseModule } from '../../types/course';
-import { buildCandles } from '../../utils/candleBuilder';
+import type { Annotation, CourseModule } from '../../types/course';
+import { buildCandles, type CandleStep } from '../../utils/candleBuilder';
 
 const TIMEFRAME_WICK = 1.5;
+const SWEEP_WICK = 0.6;
+const SWEEP_BEFORE: CandleStep[] = [1996, { c: 1991, l: 1990 }, 1995, 1998, 1994, { c: 1991, l: 1990 }];
+const SWEEP_CANDLE: CandleStep = { o: 1991, c: 1993, h: 1993.6, l: 1985 };
+const RISK_WICK = 0.6;
+const RISK_SETUP: CandleStep[] = [2009, 2011, 2007, 2004, 2006, 2002, { c: 2000, l: 1998.5 }];
+const RISK_ENTRY = 6;
+
+/** Vào 2000, cắt lỗ 1990 (−1R), chốt lời 2020 (+2R), vẽ từ cây nến `fromIndex`. */
+function riskLevels(fromIndex: number, stopLabelSide: 'start' | 'end' = 'end'): Annotation[] {
+  return [
+    { kind: 'zone', from: fromIndex, top: 2020, bottom: 2000, label: '', tone: 'bull' },
+    { kind: 'zone', from: fromIndex, top: 2000, bottom: 1990, label: '', tone: 'bear' },
+    { kind: 'line', price: 2020, from: fromIndex, label: 'Chốt lời 2020 (+2R)', tone: 'bull', dashed: true },
+    { kind: 'line', price: 2000, from: fromIndex, label: 'Vào 2000', tone: 'accent' },
+    { kind: 'line', price: 1990, from: fromIndex, label: 'Cắt lỗ 1990 (−1R)', tone: 'bear', dashed: true, labelSide: stopLabelSide },
+  ];
+}
 
 export const BASICS_MODULE: CourseModule = {
   id: 'basics',
@@ -193,13 +210,37 @@ export const BASICS_MODULE: CourseModule = {
       example: 'Hai đáy vàng 1990. Giá xuống 1985 (quét) rồi đóng nến 1993 → mua, cắt lỗ 1983.',
       mistakes: ['Vào ngay khi giá vừa thủng đỉnh/đáy — chưa biết là quét hay phá thật.', 'Không chờ nến đóng cửa quay lại trong vùng hoặc CHoCH xác nhận.'],
       journalFactor: 'Liquidity sweep',
-      diagram: {
-        candles: buildCandles(60, [56, { c: 52, l: 50.2 }, 55, 58, 54, { c: 52, l: 50.1 }, { o: 52, c: 53, h: 54, l: 46.5 }, 58, 63, 67]),
-        annotations: [
-          { kind: 'line', price: 50.1, to: 6, label: 'SSL (Equal Low)', tone: 'muted', dashed: true },
-          { kind: 'mark', at: 6, price: 46.5, label: 'Quét', tone: 'bull', below: true },
-        ],
-      },
+      slides: [
+        {
+          title: 'Trước quét',
+          candles: buildCandles(2001, SWEEP_BEFORE, SWEEP_WICK),
+          annotations: [
+            { kind: 'line', price: 1990, to: 4, label: 'Hai đáy 1990', tone: 'muted', dashed: true },
+            { kind: 'zone', from: 1, top: 1989.6, bottom: 1986, label: '', tone: 'bear' },
+            { kind: 'callout', at: 5, price: 1987.8, label: 'Cắt lỗ dồn ở đây', tone: 'bear', side: 'right' },
+          ],
+          caption: 'Hai đáy bằng nhau ở 1990: ai mua ở đây cũng đặt cắt lỗ ngay dưới 1990. Đó là thanh khoản tiền lớn nhắm tới.',
+        },
+        {
+          title: 'Cú quét',
+          candles: buildCandles(2001, [...SWEEP_BEFORE, SWEEP_CANDLE], SWEEP_WICK),
+          annotations: [
+            { kind: 'line', price: 1990, to: 4, label: 'SSL', tone: 'muted', dashed: true },
+            { kind: 'mark', at: 6, price: 1985, label: 'Quét 1985', tone: 'bear', below: true },
+            { kind: 'callout', at: 6, price: 1993, label: 'Đóng 1993', tone: 'bull', side: 'right' },
+          ],
+          caption: 'Râu chọc xuống 1985 kích hoạt hết cắt lỗ, nhưng nến đóng cửa quay lại trên 1990. Đây là quét, không phải phá thật.',
+        },
+        {
+          title: 'Sau quét: vào lệnh',
+          candles: buildCandles(2001, [...SWEEP_BEFORE, SWEEP_CANDLE, 1997, 2001, 2005, 2009], SWEEP_WICK),
+          annotations: [
+            { kind: 'line', price: 1993, from: 6, label: 'Mua 1993', tone: 'bull' },
+            { kind: 'line', price: 1983, from: 6, label: 'Cắt lỗ 1983', tone: 'bear', dashed: true },
+          ],
+          caption: 'Mua khi nến quét đóng cửa (1993), cắt lỗ ngoài đầu râu (1983). Giá rời vùng vì phía dưới đã hết thanh khoản.',
+        },
+      ],
     },
     {
       id: 'timeframes',
@@ -274,17 +315,26 @@ export const BASICS_MODULE: CourseModule = {
       why: 'Với R:R 1:2, bạn chỉ cần thắng hơn 34% số lệnh là đã có lời. Quản lý vốn giúp sống sót qua chuỗi thua.',
       origin: 'Không ai thắng 100%. Người thắng lâu dài là người thua nhỏ, thắng lớn.',
       example: 'Tài khoản 1.000$, rủi ro 1% = 10$. 10 lệnh: thắng 4 × 20$ = 80$, thua 6 × 10$ = 60$ → vẫn lời 20$ dù thua nhiều hơn thắng.',
-      diagram: {
-        candles: buildCandles(62, [61, 59, { c: 60, l: 57.5 }, 62, 64, 63, 66, 69, 72]),
-        annotations: [
-          { kind: 'zone', from: 2, top: 68, bottom: 60, label: 'Lời +2R', tone: 'bull' },
-          { kind: 'zone', from: 2, top: 60, bottom: 56, label: '', tone: 'bear' },
-          { kind: 'line', price: 56, from: 2, label: 'Cắt lỗ −1R', tone: 'bear', dashed: true },
-          { kind: 'line', price: 60, from: 2, label: 'Entry', tone: 'accent' },
-          { kind: 'line', price: 68, from: 2, label: 'Chốt lời', tone: 'bull', dashed: true },
-        ],
-        caption: 'Mất 1 phần nếu sai, lời 2 phần nếu đúng → R:R 1:2.',
-      },
+      slides: [
+        {
+          title: 'Đặt lệnh',
+          candles: buildCandles(2006, RISK_SETUP, RISK_WICK),
+          annotations: riskLevels(0),
+          caption: 'Tài khoản 1.000$, rủi ro 1% = 10$ = 1R. Cắt lỗ cách 10 giá, chốt lời cách 20 giá → R:R 1:2. Biết trước mất bao nhiêu rồi mới vào.',
+        },
+        {
+          title: 'Sai: mất 1R',
+          candles: buildCandles(2006, [...RISK_SETUP, 1997, 1993, { c: 1991, l: 1989.5 }], RISK_WICK),
+          annotations: [...riskLevels(RISK_ENTRY, 'start'), { kind: 'mark', at: 9, price: 1989.5, label: '−10$', tone: 'bear', below: true }],
+          caption: 'Giá chạy ngược, chạm cắt lỗ: mất đúng 10$ như đã định. Không dời cắt lỗ, không gồng.',
+        },
+        {
+          title: 'Đúng: lời 2R',
+          candles: buildCandles(2006, [...RISK_SETUP, 2004, 2009, 2007, 2014, { c: 2018, h: 2020.2 }], RISK_WICK),
+          annotations: riskLevels(RISK_ENTRY),
+          caption: 'Giá chạm chốt lời: lời 20$ = 2R. Thắng 4/10 lệnh: +80$ − 60$ vẫn lời 20$.',
+        },
+      ],
       mistakes: ['Dời cắt lỗ xa hơn khi giá chạy ngược.', 'Gồng lỗ, gấp thếp để gỡ.'],
     },
   ],
