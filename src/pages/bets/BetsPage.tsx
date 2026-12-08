@@ -9,6 +9,7 @@ import { Card } from '../../components/Card';
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews';
 import { ReleaseMarketCard } from './components/ReleaseMarketCard';
 import { LongTermMarketCard } from './components/LongTermMarketCard';
+import { isReleaseExpired } from '../../utils/polymarketMatch';
 import { currentIntlLocale } from '../../i18n';
 import { i18n } from '../../i18n';
 
@@ -37,6 +38,11 @@ function groupByDay(markets: NewsItem[]): { key: string; label: string; markets:
   return [...groups.values()];
 }
 
+function releaseTimeOf(market: NewsItem, eventsByMarketUrl: Map<string, NewsItem>): string | null {
+  const event = market.url ? eventsByMarketUrl.get(market.url) : undefined;
+  return event?.published_at ?? market.published_at;
+}
+
 export function BetsPage() {
   const { data: news = [], isLoading, error, refetch } = useNews();
   const [view, setView] = useState<View>('release');
@@ -53,9 +59,10 @@ export function BetsPage() {
       groupByDay(
         news
           .filter((item) => item.kind === 'market' && item.summary === RELEASE_CATEGORY)
+          .filter((item) => !isReleaseExpired(releaseTimeOf(item, eventsByMarketUrl), now))
           .sort((a, b) => (a.published_at ?? '').localeCompare(b.published_at ?? '')),
       ),
-    [news],
+    [news, eventsByMarketUrl, now],
   );
   const longTerm = useMemo(
     () =>

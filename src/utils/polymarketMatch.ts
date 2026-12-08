@@ -48,3 +48,18 @@ export function marketLean({ eventTitle, forecast, actual, outcomes }: MarketLea
   const topValue = parseIndicatorValue(top.label);
   return topValue === null ? { lean: 'inline', basis: null } : { lean: compare(topValue), basis: 'crowd' };
 }
+
+/** Giữ `limit` lựa chọn có xác suất cao nhất, vẫn theo thứ tự gốc (thường là thang giá trị tăng dần). */
+export function mostLikelyOutcomes(outcomes: MarketOutcome[], limit: number): MarketOutcome[] {
+  if (outcomes.length <= limit) return outcomes;
+  const kept = new Set([...outcomes].sort((a, b) => b.probability - a.probability).slice(0, limit));
+  return outcomes.filter((outcome) => kept.has(outcome));
+}
+
+export const RELEASED_MARKET_TTL_MS = 30 * 60_000;
+
+/** Tin đã ra quá 30 phút thì không còn gì để cược. */
+export function isReleaseExpired(releasedAt: string | null | undefined, now: number): boolean {
+  if (!releasedAt) return false;
+  return now - new Date(releasedAt).getTime() > RELEASED_MARKET_TTL_MS;
+}

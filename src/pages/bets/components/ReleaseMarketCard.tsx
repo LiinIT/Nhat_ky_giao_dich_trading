@@ -9,6 +9,7 @@ import { rawDeviation, releaseScenarios } from '../../../utils/releaseImpact';
 import { i18n } from '../../../i18n';
 
 const LOW_VOLUME_USD = 20_000;
+const MAX_OUTCOMES = 4;
 
 const AGREEMENT_STYLES = {
   agree: { label: i18n.t('news.agreesForecast'), className: 'bg-profit/15 text-profit' },
@@ -101,7 +102,7 @@ export function ReleaseMarketCard({ market, event, now }: ReleaseMarketCardProps
         <p className={`mb-3 inline-block rounded-lg px-2 py-1 text-xs font-semibold ${LEAN_BADGES[lean]}`}>{leanText}</p>
       )}
       <ReleaseScenarios scenarios={scenarios} deviation={deviation} />
-      <OutcomeBars outcomes={outcomes} forecast={forecast} />
+      <OutcomeBars outcomes={outcomes} forecast={forecast} limit={MAX_OUTCOMES} />
 
       <footer className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 text-[11px] text-muted">
         <span className={volume < LOW_VOLUME_USD ? 'text-warn' : ''}>

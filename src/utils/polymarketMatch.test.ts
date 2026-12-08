@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { consensusAgreement, isOutcomeMatchingForecast, marketLean, topOutcome } from './polymarketMatch';
+import { consensusAgreement, isOutcomeMatchingForecast, isReleaseExpired, marketLean, mostLikelyOutcomes, topOutcome } from './polymarketMatch';
 
 const outcomes = [
   { label: '≤0.1%', probability: 0.05 },
@@ -43,5 +43,30 @@ describe('marketLean', () => {
   it('stays neutral for non-numeric outcomes or ranges', () => {
     expect(marketLean({ eventTitle: 'Federal Funds Rate', forecast: '4.25%', actual: undefined, outcomes: [{ label: '25 bps increase', probability: 0.9 }] }).lean).toBe('inline');
     expect(marketLean({ eventTitle: 'CPI y/y', forecast: '3%', actual: undefined, outcomes: [{ label: '≥3.5%', probability: 0.9 }] }).basis).toBeNull();
+  });
+});
+
+describe('mostLikelyOutcomes', () => {
+  it('keeps the most likely outcomes in their original order', () => {
+    expect(mostLikelyOutcomes(outcomes, 3).map((outcome) => outcome.label)).toEqual(['0.2%', '0.3%', '≥0.5%']);
+  });
+
+  it('returns everything when there are few outcomes', () => {
+    expect(mostLikelyOutcomes(outcomes, 4)).toBe(outcomes);
+  });
+});
+
+describe('isReleaseExpired', () => {
+  const releasedAt = '2026-12-08T13:30:00Z';
+  const at = (iso: string) => new Date(iso).getTime();
+
+  it('keeps a release for 30 minutes, then hides it', () => {
+    expect(isReleaseExpired(releasedAt, at('2026-12-08T13:00:00Z'))).toBe(false);
+    expect(isReleaseExpired(releasedAt, at('2026-12-08T14:00:00Z'))).toBe(false);
+    expect(isReleaseExpired(releasedAt, at('2026-12-08T14:01:00Z'))).toBe(true);
+  });
+
+  it('keeps markets without a time', () => {
+    expect(isReleaseExpired(null, at('2026-12-08T14:01:00Z'))).toBe(false);
   });
 });

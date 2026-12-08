@@ -1,5 +1,5 @@
 import type { MarketOutcome } from '../../../types/news';
-import { isOutcomeMatchingForecast, topOutcome } from '../../../utils/polymarketMatch';
+import { isOutcomeMatchingForecast, mostLikelyOutcomes, topOutcome } from '../../../utils/polymarketMatch';
 import { i18n } from '../../../i18n';
 
 interface OutcomeBarsProps {
@@ -9,7 +9,7 @@ interface OutcomeBarsProps {
 }
 
 export function OutcomeBars({ outcomes, forecast, limit }: OutcomeBarsProps) {
-  const shown = limit ? outcomes.slice(0, limit) : outcomes;
+  const shown = limit ? mostLikelyOutcomes(outcomes, limit) : outcomes;
   const top = topOutcome(shown);
   const maxProbability = Math.max(top?.probability ?? 0, 0.01);
 
