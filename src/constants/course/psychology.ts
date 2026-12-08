@@ -13,6 +13,7 @@ export const PSYCHOLOGY_MODULE: CourseModule = {
       id: 'emotion-fomo',
       name: 'FOMO – Sợ bỏ lỡ',
       short: 'Fear of missing out',
+      quizAnswers: ['FOMO', 'Sợ bỏ lỡ', 'Fear of missing out'],
       summary: 'Thấy giá chạy mạnh mà mình chưa có lệnh, bạn sốt ruột nhảy vào đuổi theo, thường đúng ở đỉnh của cú chạy.',
       identify: [
         'Vào lệnh khi nến đã chạy rất xa khỏi vùng, không còn chỗ đặt cắt lỗ hợp lý.',
@@ -42,6 +43,7 @@ export const PSYCHOLOGY_MODULE: CourseModule = {
       id: 'emotion-revenge',
       name: 'Gỡ lỗ – Revenge trade',
       short: 'Revenge trading',
+      quizAnswers: ['Gỡ lỗ', 'Revenge trade', 'Revenge trading'],
       summary: 'Vừa thua một lệnh, bạn vào ngay lệnh khác, thường to hơn, để "lấy lại" tiền từ thị trường.',
       identify: [
         'Lệnh mới mở trong vòng 1 giờ sau lệnh thua, không có setup rõ ràng.',
@@ -72,6 +74,7 @@ export const PSYCHOLOGY_MODULE: CourseModule = {
       id: 'emotion-fear',
       name: 'Sợ hãi & cắt lời sớm',
       short: 'Fear',
+      quizAnswers: ['Sợ hãi', 'Sợ hãi & cắt lời sớm', 'Fear'],
       summary: 'Sợ mất phần lời đang có nên đóng lệnh quá sớm, hoặc sợ thua nên không dám vào một setup đúng kế hoạch.',
       identify: [
         'Đóng lệnh ở +0,5R dù mục tiêu là 2R.',
@@ -102,6 +105,7 @@ export const PSYCHOLOGY_MODULE: CourseModule = {
       id: 'emotion-overconfidence',
       name: 'Tự tin quá sau chuỗi thắng',
       short: 'Overconfidence',
+      quizAnswers: ['Tự tin quá', 'Tự tin quá sau chuỗi thắng', 'Overconfidence'],
       summary: 'Sau vài lệnh thắng liên tiếp, bạn nghĩ mình "đọc được thị trường", tăng khối lượng và bỏ bớt quy tắc.',
       identify: [
         'Tăng khối lượng sau 3–4 lệnh thắng.',
@@ -130,6 +134,7 @@ export const PSYCHOLOGY_MODULE: CourseModule = {
       id: 'emotion-rules',
       name: 'Quy tắc dừng & thói quen trước lệnh',
       short: 'Circuit breaker',
+      quizAnswers: ['Quy tắc dừng', 'Circuit breaker'],
       summary: 'Đặt sẵn những luật buộc phải dừng khi cảm xúc lên cao, và một thói quen ngắn trước mỗi lệnh để giữ đầu óc tỉnh táo.',
       identify: [
         'Thua 2–3 lệnh liên tiếp trong ngày.',

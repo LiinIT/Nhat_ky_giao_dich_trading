@@ -12,6 +12,7 @@ export const WYCKOFF_MODULE: CourseModule = {
       id: 'accumulation',
       name: 'Tích luỹ',
       short: 'Accumulation',
+      quizAnswers: ['Tích luỹ', 'Tích lũy', 'Accumulation'],
       summary: 'Sau một đợt giảm dài, giá đi ngang một thời gian để tiền lớn gom hàng, rồi tăng.',
       identify: [
         'SC (Selling Climax): cú bán tháo mạnh, tạo đáy.',
@@ -42,6 +43,7 @@ export const WYCKOFF_MODULE: CourseModule = {
       id: 'wyckoff-ps',
       name: 'Điểm chặn ban đầu (PS)',
       short: 'Preliminary Support',
+      quizAnswers: ['PS', 'Điểm chặn ban đầu', 'Preliminary Support'],
       summary: 'Dấu hiệu đầu tiên của tiền lớn sau một đợt giảm dài: nến giảm rộng nhưng volume vọt lên bất thường.',
       identify: [
         'Xuất hiện sau xu hướng giảm kéo dài, lúc đám đông đang hoảng sợ.',
@@ -76,6 +78,7 @@ export const WYCKOFF_MODULE: CourseModule = {
       id: 'wyckoff-sc',
       name: 'Bán cao trào (SC) và Pha A',
       short: 'Selling Climax · AR · ST',
+      quizAnswers: ['Bán cao trào', 'SC', 'Selling Climax', 'Pha A', 'Bán cao trào (SC) và Pha A'],
       summary: 'Cú bán tháo cuối cùng với volume cao nhất cả đợt giảm. SC, AR và ST tạo ra hai biên của vùng tích luỹ.',
       identify: [
         'SC: nến giảm rất rộng, rơi nhanh, volume cao nhất cả đợt giảm.',
@@ -114,6 +117,7 @@ export const WYCKOFF_MODULE: CourseModule = {
       id: 'wyckoff-phase-b',
       name: 'Pha B: volume cạn dần',
       short: 'Building the cause',
+      quizAnswers: ['Pha B', 'Building the cause'],
       summary: 'Giai đoạn đi ngang dài nhất: tiền lớn âm thầm gom hàng giữa hỗ trợ SC và kháng cự AR.',
       identify: [
         'Giá dao động trong vùng SC – AR, không có xu hướng.',
@@ -148,6 +152,7 @@ export const WYCKOFF_MODULE: CourseModule = {
       id: 'wyckoff-spring',
       name: 'Spring (Pha C)',
       short: 'Spring · Test',
+      quizAnswers: ['Spring', 'Pha C', 'Spring (Pha C)'],
       summary: 'Cú đạp thủng đáy vùng để quét cắt lỗ và dụ bán khống, rồi giá quay lại vùng ngay. Đây là lần kiểm tra cung cuối cùng.',
       identify: [
         'Giá thủng đáy vùng (đáy SC) rồi đóng cửa quay lại trong vùng.',
@@ -184,6 +189,7 @@ export const WYCKOFF_MODULE: CourseModule = {
       id: 'wyckoff-sos-jac',
       name: 'SOS và JAC (Pha D)',
       short: 'Sign of Strength · Jump Across the Creek',
+      quizAnswers: ['SOS', 'JAC', 'SOS và JAC', 'Sign of Strength', 'Jump Across the Creek'],
       summary: 'Cầu áp đảo cung: giá tăng dứt khoát từ đáy Pha C và vượt hẳn đỉnh vùng (Creek) với volume bùng nổ.',
       identify: [
         'SOS: nến tăng thân dài, đóng cửa sát đỉnh, volume lớn.',
@@ -219,6 +225,7 @@ export const WYCKOFF_MODULE: CourseModule = {
       id: 'wyckoff-lps-buec',
       name: 'LPS và BUEC',
       short: 'Last Point of Support · Back Up',
+      quizAnswers: ['LPS', 'BUEC', 'LPS và BUEC', 'Last Point of Support', 'Back Up'],
       summary: 'Sau JAC, giá hồi về thử lại Creek với volume thấp và giữ được. Đây là điểm mua Wyckoff thích nhất.',
       identify: [
         'Giá hồi từ tốn về Creek, nến hẹp dần.',
@@ -254,6 +261,7 @@ export const WYCKOFF_MODULE: CourseModule = {
       id: 'wyckoff-phase-e',
       name: 'Pha E: đỉnh cao hơn, đáy cao hơn',
       short: 'Markup · Re-accumulation',
+      quizAnswers: ['Pha E', 'Markup'],
       summary: 'Xu hướng tăng chạy bên ngoài vùng tích luỹ: đỉnh sau cao hơn đỉnh trước, đáy sau cao hơn đáy trước.',
       identify: [
         'Nhịp tăng rộng, nhanh, volume lớn.',
@@ -290,6 +298,7 @@ export const WYCKOFF_MODULE: CourseModule = {
       id: 'distribution',
       name: 'Phân phối',
       short: 'Distribution',
+      quizAnswers: ['Phân phối', 'Distribution'],
       summary: 'Sau một đợt tăng dài, giá đi ngang để tiền lớn bán dần (xả hàng), rồi giảm.',
       identify: [
         'BC (Buying Climax): cú tăng hưng phấn, tạo đỉnh.',

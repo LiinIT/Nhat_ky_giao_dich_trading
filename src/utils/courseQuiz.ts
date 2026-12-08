@@ -44,19 +44,53 @@ export function lessonNameTokens(concept: Concept): string[] {
   return [...new Set(tokens)].sort((a, b) => b.length - a.length);
 }
 
+/** Mọi cách gọi có thể làm lộ đáp án: tên, tên phụ và các đáp án được chấp nhận. */
+function revealingTokens(concept: Concept): string[] {
+  const tokens = [...lessonNameTokens(concept), ...concept.quizAnswers].filter((token) => token.length >= MIN_TOKEN_LENGTH);
+  return [...new Set(tokens)].sort((a, b) => b.length - a.length);
+}
+
 /** Che tên bài trong phần tóm tắt để câu hỏi không lộ đáp án. */
 export function maskLessonName(summary: string, concept: Concept): string {
-  return lessonNameTokens(concept).reduce((text, token) => text.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(token)}(?![\\p{L}\\p{N}])`, 'giu'), MASK), summary);
+  return revealingTokens(concept).reduce((text, token) => text.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(token)}(?![\\p{L}\\p{N}])`, 'giu'), MASK), summary);
 }
 
 /** Bỏ dấu, hoa/thường, khoảng trắng và ký tự đặc biệt: "Kill Zone" = "killzone" = "KILL-ZONE". */
-function normalizeAnswer(text: string): string {
+export function normalizeAnswer(text: string): string {
   return normalizeText(text).replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '');
 }
 
+const TYPO_FREE_LENGTH = 7;
+const ONE_TYPO_MAX_LENGTH = 8;
+
+/** Số lỗi gõ cho phép theo độ dài đáp án: tên ngắn (BOS, Pha B) phải đúng hẳn để không nhầm sang bài khác. */
+export function allowedTypos(normalizedAnswer: string): number {
+  if (normalizedAnswer.length < TYPO_FREE_LENGTH) return 0;
+  return normalizedAnswer.length <= ONE_TYPO_MAX_LENGTH ? 1 : 2;
+}
+
+/** Khoảng cách Levenshtein: số lần thêm/xoá/thay một ký tự để biến a thành b. */
+export function editDistance(a: string, b: string): number {
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let row = 1; row <= a.length; row += 1) {
+    const current = [row];
+    for (let column = 1; column <= b.length; column += 1) {
+      const substitution = previous[column - 1] + (a[row - 1] === b[column - 1] ? 0 : 1);
+      current.push(Math.min(previous[column] + 1, current[column - 1] + 1, substitution));
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+/** Đúng khi khớp một đáp án sau khi chuẩn hoá, cho phép gõ sai 1–2 ký tự với tên dài. */
 export function isTypedAnswerCorrect(input: string, answers: string[]): boolean {
   const typed = normalizeAnswer(input);
-  return typed.length > 0 && answers.some((answer) => normalizeAnswer(answer) === typed);
+  if (typed.length === 0) return false;
+  return answers.some((answer) => {
+    const expected = normalizeAnswer(answer);
+    return expected === typed || editDistance(expected, typed) <= allowedTypos(expected);
+  });
 }
 
 /** Hình minh hoạ của bài với tên bài trong nhãn, tiêu đề và chú thích đã bị che. */
@@ -111,14 +145,14 @@ function orderQuestion(id: string, prompt: string, sentences: string[], random: 
 /** 3 câu sinh từ nội dung bài: gõ tên bài từ mô tả, ghép câu dấu hiệu nhận diện, ghép câu cách sử dụng. */
 export function buildLessonQuiz(concept: Concept, prompts: QuizPrompts, attempt = 0): QuizQuestion[] {
   const random = seededRandom(hashSeed(`${concept.id}:${attempt}`));
-  const mainName = concept.name.split(/\s+[—–/&]\s+|[():]/)[0].trim() || concept.name;
-  const answers = [...new Set([mainName, ...lessonNameTokens(concept)])];
+  const answers = [...new Set([...concept.quizAnswers, concept.name])];
+  const hintAnswer = answers[0];
   const typeQuestion: QuizQuestion = {
     id: `${concept.id}-type`,
     kind: 'type',
     prompt: prompts.typeLesson(maskLessonName(concept.summary, concept)),
     answers,
-    hint: { firstLetter: mainName.charAt(0), length: mainName.replace(/\s+/g, '').length },
+    hint: { firstLetter: hintAnswer.charAt(0), length: normalizeAnswer(hintAnswer).length },
     diagram: maskedLessonDiagram(concept),
   };
   return [

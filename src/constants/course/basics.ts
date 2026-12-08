@@ -38,6 +38,7 @@ export const BASICS_MODULE: CourseModule = {
       id: 'candle',
       name: 'Nến Nhật',
       short: 'Candlestick',
+      quizAnswers: ['Nến Nhật', 'Candlestick'],
       summary: 'Mỗi cây nến cho biết giá đã đi thế nào trong một khoảng thời gian (ví dụ 15 phút, 1 giờ, 1 ngày).',
       identify: [
         'Thân nến: từ giá mở cửa đến giá đóng cửa.',
@@ -114,6 +115,7 @@ export const BASICS_MODULE: CourseModule = {
       id: 'structure',
       name: 'Cấu trúc thị trường',
       short: 'HH · HL · LH · LL',
+      quizAnswers: ['Cấu trúc thị trường', 'Market structure'],
       summary: 'Giá không đi thẳng mà đi theo hình răng cưa. Nhìn các đỉnh và đáy để biết xu hướng.',
       identify: [
         'Xu hướng tăng: đỉnh sau cao hơn đỉnh trước (HH), đáy sau cao hơn đáy trước (HL).',
@@ -148,6 +150,7 @@ export const BASICS_MODULE: CourseModule = {
       id: 'support-resistance',
       name: 'Hỗ trợ & Kháng cự',
       short: 'Support / Resistance',
+      quizAnswers: ['Hỗ trợ & Kháng cự', 'Hỗ trợ và kháng cự', 'Support / Resistance', 'Support and Resistance'],
       summary: 'Hỗ trợ là "sàn nhà" giá hay bật lên. Kháng cự là "trần nhà" giá hay bị chặn lại.',
       identify: [
         'Tìm chỗ giá đã chạm và quay đầu ít nhất 2 lần.',
@@ -177,6 +180,7 @@ export const BASICS_MODULE: CourseModule = {
       id: 'liquidity',
       name: 'Thanh khoản',
       short: 'Liquidity',
+      quizAnswers: ['Thanh khoản', 'Liquidity'],
       summary: 'Thanh khoản là chỗ có nhiều lệnh chờ (đặc biệt là lệnh cắt lỗ). Giá thường bị "hút" về đó.',
       identify: [
         'Trên các đỉnh cũ: cắt lỗ của người bán → gọi là BSL (Buy-side liquidity).',
@@ -203,6 +207,7 @@ export const BASICS_MODULE: CourseModule = {
       id: 'liquidity-sweep',
       name: 'Quét thanh khoản',
       short: 'Liquidity sweep · SFP · Turtle Soup',
+      quizAnswers: ['Quét thanh khoản', 'Liquidity sweep', 'SFP', 'Turtle Soup'],
       summary: 'Giá chọc qua đỉnh/đáy cũ để kích hoạt cắt lỗ rồi quay đầu ngay.',
       identify: [
         'Râu nến vượt qua đỉnh/đáy rõ ràng (hoặc Equal High/Low).',
@@ -255,6 +260,7 @@ export const BASICS_MODULE: CourseModule = {
       id: 'timeframes',
       name: 'Đa khung thời gian',
       short: 'Top-down analysis',
+      quizAnswers: ['Đa khung thời gian', 'Đa khung', 'Top-down analysis', 'Multi-timeframe'],
       summary: 'Nhìn khung lớn để biết hướng đi, nhìn khung nhỏ để chọn điểm vào.',
       identify: [
         'Khung lớn (D1, H4): xác định xu hướng và vùng quan trọng.',
@@ -310,6 +316,7 @@ export const BASICS_MODULE: CourseModule = {
       id: 'weekly-profile',
       name: 'Giao dịch theo tuần',
       short: 'Weekly profile',
+      quizAnswers: ['Giao dịch theo tuần', 'Weekly profile', 'Nến tuần'],
       summary: 'Mỗi tuần là một cây nến W1. Biết cây nến tuần thường hình thành ra sao giúp bạn chọn ngày nên giao dịch mạnh tay và ngày nên đứng ngoài.',
       identify: [
         'Thứ Hai: thị trường dò đường, biên độ hẹp; đỉnh/đáy thứ Hai hay bị quét trong tuần.',
@@ -379,6 +386,7 @@ export const BASICS_MODULE: CourseModule = {
       id: 'risk',
       name: 'Quản lý vốn & R:R',
       short: 'Risk management',
+      quizAnswers: ['Quản lý vốn', 'Quản lý vốn & R:R', 'Risk management'],
       summary: 'Quy định mỗi lệnh được mất tối đa bao nhiêu, và lời bao nhiêu so với mức mất đó.',
       identify: [
         '1R = số tiền bạn chấp nhận mất nếu chạm cắt lỗ.',

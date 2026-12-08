@@ -34,6 +34,8 @@ export interface Concept {
   id: string;
   name: string;
   short?: string;
+  /** Các tên được chấp nhận khi gõ tên bài trong bài tập; tên đầu tiên dùng làm gợi ý và hiện trước trong đáp án. */
+  quizAnswers: string[];
   summary: string;
   identify: string[];
   parts?: string[];

@@ -12,6 +12,7 @@ export const VOLUME_MODULE: CourseModule = {
       id: 'volume-basics',
       name: 'Volume là gì',
       short: 'Volume / Tick volume',
+      quizAnswers: ['Volume', 'Volume là gì', 'Tick volume', 'Khối lượng'],
       summary: 'Volume là số lượng giao dịch khớp trong một cây nến. Nến cho biết giá đi đâu, volume cho biết bao nhiêu người tham gia vào cú đi đó.',
       identify: [
         'Khung volume nằm dưới biểu đồ giá, mỗi cột ứng với một cây nến; cột xanh là nến tăng, cột đỏ là nến giảm.',
@@ -49,6 +50,7 @@ export const VOLUME_MODULE: CourseModule = {
       id: 'volume-effort-result',
       name: 'Nỗ lực và kết quả',
       short: 'Effort vs Result (VSA)',
+      quizAnswers: ['Nỗ lực và kết quả', 'Effort vs Result', 'Effort vs Result (VSA)'],
       summary: 'Volume là nỗ lực, độ dài thân nến là kết quả. Hai thứ khớp nhau thì cú đi khoẻ; nỗ lực lớn mà kết quả nhỏ là có lực đối nghịch đang chặn.',
       identify: [
         'Hài hoà: nến thân dài + volume lớn, hoặc nến thân ngắn + volume nhỏ.',
@@ -86,6 +88,7 @@ export const VOLUME_MODULE: CourseModule = {
       id: 'volume-breakout',
       name: 'Phá vỡ có volume xác nhận',
       short: 'Breakout volume',
+      quizAnswers: ['Phá vỡ có volume xác nhận', 'Breakout volume'],
       summary: 'Cú phá vỡ thật thường đi kèm volume lớn; cú phá với volume yếu dễ là phá giả và giá quay lại vùng.',
       identify: [
         'Phá thật: nến đóng cửa ngoài vùng, thân dài, volume vượt rõ MA (thường ≥ 1,5 lần).',
@@ -125,6 +128,7 @@ export const VOLUME_MODULE: CourseModule = {
       id: 'volume-pullback',
       name: 'Hồi về với volume cạn',
       short: 'Low-volume pullback',
+      quizAnswers: ['Hồi về với volume cạn', 'Low-volume pullback'],
       summary: 'Trong xu hướng khoẻ, nhịp đẩy có volume lớn còn nhịp hồi có volume nhỏ dần. Hồi mà volume tăng mạnh là dấu hiệu xu hướng đang yếu.',
       identify: [
         'Xu hướng tăng khoẻ: nến tăng volume lớn, nến hồi giảm volume nhỏ, thân ngắn.',
@@ -163,6 +167,7 @@ export const VOLUME_MODULE: CourseModule = {
       id: 'volume-climax',
       name: 'Climax volume',
       short: 'Selling / Buying climax',
+      quizAnswers: ['Climax volume', 'Climax'],
       summary: 'Sau một nhịp dài, một nến biên độ rất lớn với volume cao nhất nhiều tuần là dấu hiệu phe đang thắng xả hết — thường là điểm kết thúc xu hướng.',
       identify: [
         'Xuất hiện sau xu hướng kéo dài, không phải giữa vùng đi ngang.',
@@ -204,6 +209,7 @@ export const VOLUME_MODULE: CourseModule = {
       id: 'volume-absorption',
       name: 'Hấp thụ',
       short: 'Absorption / Stopping volume',
+      quizAnswers: ['Hấp thụ', 'Absorption', 'Stopping volume'],
       summary: 'Giá đâm vào một vùng với volume lớn nhiều nến liền nhưng không đi tiếp được: lệnh của một phe đang bị phe kia "hấp thụ" hết.',
       identify: [
         '2–4 nến liên tiếp volume cao tại cùng một vùng giá.',
@@ -242,6 +248,7 @@ export const VOLUME_MODULE: CourseModule = {
       id: 'volume-no-demand',
       name: 'No demand / No supply',
       short: 'VSA test bar',
+      quizAnswers: ['No demand', 'No supply', 'No demand / No supply', 'VSA test bar'],
       summary: 'Nến thân hẹp có volume thấp nhất trong 2–3 nến gần nhất: không ai muốn đẩy giá theo hướng đó. Đây là tín hiệu nhỏ nhưng chính xác khi đặt đúng vị trí.',
       identify: [
         'No demand: nến tăng thân hẹp, volume thấp hơn 2 nến trước, xuất hiện trong xu hướng giảm hoặc tại kháng cự.',
@@ -279,6 +286,7 @@ export const VOLUME_MODULE: CourseModule = {
       id: 'volume-divergence',
       name: 'Phân kỳ volume',
       short: 'Volume divergence',
+      quizAnswers: ['Phân kỳ volume', 'Volume divergence'],
       summary: 'Giá lập đỉnh (đáy) mới nhưng volume của mỗi nhịp đẩy giảm dần: xu hướng đang mất lực dù giá vẫn đi tiếp.',
       identify: [
         'Ba nhịp tăng liên tiếp tạo đỉnh cao hơn, volume của nhịp sau thấp hơn nhịp trước.',
@@ -318,6 +326,7 @@ export const VOLUME_MODULE: CourseModule = {
       id: 'volume-sweep',
       name: 'Volume tại cú quét thanh khoản',
       short: 'Sweep volume',
+      quizAnswers: ['Volume tại cú quét thanh khoản', 'Sweep volume'],
       summary: 'Cú quét đỉnh/đáy thật thường có volume tăng vọt (lệnh dừng lỗ bị kích hoạt) rồi giá đảo chiều ngay; nếu volume tiếp tục lớn bên ngoài vùng thì đó là phá thật.',
       identify: [
         'Nến chọc qua đỉnh/đáy cũ, volume vượt MA, nhưng đóng cửa lại bên trong vùng với râu dài.',
@@ -354,6 +363,7 @@ export const VOLUME_MODULE: CourseModule = {
       id: 'volume-candle-patterns',
       name: 'Mô hình nến + volume',
       short: 'Pin bar / Engulfing + volume',
+      quizAnswers: ['Mô hình nến + volume', 'Pin bar / Engulfing + volume'],
       summary: 'Pin bar, nến nhấn chìm hay búa chỉ đáng tin khi volume xác nhận: nến tín hiệu volume lớn ở đúng vùng mạnh hơn nhiều so với cùng hình dạng nhưng volume yếu.',
       identify: [
         'Pin bar mạnh: râu dài tại vùng, volume trên MA (lực từ chối thật).',
@@ -392,6 +402,7 @@ export const VOLUME_MODULE: CourseModule = {
       id: 'volume-session',
       name: 'Volume theo phiên và theo tin',
       short: 'Session volume',
+      quizAnswers: ['Volume theo phiên và theo tin', 'Volume theo phiên', 'Session volume'],
       summary: 'Volume có nhịp riêng trong ngày: thấp ở phiên Á, tăng ở London, cao nhất khi London và New York chồng nhau và lúc ra tin. Đọc volume phải đặt vào đúng bối cảnh đó.',
       identify: [
         'Phiên Á: volume thấp, giá đi ngang hẹp, tín hiệu volume ít ý nghĩa.',

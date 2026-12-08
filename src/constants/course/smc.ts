@@ -10,6 +10,7 @@ export const SMC_MODULE: CourseModule = {
       id: 'bos',
       name: 'BOS — Phá cấu trúc',
       short: 'Break of Structure',
+      quizAnswers: ['BOS', 'Phá cấu trúc', 'Break of Structure'],
       summary: 'Giá phá qua đỉnh (hoặc đáy) gần nhất theo CÙNG hướng xu hướng → xu hướng còn tiếp diễn.',
       identify: [
         'Xu hướng tăng: nến đóng cửa trên đỉnh gần nhất.',
@@ -37,6 +38,7 @@ export const SMC_MODULE: CourseModule = {
       id: 'choch',
       name: 'CHoCH — Đổi tính chất',
       short: 'Change of Character',
+      quizAnswers: ['CHoCH', 'Đổi tính chất', 'Change of Character'],
       summary: 'Lần đầu tiên giá phá cấu trúc NGƯỢC hướng xu hướng cũ → dấu hiệu sớm đảo chiều.',
       identify: [
         'Đang giảm (LH, LL), giá đóng cửa trên đỉnh thấp hơn gần nhất (LH) → CHoCH tăng.',
@@ -64,6 +66,7 @@ export const SMC_MODULE: CourseModule = {
       id: 'supply-demand',
       name: 'Cung & Cầu',
       short: 'Supply / Demand zone',
+      quizAnswers: ['Cung & Cầu', 'Cung cầu', 'Supply / Demand zone', 'Supply & Demand'],
       summary: 'Vùng giá nơi giá từng đi ngang ít nến rồi chạy rất mạnh — có nhiều lệnh chờ chưa khớp.',
       identify: [
         'Vùng cầu (mua): giảm → đi ngang vài nến (base) → tăng mạnh.',
@@ -85,6 +88,7 @@ export const SMC_MODULE: CourseModule = {
       id: 'order-block',
       name: 'OB — Order Block',
       short: 'Khối lệnh',
+      quizAnswers: ['OB', 'Order Block', 'Khối lệnh'],
       summary: 'Cây nến ngược màu CUỐI CÙNG trước một cú chạy mạnh phá cấu trúc. Giá hay quay lại đây.',
       identify: [
         'OB tăng: nến đỏ cuối cùng trước cú tăng mạnh.',
@@ -118,6 +122,7 @@ export const SMC_MODULE: CourseModule = {
       id: 'fvg',
       name: 'FVG — Khoảng trống giá',
       short: 'Fair Value Gap / Imbalance',
+      quizAnswers: ['FVG', 'Khoảng trống giá', 'Fair Value Gap', 'Imbalance'],
       summary: 'Ba cây nến liền nhau mà râu nến 1 và râu nến 3 không chạm nhau → để lại một "lỗ hổng". Giá hay quay lại lấp.',
       identify: [
         'FVG tăng: đáy nến 3 cao hơn đỉnh nến 1 (nến 2 là nến tăng rất dài).',
@@ -149,6 +154,7 @@ export const SMC_MODULE: CourseModule = {
       id: 'breaker-block',
       name: 'BB — Breaker Block',
       short: 'Khối phá vỡ',
+      quizAnswers: ['BB', 'Breaker Block', 'Breaker', 'Khối phá vỡ'],
       summary: 'Một OB bị giá phá xuyên qua (thất bại), sau đó đổi vai: OB giảm hỏng thành vùng hỗ trợ (và ngược lại).',
       identify: [
         'Breaker tăng: có đỉnh với nến xanh cuối cùng trước khi giảm → giá quét đáy cũ → giá tăng mạnh phá lên trên nến xanh đó.',
@@ -173,6 +179,7 @@ export const SMC_MODULE: CourseModule = {
       id: 'mitigation-block',
       name: 'Mitigation Block',
       short: 'Khối giảm thiểu',
+      quizAnswers: ['Mitigation Block', 'Khối giảm thiểu'],
       summary: 'Giống Breaker nhưng KHÔNG có cú quét đáy/đỉnh — giá chỉ tạo đáy cao hơn rồi phá lên.',
       identify: [
         'Nến xanh cuối cùng trước một nhịp giảm.',
@@ -197,6 +204,7 @@ export const SMC_MODULE: CourseModule = {
       id: 'premium-discount',
       name: 'Premium & Discount',
       short: 'Vùng đắt & vùng rẻ',
+      quizAnswers: ['Premium & Discount', 'Premium và Discount', 'Vùng đắt & vùng rẻ'],
       summary: 'Chia đôi một con sóng: nửa trên là vùng "đắt" (nên bán), nửa dưới là vùng "rẻ" (nên mua).',
       identify: [
         'Kéo Fibonacci từ đáy đến đỉnh của con sóng gần nhất.',
@@ -222,6 +230,7 @@ export const SMC_MODULE: CourseModule = {
       id: 'inducement',
       name: 'IDM — Mồi nhử',
       short: 'Inducement',
+      quizAnswers: ['IDM', 'Inducement', 'Mồi nhử'],
       summary: 'Một đáy/đỉnh nhỏ "dễ thấy" nằm trước vùng OB thật. Giá quét nó trước để bẫy người vào sớm.',
       identify: [
         'Trong xu hướng tăng: đáy nhỏ đầu tiên của nhịp hồi, nằm trên OB thật.',

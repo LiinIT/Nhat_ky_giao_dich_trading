@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { COURSE_MODULES } from '../constants/course';
-import { buildLessonQuiz, isOrderCorrect, isTypedAnswerCorrect, lessonNameTokens, maskLessonName, maskedLessonDiagram, shuffledOrder, splitIntoPieces } from './courseQuiz';
+import { translateCourseData } from '../i18n/localizeCourse';
+import { COURSE_EN } from '../i18n/locales/en/course';
+import { allowedTypos, buildLessonQuiz, editDistance, isOrderCorrect, isTypedAnswerCorrect, maskLessonName, maskedLessonDiagram, normalizeAnswer, shuffledOrder, splitIntoPieces } from './courseQuiz';
 
 const prompts = { typeLesson: (summary: string) => `Q1 ${summary}`, orderSign: (name: string) => `Q2 ${name}`, orderUse: (name: string) => `Q3 ${name}` };
 const concepts = COURSE_MODULES.flatMap((module) => module.concepts);
@@ -13,9 +15,8 @@ describe('buildLessonQuiz', () => {
       const [typeQuestion, signQuestion, useQuestion] = quiz;
       if (typeQuestion.kind !== 'type' || signQuestion.kind !== 'order' || useQuestion.kind !== 'order') throw new Error('kind');
       expect(isTypedAnswerCorrect(concept.name, typeQuestion.answers), concept.id).toBe(true);
-      const hinted = typeQuestion.answers.find((answer) => answer.charAt(0) === typeQuestion.hint.firstLetter && answer.replace(/\s+/g, '').length === typeQuestion.hint.length);
-      expect(typeQuestion.answers[0], `${concept.id} shown answer`).toBe(hinted);
-      expect(hinted, `${concept.id} hint`).toBeDefined();
+      expect(typeQuestion.hint.firstLetter, `${concept.id} hint`).toBe(concept.quizAnswers[0].charAt(0));
+      expect(typeQuestion.hint.length, `${concept.id} hint`).toBe(normalizeAnswer(concept.quizAnswers[0]).length);
       expect(concept.identify).toContain(signQuestion.pieces.join(' '));
       expect(concept.use).toContain(useQuestion.pieces.join(' '));
       for (const question of [signQuestion, useQuestion]) {
@@ -37,7 +38,7 @@ describe('buildLessonQuiz', () => {
       const diagram = maskedLessonDiagram(concept);
       expect(diagram, concept.id).toBeDefined();
       const text = [...(diagram?.annotations.map((annotation) => annotation.label) ?? []), diagram?.caption ?? ''].join(' | ').toLowerCase();
-      for (const token of lessonNameTokens(concept)) expect(text.includes(token.toLowerCase()), `${concept.id}: ${token}`).toBe(false);
+      for (const answer of concept.quizAnswers) expect(text.includes(answer.toLowerCase()), `${concept.id}: ${answer}`).toBe(false);
     }
   });
 
@@ -45,6 +46,22 @@ describe('buildLessonQuiz', () => {
     for (const concept of concepts) {
       const masked = maskLessonName(concept.summary, concept);
       expect(masked.split('___').length - 1, concept.id).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it.each([
+    ['vi', concepts],
+    ['en', translateCourseData(concepts, COURSE_EN)],
+  ])('maps every typed answer, typos included, to exactly one lesson (%s)', (_, lessons) => {
+    const entries = lessons.flatMap((concept) => concept.quizAnswers.map((answer) => ({ id: concept.id, answer, key: normalizeAnswer(answer) })));
+    for (const entry of entries) expect(entry.key.length, `${entry.id}: ${entry.answer}`).toBeGreaterThan(0);
+    for (const [index, first] of entries.entries()) {
+      for (const second of entries.slice(index + 1)) {
+        if (first.id === second.id) continue;
+        const distance = editDistance(first.key, second.key);
+        const isConfusable = distance <= Math.max(allowedTypos(first.key), allowedTypos(second.key));
+        expect(isConfusable, `${first.answer} (${first.id}) ~ ${second.answer} (${second.id})`).toBe(false);
+      }
     }
   });
 
@@ -71,6 +88,10 @@ describe('answer checks', () => {
     expect(isTypedAnswerCorrect('Order-Block', answers)).toBe(true);
     expect(isTypedAnswerCorrect('ınducement', ['Inducement'])).toBe(true);
     expect(isTypedAnswerCorrect('Pinbar', ['Nến rút râu', 'Pin bar'])).toBe(true);
+    expect(isTypedAnswerCorrect('engufing', ['Nến nhấn chìm', 'Engulfing'])).toBe(true);
+    expect(isTypedAnswerCorrect('kil zone', ['Kill Zone'])).toBe(true);
+    expect(isTypedAnswerCorrect('BOS', ['CHoCH'])).toBe(false);
+    expect(isTypedAnswerCorrect('Pha E', ['Pha B'])).toBe(false);
   });
 
   it('splits sentences into at most 7 pieces without losing words', () => {

@@ -131,7 +131,7 @@ export const guide = {
   quizOrderSign: 'Ghép các cụm từ thành một dấu hiệu nhận diện của “{{name}}”',
   quizOrderUse: 'Ghép các cụm từ thành một cách sử dụng đúng của “{{name}}”',
   quizTypePlaceholder: 'Gõ câu trả lời…',
-  quizHint: 'Gợi ý: bắt đầu bằng “{{letter}}”, {{count}} chữ cái (không tính dấu cách)',
+  quizHint: 'Gợi ý: bắt đầu bằng “{{letter}}”, {{count}} chữ cái và số (không tính dấu cách, ký hiệu)',
   quizTapToBuild: 'Chạm vào các cụm từ bên dưới để ghép câu',
   quizCorrect: 'Chính xác!',
   quizIncorrect: 'Chưa đúng. Đáp án: {{answer}}',

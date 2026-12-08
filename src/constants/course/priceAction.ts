@@ -10,6 +10,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       id: 'pin-bar',
       name: 'Pin bar',
       short: 'Nến rút râu',
+      quizAnswers: ['Pin bar', 'Nến rút râu'],
       summary: 'Nến có râu rất dài một bên và thân nhỏ — giá bị từ chối mạnh.',
       identify: [
         'Râu dài ít nhất gấp 2 lần thân.',
@@ -38,6 +39,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       id: 'engulfing',
       name: 'Nến nhấn chìm',
       short: 'Engulfing',
+      quizAnswers: ['Nến nhấn chìm', 'Engulfing', 'Nhấn chìm'],
       summary: 'Thân nến sau "nuốt trọn" thân nến trước, ngược màu.',
       identify: [
         'Nhấn chìm tăng: nến xanh có thân bao trùm thân nến đỏ trước đó.',
@@ -61,6 +63,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       id: 'inside-bar',
       name: 'Inside bar',
       short: 'Nến nằm trong',
+      quizAnswers: ['Inside bar', 'Nến nằm trong'],
       summary: 'Nến nhỏ nằm gọn trong nến lớn trước nó (nến mẹ) — giá đang "nghỉ" trước khi chạy.',
       identify: ['Đỉnh và đáy của nến sau đều nằm trong đỉnh và đáy của nến mẹ.'],
       use: [
@@ -84,6 +87,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       id: 'breakout-retest',
       name: 'Phá vỡ & Kiểm định lại',
       short: 'Breakout & Retest',
+      quizAnswers: ['Phá vỡ & Kiểm định lại', 'Phá vỡ và kiểm định lại', 'Breakout & Retest', 'Retest'],
       summary: 'Giá phá qua một mức quan trọng, quay lại chạm mức đó rồi đi tiếp.',
       identify: [
         'Nến đóng cửa rõ ràng bên kia mức giá (không chỉ râu).',
@@ -109,6 +113,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       id: 'fake-breakout',
       name: 'Phá vỡ giả',
       short: 'Fake breakout',
+      quizAnswers: ['Phá vỡ giả', 'Fake breakout', 'Phá giả'],
       summary: 'Giá vượt qua mức quan trọng rồi quay ngược lại ngay — bẫy người đuổi theo.',
       identify: ['Râu vượt mức nhưng nến đóng cửa quay lại bên trong.', 'Nến sau đó chạy mạnh theo hướng ngược lại.'],
       use: ['Vào lệnh ngược hướng phá vỡ sau khi nến đóng cửa quay lại.', 'Cắt lỗ ngoài đầu râu.'],
@@ -129,6 +134,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       id: 'trendline',
       name: 'Đường xu hướng',
       short: 'Trendline',
+      quizAnswers: ['Đường xu hướng', 'Trendline'],
       summary: 'Đường thẳng nối các đáy (xu hướng tăng) hoặc các đỉnh (xu hướng giảm).',
       identify: ['Nối ít nhất 2 đáy, chạm lần 3 mới đáng tin.', 'Đường càng dốc càng dễ bị phá.'],
       use: ['Mua khi giá chạm lại trendline tăng có tín hiệu nến.', 'Trendline bị phá + retest → có thể đảo chiều.'],
@@ -146,6 +152,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       id: 'double-top',
       name: 'Hai đỉnh / Hai đáy',
       short: 'Double top / bottom',
+      quizAnswers: ['Hai đỉnh', 'Hai đáy', 'Hai đỉnh / Hai đáy', 'Double top', 'Double bottom', 'Double top / bottom'],
       summary: 'Giá thử một mức hai lần không qua được rồi quay đầu — mô hình đảo chiều.',
       identify: [
         'Hai đỉnh (hoặc hai đáy) gần bằng nhau.',
@@ -175,6 +182,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       id: 'head-shoulders',
       name: 'Vai – Đầu – Vai',
       short: 'Head & Shoulders',
+      quizAnswers: ['Vai – Đầu – Vai', 'Head & Shoulders', 'Head and Shoulders'],
       summary: 'Ba đỉnh, đỉnh giữa cao nhất — báo hiệu xu hướng tăng sắp kết thúc.',
       identify: ['Vai trái, đầu (cao nhất), vai phải (thấp hơn đầu).', 'Đường cổ nối hai đáy giữa các đỉnh.'],
       use: ['Bán khi giá đóng cửa dưới đường cổ.', 'Cắt lỗ trên vai phải. Mục tiêu: khoảng cách đầu → đường cổ.'],
@@ -197,6 +205,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       id: 'flag',
       name: 'Mô hình cờ',
       short: 'Flag',
+      quizAnswers: ['Mô hình cờ', 'Flag'],
       summary: 'Một cú chạy mạnh (cán cờ), nghỉ ngơi đi ngang/hồi nhẹ (lá cờ), rồi chạy tiếp cùng hướng.',
       identify: ['Cán cờ: vài nến dài cùng màu.', 'Lá cờ: nhiều nến nhỏ đi ngược nhẹ, gọn trong một kênh.'],
       use: ['Vào lệnh khi giá phá ra khỏi lá cờ theo hướng cán cờ.', 'Cắt lỗ dưới đáy lá cờ. Mục tiêu ≈ chiều dài cán cờ.'],

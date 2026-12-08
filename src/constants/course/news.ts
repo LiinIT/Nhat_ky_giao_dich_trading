@@ -21,6 +21,7 @@ export const NEWS_MODULE: CourseModule = {
       id: 'news-calendar',
       name: 'Đọc lịch kinh tế',
       short: 'Economic calendar',
+      quizAnswers: ['Lịch kinh tế', 'Đọc lịch kinh tế', 'Economic calendar'],
       summary: 'Thời gian biểu các tin có thể làm giá chạy mạnh. Mỗi dòng cho biết: mấy giờ ra, tin của đồng tiền nào, mạnh hay yếu, và con số thị trường đang chờ.',
       identify: [
         'Giờ: lúc tin ra. Tin Mỹ thường 8:30 sáng New York = 19:30 giờ VN (mùa hè Mỹ) hoặc 20:30 (mùa đông).',
@@ -109,6 +110,7 @@ export const NEWS_MODULE: CourseModule = {
       id: 'news-surprise',
       name: 'Kỳ vọng và thực tế',
       short: 'Surprise',
+      quizAnswers: ['Kỳ vọng và thực tế', 'Surprise'],
       summary: 'Giá phản ứng với độ lệch giữa Actual và Forecast, không phải với việc số liệu "tốt" hay "xấu".',
       identify: [
         'Actual lệch xa Forecast → phản ứng mạnh.',
@@ -142,6 +144,7 @@ export const NEWS_MODULE: CourseModule = {
       id: 'news-scenarios',
       name: 'Kịch bản Actual so với Forecast',
       short: 'Kịch bản tin',
+      quizAnswers: ['Kịch bản tin', 'Kịch bản Actual so với Forecast'],
       summary: 'Trước mỗi tin đỏ, viết sẵn 3 kịch bản: Actual cao hơn, thấp hơn hay bằng Forecast — mỗi kịch bản là một hướng giá khác nhau.',
       identify: [
         'Actual > Forecast ở tin "kinh tế mạnh" (NFP, CPI, Retail Sales) → USD tăng, vàng giảm.',
@@ -209,6 +212,7 @@ export const NEWS_MODULE: CourseModule = {
       id: 'news-nfp',
       name: 'NFP và thị trường lao động',
       short: 'Non-Farm Payrolls',
+      quizAnswers: ['NFP', 'NFP và thị trường lao động', 'Non-Farm Payrolls'],
       summary: 'Báo cáo việc làm Mỹ, ra thứ Sáu đầu tháng lúc 8:30 New York, gồm số việc làm mới, tỷ lệ thất nghiệp và tiền lương.',
       identify: [
         'NFP cao hơn dự báo → lao động mạnh → Fed khó cắt lãi → USD tăng, vàng giảm.',
@@ -244,6 +248,7 @@ export const NEWS_MODULE: CourseModule = {
       id: 'news-cpi',
       name: 'CPI và lạm phát',
       short: 'CPI / PCE',
+      quizAnswers: ['CPI', 'CPI và lạm phát', 'CPI / PCE', 'PCE'],
       summary: 'Chỉ số giá tiêu dùng (CPI) và PCE đo lạm phát; lạm phát cao hơn dự báo kéo kỳ vọng lãi suất lên.',
       identify: [
         'Thị trường nhìn Core CPI (bỏ thực phẩm, năng lượng) nhiều hơn CPI tổng.',
@@ -277,6 +282,7 @@ export const NEWS_MODULE: CourseModule = {
       id: 'news-fomc',
       name: 'FOMC và lãi suất',
       short: 'FOMC',
+      quizAnswers: ['FOMC', 'FOMC và lãi suất'],
       summary: 'Quyết định lãi suất của Fed lúc 14:00 New York (1:00 hoặc 2:00 sáng giờ VN), họp báo 30 phút sau.',
       identify: [
         'Quyết định lãi suất thường đã được dự báo trước; bất ngờ nằm ở thông cáo, dot plot và họp báo.',
@@ -310,6 +316,7 @@ export const NEWS_MODULE: CourseModule = {
       id: 'news-tier2',
       name: 'Tin hạng 2',
       short: 'GDP, PMI, Retail Sales, Claims',
+      quizAnswers: ['Tin hạng 2', 'Tin hạng hai'],
       summary: 'GDP, PMI/ISM, doanh số bán lẻ và đơn trợ cấp thất nghiệp: thường ít mạnh hơn NFP/CPI nhưng có thể đổi hướng ngày giao dịch.',
       identify: [
         'Initial Jobless Claims: thứ Năm hằng tuần, 8:30 New York; số tăng = lao động yếu đi.',
@@ -343,6 +350,7 @@ export const NEWS_MODULE: CourseModule = {
       id: 'news-asset-reaction',
       name: 'Phản ứng theo tài sản',
       short: 'USD, vàng, chỉ số, JPY',
+      quizAnswers: ['Phản ứng theo tài sản'],
       summary: 'Cùng một tin, mỗi tài sản phản ứng khác nhau; chìa khoá là lợi suất trái phiếu Mỹ và chỉ số USD (DXY).',
       identify: [
         'USD mạnh lên (DXY tăng) → EURUSD, GBPUSD, vàng thường giảm.',
@@ -375,6 +383,7 @@ export const NEWS_MODULE: CourseModule = {
       id: 'news-candle-structure',
       name: 'Cấu trúc nến khi ra tin',
       short: 'Spike → hồi → hướng thật',
+      quizAnswers: ['Cấu trúc nến khi ra tin', 'Cấu trúc nến tin'],
       summary: 'Nến tin thường đi qua 3 nhịp: cú giật (spike) quét thanh khoản, nhịp hồi, rồi hướng thật khi thị trường đã tiêu hoá số liệu.',
       identify: [
         'Spike: nến rất dài trong 1–5 phút đầu, hay quét đỉnh/đáy gần nhất.',
@@ -409,6 +418,7 @@ export const NEWS_MODULE: CourseModule = {
       id: 'news-playbook',
       name: 'Ba cách xử lý tin',
       short: 'News playbook',
+      quizAnswers: ['Ba cách xử lý tin', '3 cách xử lý tin', 'News playbook'],
       summary: 'Có ba lựa chọn khi có tin đỏ: đứng ngoài, vào sau tin, hoặc vào trước/đúng lúc tin (straddle). Với trader nhỏ lẻ, hai cách đầu an toàn hơn nhiều.',
       identify: [
         'Đứng ngoài: không mở lệnh từ 30 phút trước đến 15–30 phút sau tin.',
@@ -442,6 +452,7 @@ export const NEWS_MODULE: CourseModule = {
       id: 'news-risk',
       name: 'Quản trị rủi ro quanh tin',
       short: 'Spread & slippage',
+      quizAnswers: ['Quản trị rủi ro quanh tin', 'Spread & slippage', 'Trượt giá', 'Slippage'],
       summary: 'Khi ra tin, spread giãn rộng và lệnh có thể khớp xa giá đặt (trượt giá); rủi ro thật lớn hơn khoảng cắt lỗ trên chart.',
       identify: [
         'Spread vàng có thể từ 0,2 lên 1–3 giá trong vài giây quanh tin đỏ.',
@@ -475,6 +486,7 @@ export const NEWS_MODULE: CourseModule = {
       id: 'news-risk-sentiment',
       name: 'Risk-on / risk-off và tin bất ngờ',
       short: 'Risk sentiment & headlines',
+      quizAnswers: ['Risk-on / risk-off', 'Risk-on / risk-off và tin bất ngờ', 'Risk sentiment', 'Tin bất ngờ'],
       summary: 'Ngoài lịch kinh tế, tin địa chính trị, phát biểu bất ngờ hay khủng hoảng làm dòng tiền chuyển giữa tài sản rủi ro và tài sản trú ẩn.',
       identify: [
         'Risk-on: cổ phiếu, AUD, crypto tăng; vàng, JPY, CHF yếu đi.',
@@ -508,6 +520,7 @@ export const NEWS_MODULE: CourseModule = {
       id: 'news-weekend-gap',
       name: 'Gap cuối tuần và tin ngoài giờ',
       short: 'Weekend gap',
+      quizAnswers: ['Gap cuối tuần', 'Gap cuối tuần và tin ngoài giờ', 'Weekend gap'],
       summary: 'Tin ra khi thị trường đóng cửa (cuối tuần, ngày lễ) khiến giá mở cửa phiên mới nhảy cóc, bỏ qua mức cắt lỗ.',
       identify: [
         'Khoảng trống giữa giá đóng cửa thứ Sáu và giá mở cửa đầu tuần (sáng thứ Hai giờ VN).',

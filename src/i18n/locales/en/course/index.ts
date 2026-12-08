@@ -13,6 +13,7 @@ import { comboExamplesEn } from './comboExamples';
 import { combosEn } from './combos';
 import { glossaryEn } from './glossary';
 import { comboDistinctionsEn } from './comboDistinctions';
+import { quizAnswersEn } from './quizAnswers';
 
 export const COURSE_EN: Record<string, string> = {
   ...basicsEn,
@@ -30,4 +31,5 @@ export const COURSE_EN: Record<string, string> = {
   ...comboDistinctionsEn,
   ...newsEn,
   ...volumeEn,
+  ...quizAnswersEn,
 };

@@ -13,6 +13,7 @@ export const JOURNALING_MODULE: CourseModule = {
       id: 'journal-why',
       name: 'Vì sao phải ghi nhật ký',
       short: 'Trading journal',
+      quizAnswers: ['Ghi nhật ký', 'Vì sao phải ghi nhật ký', 'Nhật ký giao dịch', 'Trading journal'],
       summary: 'Không ghi lại thì bạn chỉ nhớ lệnh thắng đẹp và quên lệnh thua ngớ ngẩn. Nhật ký biến cảm giác thành con số.',
       identify: [
         'Không trả lời được câu hỏi: setup nào của mình lời nhất?',
@@ -41,6 +42,7 @@ export const JOURNALING_MODULE: CourseModule = {
       id: 'journal-fields',
       name: 'Ghi gì cho mỗi lệnh',
       short: 'Trade log',
+      quizAnswers: ['Ghi gì cho mỗi lệnh', 'Trade log'],
       summary: 'Một lệnh trong nhật ký cần đủ: kế hoạch (vào, cắt lỗ, chốt lời), lý do vào lệnh, kết quả theo R và cảm xúc lúc vào.',
       identify: [
         'Trước lệnh: tài sản, khung thời gian, xu hướng khung lớn và khung nhỏ, các yếu tố vào lệnh.',
@@ -78,6 +80,7 @@ export const JOURNALING_MODULE: CourseModule = {
       id: 'journal-review',
       name: 'Review tuần',
       short: 'Weekly review',
+      quizAnswers: ['Review tuần', 'Weekly review'],
       summary: 'Mỗi cuối tuần dành 30 phút đọc lại nhật ký: tổng R, tỉ lệ thắng, setup tốt nhất và lỗi lặp lại nhiều nhất.',
       identify: [
         'Tổng R trong tuần và trong tháng.',
@@ -108,6 +111,7 @@ export const JOURNALING_MODULE: CourseModule = {
       id: 'journal-mistakes',
       name: 'Gắn nhãn lỗi và sửa từng lỗi',
       short: 'Mistake tracking',
+      quizAnswers: ['Gắn nhãn lỗi', 'Gắn nhãn lỗi và sửa từng lỗi', 'Mistake tracking'],
       summary: 'Đặt tên cho từng lỗi (FOMO, không cắt lỗ, gỡ lỗ, vào ngoài giờ…), đếm xem lỗi nào tốn nhiều R nhất, rồi sửa từng lỗi một.',
       identify: [
         'Lệnh không theo setup chuẩn.',
