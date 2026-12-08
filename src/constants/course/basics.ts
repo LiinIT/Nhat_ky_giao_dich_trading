@@ -6,6 +6,15 @@ const SWEEP_WICK = 0.6;
 const SWEEP_BEFORE: CandleStep[] = [1996, { c: 1991, l: 1990 }, 1995, 1998, 1994, { c: 1991, l: 1990 }];
 const SWEEP_CANDLE: CandleStep = { o: 1991, c: 1993, h: 1993.6, l: 1985 };
 const RISK_WICK = 0.6;
+const WEEK_WICK = 0.8;
+/** Một tuần vàng trên H4 (6 nến/ngày): T2 đi ngang, T3 quét đáy, T4–T5 chạy lên đỉnh tuần trước, T6 NFP. */
+const WEEK_H4: CandleStep[] = [
+  2002, 1998, { c: 2003, h: 2005 }, { c: 1996, l: 1995 }, 2001, 1999,
+  1994, { c: 1990, l: 1988 }, 1996, 1999, 2003, 2005,
+  2009, 2007, 2012, 2015, 2013, 2018,
+  2021, 2019, 2024, 2027, { c: 2029, h: 2031 }, 2026,
+  2027, 2028, 2025, { c: 2024, h: 2029, l: 2018 }, 2025, 2024,
+];
 const RISK_SETUP: CandleStep[] = [2009, 2011, 2007, 2004, 2006, 2002, { c: 2000, l: 1998.5 }];
 const RISK_ENTRY = 6;
 
@@ -296,6 +305,75 @@ export const BASICS_MODULE: CourseModule = {
       ],
       mistakes: ['Vào lệnh theo tín hiệu khung nhỏ ngược hướng khung lớn.', 'Nhảy qua lại quá nhiều khung → mỗi khung một ý, không dám vào lệnh.', 'Dùng khung nhỏ quá (M1) khi mới học — nhiễu rất nhiều.'],
       journalFactor: 'Cùng xu hướng khung lớn',
+    },
+    {
+      id: 'weekly-profile',
+      name: 'Giao dịch theo tuần',
+      short: 'Weekly profile',
+      summary: 'Mỗi tuần là một cây nến W1. Biết cây nến tuần thường hình thành ra sao giúp bạn chọn ngày nên giao dịch mạnh tay và ngày nên đứng ngoài.',
+      identify: [
+        'Thứ Hai: thị trường dò đường, biên độ hẹp; đỉnh/đáy thứ Hai hay bị quét trong tuần.',
+        'Thứ Ba – thứ Tư: hay tạo đỉnh hoặc đáy của cả tuần bằng một cú quét ngược hướng, rồi chạy theo hướng chính.',
+        'Thứ Năm: chạy tiếp theo hướng tuần, hoặc đảo chiều nếu giá đã chạm mục tiêu tuần (đỉnh/đáy tuần trước).',
+        'Thứ Sáu: nhiều người chốt lời trước cuối tuần; thứ Sáu đầu tháng có NFP (tin việc làm Mỹ) nên biến động rất mạnh.',
+      ],
+      parts: [
+        'Giá mở cửa tuần: mốc chia tuần thành nửa trên và nửa dưới.',
+        'Đỉnh / đáy tuần trước: thanh khoản tuần này hay nhắm tới.',
+        'Nến W1 tuần trước: thân dài theo hướng nào thì tuần này ưu tiên hướng đó.',
+        'Lịch tin trong tuần: ngày có tin đỏ như CPI (lạm phát), FOMC (lãi suất Fed), NFP là ngày biến động mạnh.',
+      ],
+      use: [
+        'Chủ nhật / sáng thứ Hai: xem nến W1 và D1 để chọn hướng của tuần; đánh dấu giá mở cửa tuần, đỉnh/đáy tuần trước và các tin đỏ.',
+        'Thứ Hai: chủ yếu quan sát, đánh dấu đỉnh/đáy thứ Hai; hạn chế vào lệnh lớn.',
+        'Thứ Ba – thứ Năm: ngày chính để giao dịch theo hướng tuần. Tuần tăng thì ưu tiên mua khi giá ở dưới giá mở cửa tuần (tuần giảm thì ngược lại).',
+        'Thứ Sáu: chốt bớt, không mở lệnh mới sau phiên Mỹ; tuần có NFP thì đứng ngoài trước giờ tin.',
+        'Cuối tuần: ghi lại vào Nhật ký hướng tuần đúng hay sai, ngày nào thắng, ngày nào thua.',
+      ],
+      why: 'Tổ chức lớn lên kế hoạch theo tuần và theo lịch tin. Đỉnh hoặc đáy của tuần thường hình thành sớm, khi giá quét thanh khoản ngược hướng trước khi chạy thật. Nắm nhịp này giúp bạn tránh mua đỉnh, bán đáy giữa tuần.',
+      origin: 'Đầu tuần thanh khoản còn mỏng và tin quan trọng thường dồn vào giữa – cuối tuần. Thị trường dò đường trước, chọn hướng khi có số liệu, rồi thứ Sáu nhiều người chốt lời để tránh rủi ro cuối tuần.',
+      example: 'Nến W1 vàng tuần trước tăng, đỉnh 2030 → tuần này ưu tiên MUA. Giá mở cửa tuần 2000. Thứ Hai đi ngang 1995–2005. Thứ Ba quét xuống 1988 (dưới đáy thứ Hai) rồi đóng lại trên 1995 → mua 1996, cắt lỗ 1985. Thứ Tư – thứ Năm chạy lên chạm 2030 (đỉnh tuần trước) → chốt lời. Thứ Sáu có NFP → không mở lệnh mới.',
+      mistakes: [
+        'Coi nhịp theo ngày là quy luật cứng. Đây chỉ là xu hướng thường gặp, luôn chờ tín hiệu trên chart.',
+        'Vào lệnh lớn sáng thứ Hai khi biên độ còn hẹp, dễ bị quét.',
+        'Mở lệnh mới chiều thứ Sáu rồi giữ qua cuối tuần.',
+      ],
+      journalFactor: 'Weekly open',
+      slides: [
+        {
+          title: 'Một tuần tăng (H4)',
+          candles: buildCandles(2000, WEEK_H4, WEEK_WICK),
+          annotations: [
+            { kind: 'divider', at: 0, label: 'T2' },
+            { kind: 'divider', at: 6, label: 'T3' },
+            { kind: 'divider', at: 12, label: 'T4' },
+            { kind: 'divider', at: 18, label: 'T5' },
+            { kind: 'divider', at: 24, label: 'T6' },
+            { kind: 'line', price: 2000, label: 'Mở cửa tuần 2000', tone: 'accent', dashed: true },
+            { kind: 'line', price: 2030, to: 21, label: '', tone: 'muted', dashed: true },
+            { kind: 'callout', at: 22, price: 2030, label: 'Đỉnh tuần trước 2030', tone: 'muted', side: 'left' },
+            { kind: 'mark', at: 7, price: 1988, label: 'Đáy tuần', tone: 'bull', below: true },
+            { kind: 'mark', at: 27, price: 2018, label: 'NFP', tone: 'muted', below: true },
+          ],
+          caption: 'Thứ Hai đi ngang quanh giá mở cửa tuần. Thứ Ba quét xuống 1988 tạo đáy tuần rồi bật lên. Thứ Tư – thứ Năm chạy tới đỉnh tuần trước 2030. Thứ Sáu NFP giật hai chiều rồi chững lại.',
+        },
+        {
+          title: 'Gộp lại: nến W1',
+          candles: [
+            { open: 1950, close: 1972, high: 1978, low: 1946 },
+            { open: 1972, close: 1966, high: 1980, low: 1958 },
+            { open: 1966, close: 2000, high: 2030, low: 1962 },
+            { open: 2000, close: 2024, high: 2031, low: 1988 },
+          ],
+          annotations: [
+            { kind: 'mark', at: 2, price: 2030, label: 'Đỉnh tuần trước', tone: 'muted' },
+            { kind: 'callout', at: 3, price: 2031, label: 'Đỉnh: thứ Năm', tone: 'bull', side: 'right' },
+            { kind: 'callout', at: 3, price: 2000, label: 'Mở 2000', tone: 'accent', side: 'right' },
+            { kind: 'callout', at: 3, price: 1988, label: 'Đáy: thứ Ba', tone: 'bull', side: 'right' },
+          ],
+          caption: 'Cả tuần đó chỉ là 1 nến W1 xanh có râu dưới: đáy tạo sớm (thứ Ba), đỉnh chạm mục tiêu tuần trước (thứ Năm). Tuần sau đọc nến này để chọn hướng.',
+        },
+      ],
     },
     {
       id: 'risk',
