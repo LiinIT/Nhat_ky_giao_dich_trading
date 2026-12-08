@@ -28,6 +28,17 @@ export function lessonStatuses(order: string[], { completedIds, passedQuizIds }:
   return statuses;
 }
 
+/** Bài đầu tiên của mỗi module luôn mở để học thử; các bài sau vẫn theo lộ trình. */
+export function withModuleStartsOpen(statuses: Map<string, LessonStatus>, modules: CourseModule[], completedIds: ReadonlySet<string>): Map<string, LessonStatus> {
+  const result = new Map(statuses);
+  for (const module of modules) {
+    const firstId = module.concepts[0]?.id;
+    if (!firstId || result.get(firstId) === 'done' || result.get(firstId) === 'open') continue;
+    result.set(firstId, completedIds.has(firstId) ? 'done' : 'open');
+  }
+  return result;
+}
+
 export function previousLessonId(order: string[], conceptId: string): string | null {
   const index = order.indexOf(conceptId);
   return index > 0 ? order[index - 1] : null;

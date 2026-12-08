@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { CourseModule } from '../types/course';
-import { lessonOrder, lessonStatuses, nextLessonId, previousLessonId, withFullPass, type LessonStatus } from '../utils/courseLock';
+import { lessonOrder, lessonStatuses, nextLessonId, previousLessonId, withFullPass, withModuleStartsOpen, type LessonStatus } from '../utils/courseLock';
 import { useCourseFullPass } from './useCourseFullPass';
 import { useCourseProgress } from './useCourseProgress';
 
@@ -10,7 +10,10 @@ export function useCoursePath(modules: CourseModule[]) {
   const fullPass = useCourseFullPass();
   const { completedIds, passedQuizIds } = progress;
   const order = useMemo(() => lessonOrder(modules), [modules]);
-  const statuses = useMemo(() => lessonStatuses(order, { completedIds, passedQuizIds }), [order, completedIds, passedQuizIds]);
+  const statuses = useMemo(
+    () => withModuleStartsOpen(lessonStatuses(order, { completedIds, passedQuizIds }), modules, completedIds),
+    [order, modules, completedIds, passedQuizIds],
+  );
 
   const unlockedIds = useMemo(() => (fullPass.hasFullPass ? new Set(order) : completedIds), [fullPass.hasFullPass, order, completedIds]);
 
