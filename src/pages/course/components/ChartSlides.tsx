@@ -4,7 +4,7 @@ import type { ChartSlide } from '../../../types/course';
 import { CandleDiagram } from './CandleDiagram';
 import { i18n } from '../../../i18n';
 
-export function ChartSlides({ slides }: { slides: ChartSlide[] }) {
+export function ChartSlides({ slides, wide = true }: { slides: ChartSlide[]; wide?: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const slide = slides[Math.min(activeIndex, slides.length - 1)];
   const hasMany = slides.length > 1;
@@ -38,13 +38,13 @@ export function ChartSlides({ slides }: { slides: ChartSlide[] }) {
             <span className="text-[11px] tabular-nums text-muted">
               {activeIndex + 1}/{slides.length}
             </span>
-            <button type="button" className="btn-ghost p-1.5" disabled={activeIndex === slides.length - 1} onClick={() => setActiveIndex(activeIndex + 1)} aria-label="Slide sau">
+            <button type="button" className="btn-ghost p-1.5" disabled={activeIndex === slides.length - 1} onClick={() => setActiveIndex(activeIndex + 1)} aria-label={i18n.t('guide.nextSlide')}>
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         )}
       </div>
-      <CandleDiagram diagram={slide} wide />
+      <CandleDiagram diagram={slide} wide={wide} />
     </div>
   );
 }

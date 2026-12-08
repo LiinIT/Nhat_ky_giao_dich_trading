@@ -1,6 +1,7 @@
 import { AlertTriangle, BookOpenCheck, Eye, Lightbulb, NotebookPen, Puzzle, Sprout, Target } from 'lucide-react';
 import type { Concept } from '../../../types/course';
 import { CandleDiagram } from './CandleDiagram';
+import { ChartSlides } from './ChartSlides';
 import { ConceptSection } from './ConceptSection';
 import { i18n } from '../../../i18n';
 import { displayValue } from '../../../i18n/valueLabels';
@@ -9,7 +10,7 @@ export function ConceptBody({ concept }: { concept: Concept }) {
   return (
     <div className="grid gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <div className="space-y-3">
-        {concept.diagram && <CandleDiagram diagram={concept.diagram} />}
+        {concept.slides ? <ChartSlides slides={concept.slides} wide={false} /> : concept.diagram && <CandleDiagram diagram={concept.diagram} />}
         <div className="rounded-2xl bg-accent/10 p-3 ring-1 ring-accent/25">
           <ConceptSection title={i18n.t('guide.example')} Icon={BookOpenCheck} text={concept.example} />
         </div>

@@ -14,7 +14,9 @@ export type Annotation =
   | { kind: 'mark'; at: number; price: number; label: string; tone: Tone; below?: boolean }
   | { kind: 'segment'; from: number; fromPrice: number; to: number; toPrice: number; label: string; tone: Tone }
   | { kind: 'divider'; at: number; label: string }
-  | { kind: 'volumeMark'; at: number; label: string; tone: Tone };
+  | { kind: 'volumeMark'; at: number; label: string; tone: Tone }
+  /** Gạch ngắn từ cây nến sang trái/phải kèm nhãn, dùng để chỉ từng phần của nến. */
+  | { kind: 'callout'; at: number; price: number; label: string; tone: Tone; side: 'left' | 'right' };
 
 export interface Diagram {
   candles: Candle[];
@@ -39,6 +41,8 @@ export interface Concept {
   example: string;
   mistakes?: string[];
   diagram?: Diagram;
+  /** Nhiều hình theo slide (vd từng khung thời gian); có slides thì hiển thị thay cho diagram. */
+  slides?: ChartSlide[];
   journalFactor?: string;
 }
 

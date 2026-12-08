@@ -9,6 +9,7 @@ const allConcepts = COURSE_MODULES.flatMap((module) => module.concepts);
 const allFactors = new Set(ENTRY_FACTOR_GROUPS.flatMap((group) => group.factors));
 const allDiagrams: { id: string; diagram: Diagram }[] = [
   ...allConcepts.flatMap((concept) => (concept.diagram ? [{ id: concept.id, diagram: concept.diagram }] : [])),
+  ...allConcepts.flatMap((concept) => (concept.slides ?? []).map((slide) => ({ id: `${concept.id} / ${slide.title}`, diagram: slide }))),
   ...COMBOS.flatMap((combo) => combo.slides.map((slide) => ({ id: `${combo.id} / ${slide.title}`, diagram: slide }))),
 ];
 const MIN_COMBO_CANDLES = 50;
@@ -16,7 +17,7 @@ const MAX_COMBO_CANDLES = 100;
 
 function annotationIndexes(diagram: Diagram): number[] {
   return diagram.annotations.flatMap((annotation) => {
-    if (annotation.kind === 'mark' || annotation.kind === 'divider' || annotation.kind === 'volumeMark') return [annotation.at];
+    if (annotation.kind === 'mark' || annotation.kind === 'divider' || annotation.kind === 'volumeMark' || annotation.kind === 'callout') return [annotation.at];
     if (annotation.kind === 'segment') return [annotation.from, annotation.to];
     return [annotation.from, annotation.to].filter((index): index is number => index !== undefined);
   });
@@ -60,7 +61,7 @@ describe('course content integrity', () => {
   });
 
   it('gives every concept and combo a diagram, and every concept common mistakes', () => {
-    const withoutDiagram = [...allConcepts.filter((concept) => !concept.diagram), ...COMBOS.filter((combo) => combo.slides.length === 0)].map((item) => item.id);
+    const withoutDiagram = [...allConcepts.filter((concept) => !concept.diagram && !concept.slides?.length), ...COMBOS.filter((combo) => combo.slides.length === 0)].map((item) => item.id);
     const withoutMistakes = allConcepts.filter((concept) => !concept.mistakes?.length).map((concept) => concept.id);
     expect(withoutDiagram).toEqual([]);
     expect(withoutMistakes).toEqual([]);

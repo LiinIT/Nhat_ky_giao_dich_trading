@@ -1,6 +1,8 @@
 import type { CourseModule } from '../../types/course';
 import { buildCandles } from '../../utils/candleBuilder';
 
+const TIMEFRAME_WICK = 1.5;
+
 export const BASICS_MODULE: CourseModule = {
   id: 'basics',
   title: 'Nền tảng',
@@ -23,18 +25,64 @@ export const BASICS_MODULE: CourseModule = {
         'Luôn đợi nến đóng cửa rồi mới kết luận.',
       ],
       why: 'Nến gói gọn trận "kéo co" giữa người mua và người bán vào một hình nhỏ, nhìn là biết bên nào mạnh hơn.',
-      origin: 'Thương nhân gạo Nhật Bản dùng từ thế kỷ 18 để ghi lại giá mỗi ngày.',
+      origin: 'Mỗi cây nến là bản tóm tắt một khoảng thời gian. Khi bắt đầu, giá ở mức mở cửa. Trong thời gian đó người mua đẩy giá lên, người bán ép giá xuống: mức xa nhất mỗi bên đẩy tới để lại hai đầu râu (cao nhất, thấp nhất). Hết giờ, giá dừng ở đâu thì đó là giá đóng cửa. Bên nào giữ được giá khi hết giờ thì nến mang màu bên đó: đóng trên mở là nến xanh (phe mua thắng), đóng dưới mở là nến đỏ (phe bán thắng). Cách vẽ này do thương nhân gạo Nhật Bản nghĩ ra từ thế kỷ 18.',
       example: 'Nến 1 giờ của vàng mở 2000, lên 2010, xuống 1995, đóng 2008 → nến xanh, râu dưới dài: người bán đẩy xuống 1995 nhưng người mua kéo lên lại.',
       mistakes: ['Kết luận khi nến chưa đóng cửa — râu dài có thể biến mất trong vài phút cuối.', 'Đọc một cây nến đơn lẻ mà không nhìn nó nằm ở đâu (gần hỗ trợ/kháng cự hay giữa vùng).'],
-      diagram: {
-        candles: buildCandles(50, [{ c: 60, h: 64, l: 46 }, { o: 61, c: 52, h: 66, l: 49 }]),
-        annotations: [
-          { kind: 'mark', at: 0, price: 64, label: 'Nến tăng', tone: 'bull' },
-          { kind: 'mark', at: 1, price: 66, label: 'Nến giảm', tone: 'bear' },
-          { kind: 'mark', at: 0, price: 46, label: 'Râu dưới', tone: 'muted', below: true },
-        ],
-        caption: 'Thân = mở → đóng. Râu = giá cao/thấp nhất.',
-      },
+      slides: [
+        {
+          title: 'Cấu tạo nến',
+          candles: [
+            { open: 50, close: 70, high: 80, low: 40 },
+            { open: 70, close: 50, high: 80, low: 40 },
+          ],
+          annotations: [
+            { kind: 'callout', at: 0, price: 80, label: 'Cao nhất (High)', tone: 'muted', side: 'left' },
+            { kind: 'callout', at: 0, price: 70, label: 'Đóng cửa (Close)', tone: 'bull', side: 'left' },
+            { kind: 'callout', at: 0, price: 50, label: 'Mở cửa (Open)', tone: 'bull', side: 'left' },
+            { kind: 'callout', at: 0, price: 40, label: 'Thấp nhất (Low)', tone: 'muted', side: 'left' },
+            { kind: 'callout', at: 1, price: 75, label: 'Râu trên', tone: 'muted', side: 'right' },
+            { kind: 'callout', at: 1, price: 70, label: 'Mở cửa', tone: 'bear', side: 'right' },
+            { kind: 'callout', at: 1, price: 60, label: 'Thân nến', tone: 'bear', side: 'right' },
+            { kind: 'callout', at: 1, price: 50, label: 'Đóng cửa', tone: 'bear', side: 'right' },
+            { kind: 'callout', at: 1, price: 45, label: 'Râu dưới', tone: 'muted', side: 'right' },
+          ],
+          caption: 'Nến xanh: mở dưới, đóng trên. Nến đỏ ngược lại: mở trên, đóng dưới. Thân = mở → đóng, râu = giá cao/thấp nhất.',
+        },
+        {
+          title: 'Nến hình thành thế nào',
+          candles: [
+            { open: 2000, close: 2004, high: 2006, low: 1999 },
+            { open: 2004, close: 1996, high: 2005, low: 1995 },
+            { open: 1996, close: 2003, high: 2004, low: 1995.5 },
+            { open: 2003, close: 2008, high: 2010, low: 2002 },
+            { open: 2000, close: 2008, high: 2010, low: 1995 },
+          ],
+          annotations: [
+            { kind: 'divider', at: 0, label: '4 nến M15' },
+            { kind: 'divider', at: 4, label: '= 1 nến H1' },
+            { kind: 'mark', at: 1, price: 1995, label: 'Bán ép xuống', tone: 'bear', below: true },
+            { kind: 'callout', at: 4, price: 2010, label: 'Cao 2010', tone: 'muted', side: 'right' },
+            { kind: 'callout', at: 4, price: 2008, label: 'Đóng 2008', tone: 'bull', side: 'right' },
+            { kind: 'callout', at: 4, price: 2000, label: 'Mở 2000', tone: 'bull', side: 'right' },
+            { kind: 'callout', at: 4, price: 1995, label: 'Thấp 1995', tone: 'muted', side: 'right' },
+          ],
+          caption: 'Vàng 1 giờ: mở 2000, bị ép xuống 1995, được kéo lên 2010, đóng 2008. Gộp 4 nến M15 lại thành đúng 1 nến H1 xanh có râu dưới dài.',
+        },
+        {
+          title: 'Đọc thân và râu',
+          candles: [
+            { open: 50, close: 72, high: 73, low: 49 },
+            { open: 66, close: 69, high: 70, low: 48 },
+            { open: 55, close: 55.6, high: 60, low: 50 },
+          ],
+          annotations: [
+            { kind: 'mark', at: 0, price: 73, label: 'Thân dài', tone: 'bull' },
+            { kind: 'mark', at: 1, price: 48, label: 'Râu dài', tone: 'bull', below: true },
+            { kind: 'callout', at: 2, price: 55.3, label: 'Lưỡng lự', tone: 'muted', side: 'right' },
+          ],
+          caption: 'Thân càng dài, phe thắng càng mạnh. Râu dài là chỗ giá bị đẩy tới rồi bị kéo ngược lại. Thân rất nhỏ là hai bên cân bằng.',
+        },
+      ],
     },
     {
       id: 'structure',
@@ -172,16 +220,39 @@ export const BASICS_MODULE: CourseModule = {
       why: 'Khung lớn có nhiều tiền đứng sau hơn nên mạnh hơn. Khung nhỏ giúp cắt lỗ ngắn → R:R lớn.',
       origin: 'Mỗi nhóm người chơi một khung khác nhau; khung lớn là của quỹ, khung nhỏ là của người lướt sóng.',
       example: 'H4 vàng tăng, giá hồi về hỗ trợ 2000. Xuống M15 thấy CHoCH (thay đổi cấu trúc) tăng → mua, cắt lỗ dưới đáy M15 (ngắn), mục tiêu đỉnh H4 (xa).',
-      diagram: {
-        candles: buildCandles(50, [56, 62, 68, { c: 72, h: 74 }, 68, 64, 60, { c: 57, l: 55.5 }, 59, { c: 58, l: 56.5 }, 62, 66, 71, 76]),
-        annotations: [
-          { kind: 'zone', from: 5, top: 61, bottom: 55, label: 'Vùng H4', tone: 'accent' },
-          { kind: 'line', price: 60.5, from: 8, to: 10, label: 'CHoCH M15', tone: 'bull', dashed: true },
-          { kind: 'mark', at: 9, price: 56.5, label: 'Entry', tone: 'bull', below: true },
-          { kind: 'mark', at: 3, price: 74, label: 'Đỉnh H4', tone: 'muted' },
-        ],
-        caption: 'H4 chọn vùng → M15 chờ CHoCH → cắt lỗ ngắn, mục tiêu xa.',
-      },
+      slides: [
+        {
+          title: 'H4: xu hướng & vùng',
+          candles: buildCandles(1966, [1976, 1986, { c: 1980, l: 1978 }, 1994, 2008, { c: 2002, l: 2000 }, 2018, 2032, { c: 2040, h: 2044 }, 2030, 2019, 2009, { c: 2003, l: 1999 }], TIMEFRAME_WICK),
+          annotations: [
+            { kind: 'zone', from: 8, top: 2005, bottom: 1995, label: 'Vùng hỗ trợ H4', tone: 'accent' },
+            { kind: 'mark', at: 3, price: 1978, label: 'HL', tone: 'bull', below: true },
+            { kind: 'mark', at: 6, price: 2000, label: 'HL', tone: 'bull', below: true },
+            { kind: 'mark', at: 9, price: 2044, label: 'Đỉnh H4', tone: 'muted' },
+          ],
+          caption: 'Bước 1–2: H4 đang tăng (đáy sau cao hơn đáy trước). Vùng 1995–2005 là đỉnh cũ, nay thành hỗ trợ. Chỉ tìm lệnh MUA.',
+        },
+        {
+          title: 'H1: giá về vùng',
+          candles: buildCandles(2032, [2027, 2029, 2021, 2024, 2016, 2018, 2010, 2012, 2005, { c: 2001, l: 1998 }, 2002, 2000], TIMEFRAME_WICK),
+          annotations: [
+            { kind: 'zone', from: 9, top: 2005, bottom: 1995, label: 'Vùng H4', tone: 'accent' },
+            { kind: 'mark', at: 2, price: 2030, label: 'Nhịp hồi giảm', tone: 'bear' },
+            { kind: 'mark', at: 10, price: 1998, label: 'Chờ, chưa vào', tone: 'muted', below: true },
+          ],
+          caption: 'H1: nhịp hồi giảm dần về đúng vùng H4. Đây là lúc chờ, chưa vào lệnh vì chưa có tín hiệu.',
+        },
+        {
+          title: 'M15: tín hiệu vào',
+          candles: buildCandles(2004, [2001, { c: 2002.5, h: 2003 }, 1999.5, { c: 2000.5, h: 2001.2 }, 1998, { c: 1997.5, l: 1996.5 }, 1999, 2000.5, 2002.5, 2001.8, 2004, 2006], 0.4),
+          annotations: [
+            { kind: 'line', price: 2001.2, from: 3, to: 8, label: 'CHoCH', tone: 'bull', dashed: true },
+            { kind: 'line', price: 1996, from: 5, to: 11, label: 'Cắt lỗ dưới đáy M15', tone: 'bear', dashed: true },
+            { kind: 'mark', at: 9, price: 2003, label: 'Mua', tone: 'bull' },
+          ],
+          caption: 'Bước 3: trong vùng H4, M15 phá đỉnh gần nhất (CHoCH) → mua khi hồi nhẹ. Cắt lỗ dưới đáy M15 (ngắn), mục tiêu đỉnh H4 2044 (xa) → R:R lớn.',
+        },
+      ],
       mistakes: ['Vào lệnh theo tín hiệu khung nhỏ ngược hướng khung lớn.', 'Nhảy qua lại quá nhiều khung → mỗi khung một ý, không dám vào lệnh.', 'Dùng khung nhỏ quá (M1) khi mới học — nhiễu rất nhiều.'],
       journalFactor: 'Cùng xu hướng khung lớn',
     },

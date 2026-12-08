@@ -20,6 +20,7 @@ interface DiagramLayout {
 const COMPACT_LAYOUT: DiagramLayout = { viewWidth: 300, height: 170, paddingX: 10, paddingY: 18, maxStep: 24, wickWidth: 1.2, edgeSlots: 1, volumeHeight: 64, svgClass: 'mx-auto h-auto w-full max-w-xl' };
 const WIDE_LAYOUT: DiagramLayout = { viewWidth: 900, height: 380, paddingX: 14, paddingY: 30, maxStep: 22, wickWidth: 1, edgeSlots: 4, volumeHeight: 110, svgClass: 'h-auto w-full min-w-[720px]' };
 const BODY_RATIO = 0.62;
+const CALLOUT_LENGTH = 12;
 const LABEL_HALO = { paintOrder: 'stroke', stroke: 'var(--color-surface-2)', strokeWidth: 3, strokeLinejoin: 'round' } as const;
 
 const TONE_FILL: Record<Tone, string> = { bull: 'fill-profit', bear: 'fill-loss', accent: 'fill-accent', muted: 'fill-muted' };
@@ -140,6 +141,27 @@ export function CandleDiagram({ diagram, wide = false }: { diagram: Diagram; wid
                   strokeWidth={1.2}
                 />
                 <text x={x(annotation.to)} y={y(annotation.toPrice) + 11} textAnchor="end" style={LABEL_HALO} className={`${TONE_FILL[annotation.tone]} ${labelSize} font-semibold`} {...bindTerm(annotation.label)}>
+                  {annotation.label}
+                </text>
+              </g>
+            );
+          }
+          if (annotation.kind === 'callout') {
+            const direction = annotation.side === 'left' ? -1 : 1;
+            const lineStart = x(annotation.at) + direction * (bodyWidth / 2 + 2);
+            const lineEnd = lineStart + direction * CALLOUT_LENGTH;
+            const calloutY = y(annotation.price);
+            return (
+              <g key={`callout-${index}`}>
+                <line x1={lineStart} x2={lineEnd} y1={calloutY} y2={calloutY} className={TONE_STROKE[annotation.tone]} strokeWidth={0.8} />
+                <text
+                  x={lineEnd + direction * 3}
+                  y={calloutY + 3}
+                  textAnchor={annotation.side === 'left' ? 'end' : 'start'}
+                  style={LABEL_HALO}
+                  className={`${TONE_FILL[annotation.tone]} ${labelSize} font-semibold`}
+                  {...bindTerm(annotation.label)}
+                >
                   {annotation.label}
                 </text>
               </g>

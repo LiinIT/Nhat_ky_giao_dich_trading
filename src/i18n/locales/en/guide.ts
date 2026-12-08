@@ -79,6 +79,7 @@ export const guide: Translation<typeof viGuide> = {
   illustrationChart: 'Illustration chart',
   timeframes: 'Timeframes',
   previousSlide: 'Previous slide',
+  nextSlide: 'Next slide',
   steps: 'Steps',
   entry: 'Entry',
   stopLoss: 'Stop loss',

@@ -76,6 +76,7 @@ export const guide = {
   volumePane: 'Volume (đường MA 10)',
   timeframes: 'Các khung thời gian',
   previousSlide: 'Slide trước',
+  nextSlide: 'Slide sau',
   steps: 'Các bước',
   entry: 'Vào lệnh',
   stopLoss: 'Cắt lỗ',
