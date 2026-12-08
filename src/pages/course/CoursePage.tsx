@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import { Flame } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
 import { PillTabs, type PillTab } from '../../components/PillTabs';
@@ -106,6 +107,9 @@ export function CoursePage() {
 
   return (
     <>
+      <p className="mb-3 flex items-center gap-2 text-sm font-semibold italic text-accent sm:text-base">
+        <Flame className="h-4 w-4 shrink-0" /> {i18n.t('guide.courseSlogan')}
+      </p>
       <PageHeader title={i18n.t('guide.course')} subtitle={i18n.t('guide.priceActionSmcIct2')} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <PillTabs tabs={TABS} value={tab} onChange={changeTab} layoutId="course-tab" />

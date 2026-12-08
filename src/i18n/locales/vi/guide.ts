@@ -104,6 +104,7 @@ export const guide = {
   whyWorks: 'Tại sao hiệu quả',
   whyForms: 'Vì sao hình thành',
   commonMistakes: 'Lỗi hay gặp',
+  courseSlogan: 'Thất bại sẽ lùi bước – Nếu ý chí của ta đủ mạnh',
   completeLesson: 'Xong',
   lessonCompleted: 'Đã hoàn thành',
   nextLesson: 'Sang bài tiếp theo',

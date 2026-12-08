@@ -108,6 +108,7 @@ export const guide: Translation<typeof viGuide> = {
   whyForms: 'Why it forms',
   commonMistakes: 'Common mistakes',
   progress: 'Progress',
+  courseSlogan: 'Failure will step back – If our will is strong enough',
   completeLesson: 'Done',
   lessonCompleted: 'Completed',
   nextLesson: 'Next lesson',
