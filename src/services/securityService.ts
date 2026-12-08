@@ -1,9 +1,10 @@
 import { supabase } from '../lib/supabase';
 import { log } from '../lib/logger';
-import type { AccessStatus, AdminUser, Ban, BanInput, SecurityEvent } from '../types/security';
+import type { AccessStatus, ActiveSession, AdminUser, Ban, BanInput, SecurityEvent, SignInLog } from '../types/security';
 
 const HISTORY_LIMIT = 200;
 const EVENTS_LIMIT = 300;
+const SIGN_IN_LIMIT = 300;
 
 export async function checkAccess(): Promise<AccessStatus> {
   const { data, error } = await supabase.rpc('check_access');
@@ -30,6 +31,18 @@ export async function fetchSecurityEvents(): Promise<SecurityEvent[]> {
     .limit(EVENTS_LIMIT);
   if (error) throw error;
   return data as SecurityEvent[];
+}
+
+export async function fetchSignInLogs(): Promise<SignInLog[]> {
+  const { data, error } = await supabase.from('sign_in_logs').select('*').order('created_at', { ascending: false }).limit(SIGN_IN_LIMIT);
+  if (error) throw error;
+  return data as SignInLog[];
+}
+
+export async function fetchActiveSessions(): Promise<ActiveSession[]> {
+  const { data, error } = await supabase.rpc('admin_active_sessions');
+  if (error) throw error;
+  return data as ActiveSession[];
 }
 
 export async function banTarget(input: BanInput): Promise<void> {

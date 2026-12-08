@@ -883,6 +883,64 @@ drop policy if exists "admins read security events" on public.security_events;
 create policy "admins read security events" on public.security_events for select to authenticated using (public.is_admin(auth.uid()));
 
 -- =============================================================
+-- NHẬT KÝ ĐĂNG NHẬP (admin xem ai đăng nhập, lúc nào, từ đâu)
+-- Mỗi phiên mới trong auth.sessions (đăng nhập email, OAuth, magic link) được ghi lại.
+-- "Đang đăng nhập" = phiên còn hạn và hoạt động trong 70 phút gần nhất (token tự làm mới mỗi giờ khi còn mở app).
+-- =============================================================
+create table if not exists public.sign_in_logs (
+  id bigint generated always as identity primary key,
+  session_id uuid unique,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  email text,
+  ip text,
+  user_agent text,
+  created_at timestamptz not null default now()
+);
+create index if not exists sign_in_logs_created_idx on public.sign_in_logs (created_at desc);
+alter table public.sign_in_logs enable row level security;
+drop policy if exists "admins read sign in logs" on public.sign_in_logs;
+create policy "admins read sign in logs" on public.sign_in_logs for select to authenticated using (public.is_admin(auth.uid()));
+
+create or replace function public.log_sign_in()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.sign_in_logs (session_id, user_id, email, ip, user_agent, created_at)
+    select new.id, new.user_id, u.email::text, host(new.ip), left(new.user_agent, 300), coalesce(new.created_at, now())
+    from auth.users u where u.id = new.user_id
+    on conflict (session_id) do nothing;
+  delete from public.sign_in_logs where created_at < now() - interval '90 days';
+  return new;
+exception when others then
+  return new; -- không bao giờ chặn đăng nhập vì lỗi ghi log
+end;
+$$;
+revoke execute on function public.log_sign_in() from public, anon, authenticated;
+
+drop trigger if exists log_sign_in on auth.sessions;
+create trigger log_sign_in after insert on auth.sessions for each row execute function public.log_sign_in();
+
+-- Ghi bù các phiên đang có trước khi bật trigger
+insert into public.sign_in_logs (session_id, user_id, email, ip, user_agent, created_at)
+  select s.id, s.user_id, u.email::text, host(s.ip), left(s.user_agent, 300), s.created_at
+  from auth.sessions s join auth.users u on u.id = s.user_id
+  on conflict (session_id) do nothing;
+
+create or replace function public.admin_active_sessions()
+returns table (session_id uuid, user_id uuid, email text, ip text, user_agent text, signed_in_at timestamptz, last_active_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin(auth.uid()) then raise exception 'Chỉ admin'; end if;
+  return query
+    select s.id, s.user_id, u.email::text, host(s.ip), s.user_agent, s.created_at, greatest(s.created_at, s.updated_at)
+    from auth.sessions s join auth.users u on u.id = s.user_id
+    where (s.not_after is null or s.not_after > now())
+      and greatest(s.created_at, s.updated_at) > now() - interval '70 minutes'
+    order by greatest(s.created_at, s.updated_at) desc;
+end;
+$$;
+revoke execute on function public.admin_active_sessions() from anon;
+
+-- =============================================================
 -- GÓC TRẢI LÒNG: bảng tâm sự chung cho mọi người dùng
 -- Bài ẩn danh: người khác không thấy tác giả; admin thấy để xử lý vi phạm.
 -- Bảng chỉ cho đọc bài của chính mình; bảng tin chung đi qua vent_feed().

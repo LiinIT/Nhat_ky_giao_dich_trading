@@ -5,6 +5,7 @@ import { useAccessStatus } from '../../hooks/useSecurity';
 import { BanForm } from './components/BanForm';
 import { BansTable } from './components/BansTable';
 import { SecurityEventsCard } from './components/SecurityEventsCard';
+import { SignInLogCard } from './components/SignInLogCard';
 import { VentBlocklistCard } from './components/VentBlocklistCard';
 import { i18n } from '../../i18n';
 
@@ -19,6 +20,9 @@ export function AdminPage() {
       <div className="grid items-start gap-4 xl:grid-cols-[1fr_2fr]">
         <BanForm />
         <BansTable />
+      </div>
+      <div className="mt-4">
+        <SignInLogCard />
       </div>
       <div className="mt-4">
         <SecurityEventsCard />

@@ -47,3 +47,23 @@ export interface BanInput {
   reason: string;
   hours: number | null;
 }
+
+export interface SignInLog {
+  id: number;
+  session_id: string | null;
+  user_id: string;
+  email: string | null;
+  ip: string | null;
+  user_agent: string | null;
+  created_at: string;
+}
+
+export interface ActiveSession {
+  session_id: string;
+  user_id: string;
+  email: string | null;
+  ip: string | null;
+  user_agent: string | null;
+  signed_in_at: string;
+  last_active_at: string;
+}
