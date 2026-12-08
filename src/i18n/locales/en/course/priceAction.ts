@@ -5,7 +5,7 @@ export const priceActionEn: Record<string, string> = {
   "Râu dài ít nhất gấp 2 lần thân.": "The wick is at least twice the body.",
   "Thân nằm ở một đầu của nến.": "The body sits at one end of the candle.",
   "Pin bar tăng: râu dưới dài. Pin bar giảm: râu trên dài.": "Bullish pin bar: long lower wick. Bearish pin bar: long upper wick.",
-  "Chỉ dùng khi xuất hiện ở vùng quan trọng (hỗ trợ, kháng cự, OB…).": "Only use it when it appears at a key zone (support, resistance, OB…).",
+  "Chỉ dùng khi xuất hiện ở vùng quan trọng (hỗ trợ, kháng cự, OB – vùng lệnh tổ chức…).": "Only use it when it appears at a key zone (support, resistance, OB – order block…).",
   "Vào lệnh khi giá vượt đỉnh (pin tăng) hoặc đáy (pin giảm) của pin bar.": "Enter when price breaks the high (bullish pin) or the low (bearish pin) of the pin bar.",
   "Cắt lỗ: ngoài đầu râu.": "Stop loss: beyond the tip of the wick.",
   "Râu dài nghĩa là một phe đã cố đẩy giá đi nhưng bị phe kia đánh bật lại ngay trong cùng cây nến.": "A long wick means one side tried to push price but was knocked back by the other within the same candle.",

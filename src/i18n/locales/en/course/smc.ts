@@ -83,7 +83,7 @@ export const smcEn: Record<string, string> = {
   "Giá chọc qua đỉnh/đáy cũ để kích hoạt cắt lỗ rồi quay đầu ngay.": "Price pokes through an old high/low to trigger stop losses and then immediately turns.",
   "Râu nến vượt qua đỉnh/đáy rõ ràng (hoặc Equal High/Low).": "A wick crosses a clear high/low (or Equal High/Low).",
   "Nến đóng cửa quay trở lại bên trong.": "The candle closes back inside.",
-  "Thường kèm CHoCH ngay sau đó.": "Usually followed right away by a CHoCH.",
+  "Thường kèm CHoCH (thay đổi cấu trúc) ngay sau đó.": "Usually followed right away by a CHoCH (change of character).",
   "Đừng vào lệnh lúc phá vỡ. Đợi quét + đóng cửa quay lại.": "Do not enter on the break. Wait for the sweep + a close back inside.",
   "Vào ngược hướng cú quét, cắt lỗ ngoài đầu râu.": "Enter against the sweep, stop loss beyond the tip of the wick.",
   "Mạnh nhất khi xảy ra đầu phiên London/New York.": "Strongest at the start of the London/New York session.",

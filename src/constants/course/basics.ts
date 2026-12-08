@@ -51,6 +51,7 @@ export const BASICS_MODULE: CourseModule = {
         'Tăng → chỉ tìm lệnh MUA ở các đáy HL.',
         'Giảm → chỉ tìm lệnh BÁN ở các đỉnh LH.',
         'Đi ngang → mua gần đáy vùng, bán gần đỉnh vùng, hoặc đứng ngoài.',
+        'CHoCH (thay đổi cấu trúc): đang tăng mà giá phá đáy HL gần nhất (hoặc đang giảm mà phá đỉnh LH gần nhất) → xu hướng có thể đã đổi, ngừng vào theo hướng cũ. Phần SMC sẽ học kỹ.',
       ],
       why: 'Đi theo xu hướng giống bơi xuôi dòng: tỉ lệ thắng cao hơn bơi ngược.',
       origin: 'Giá đi lên khi người mua nhiều hơn; khi họ chốt lời, giá hồi lại một chút rồi đi tiếp → tạo hình răng cưa.',
@@ -125,6 +126,34 @@ export const BASICS_MODULE: CourseModule = {
       },
     },
     {
+      id: 'liquidity-sweep',
+      name: 'Quét thanh khoản',
+      short: 'Liquidity sweep · SFP · Turtle Soup',
+      summary: 'Giá chọc qua đỉnh/đáy cũ để kích hoạt cắt lỗ rồi quay đầu ngay.',
+      identify: [
+        'Râu nến vượt qua đỉnh/đáy rõ ràng (hoặc Equal High/Low).',
+        'Nến đóng cửa quay trở lại bên trong.',
+        'Thường kèm CHoCH (thay đổi cấu trúc) ngay sau đó.',
+      ],
+      use: [
+        'Đừng vào lệnh lúc phá vỡ. Đợi quét + đóng cửa quay lại.',
+        'Vào ngược hướng cú quét, cắt lỗ ngoài đầu râu.',
+        'Mạnh nhất khi xảy ra đầu phiên London/New York.',
+      ],
+      why: 'Cắt lỗ của người khác là lệnh đối ứng tiền lớn cần để vào lệnh to. Lấy xong thì không còn lý do ở lại đó.',
+      origin: 'Cắt lỗ dồn cục ngoài đỉnh/đáy → giá bị hút tới, khớp hết, rồi quay về.',
+      example: 'Hai đáy vàng 1990. Giá xuống 1985 (quét) rồi đóng nến 1993 → mua, cắt lỗ 1983.',
+      mistakes: ['Vào ngay khi giá vừa thủng đỉnh/đáy — chưa biết là quét hay phá thật.', 'Không chờ nến đóng cửa quay lại trong vùng hoặc CHoCH xác nhận.'],
+      journalFactor: 'Liquidity sweep',
+      diagram: {
+        candles: buildCandles(60, [56, { c: 52, l: 50.2 }, 55, 58, 54, { c: 52, l: 50.1 }, { o: 52, c: 53, h: 54, l: 46.5 }, 58, 63, 67]),
+        annotations: [
+          { kind: 'line', price: 50.1, to: 6, label: 'SSL (Equal Low)', tone: 'muted', dashed: true },
+          { kind: 'mark', at: 6, price: 46.5, label: 'Quét', tone: 'bull', below: true },
+        ],
+      },
+    },
+    {
       id: 'timeframes',
       name: 'Đa khung thời gian',
       short: 'Top-down analysis',
@@ -137,12 +166,12 @@ export const BASICS_MODULE: CourseModule = {
       parts: ['Tỉ lệ thường dùng: khung nhỏ nhỏ hơn khung lớn khoảng 4–6 lần (H4 → M30/M15, H1 → M5)'],
       use: [
         'Bước 1: D1/H4 tăng hay giảm?',
-        'Bước 2: Vùng nào đáng chú ý (hỗ trợ, OB, FVG…)?',
+        'Bước 2: Vùng nào đáng chú ý (hỗ trợ, OB – vùng lệnh tổ chức, FVG – khoảng trống giá…)?',
         'Bước 3: Giá về vùng → xuống M15/M5 chờ tín hiệu cùng hướng khung lớn.',
       ],
       why: 'Khung lớn có nhiều tiền đứng sau hơn nên mạnh hơn. Khung nhỏ giúp cắt lỗ ngắn → R:R lớn.',
       origin: 'Mỗi nhóm người chơi một khung khác nhau; khung lớn là của quỹ, khung nhỏ là của người lướt sóng.',
-      example: 'H4 vàng tăng, giá hồi về hỗ trợ 2000. Xuống M15 thấy CHoCH tăng → mua, cắt lỗ dưới đáy M15 (ngắn), mục tiêu đỉnh H4 (xa).',
+      example: 'H4 vàng tăng, giá hồi về hỗ trợ 2000. Xuống M15 thấy CHoCH (thay đổi cấu trúc) tăng → mua, cắt lỗ dưới đáy M15 (ngắn), mục tiêu đỉnh H4 (xa).',
       diagram: {
         candles: buildCandles(50, [56, 62, 68, { c: 72, h: 74 }, 68, 64, 60, { c: 57, l: 55.5 }, 59, { c: 58, l: 56.5 }, 62, 66, 71, 76]),
         annotations: [

@@ -132,7 +132,7 @@ export const VOLUME_MODULE: CourseModule = {
         'Cảnh báo: nhịp hồi có volume lớn hơn nhịp đẩy trước đó → có thể đang đổi xu hướng.',
       ],
       use: [
-        'Chờ nhịp hồi vào vùng (OB, FVG, hỗ trợ cũ, EMA) với volume cạn.',
+        'Chờ nhịp hồi vào vùng (OB – vùng lệnh tổ chức, FVG – khoảng trống giá, hỗ trợ cũ, EMA) với volume cạn.',
         'Vào khi xuất hiện nến tín hiệu thuận xu hướng có volume tăng trở lại.',
         'Bỏ qua lệnh nếu nhịp hồi có volume lớn bất thường.',
       ],
@@ -172,11 +172,11 @@ export const VOLUME_MODULE: CourseModule = {
       ],
       use: [
         'Không vào lệnh ngay ở nến climax; đánh dấu đỉnh/đáy của nó.',
-        'Chờ giá test lại vùng climax với volume nhỏ, kèm CHoCH khung nhỏ mới vào lệnh đảo chiều.',
+        'Chờ giá test lại vùng climax với volume nhỏ, kèm CHoCH (thay đổi cấu trúc) khung nhỏ mới vào lệnh đảo chiều.',
         'Đang có lệnh thuận xu hướng: climax là lúc chốt lời, không phải lúc nhồi thêm.',
       ],
       why: 'Climax là lúc đám đông hoảng loạn (hoặc hưng phấn) cắt lệnh hàng loạt; tổ chức dùng thanh khoản đó để gom (hoặc xả) với khối lượng lớn.',
-      origin: 'Một sự kiện then chốt trong chu kỳ tích luỹ/phân phối của Wyckoff (SC và BC).',
+      origin: 'Một sự kiện then chốt trong chu kỳ tích luỹ/phân phối của Wyckoff: SC (bán cao trào) và BC (mua cao trào), học kỹ ở phần Wyckoff ngay sau.',
       example: 'Vàng giảm 3 ngày liền. Nến H4 giảm 25 giá với volume gấp 3 lần MA nhưng đóng cửa cách đáy 10 giá → selling climax. Hai ngày sau giá test đáy với volume chỉ bằng một nửa → mua.',
       mistakes: [
         'Bắt đáy ngay trong nến climax khi giá còn đang rơi.',
@@ -287,7 +287,7 @@ export const VOLUME_MODULE: CourseModule = {
       ],
       use: [
         'Coi là cảnh báo, không phải tín hiệu vào lệnh: dời cắt lỗ, chốt bớt lệnh thuận xu hướng.',
-        'Vào lệnh đảo chiều chỉ khi có thêm CHoCH/MSS khung nhỏ.',
+        'Vào lệnh đảo chiều chỉ khi có thêm CHoCH (thay đổi cấu trúc) hoặc MSS (dịch chuyển cấu trúc) khung nhỏ.',
         'Kết hợp với Liquidity sweep: đỉnh mới volume thấp quét thanh khoản rồi đảo là mẫu hình mạnh.',
       ],
       why: 'Mỗi đỉnh mới cần ít người tham gia hơn: phe mua đang cạn dần, chỉ còn quán tính và lệnh dừng lỗ của phe bán đẩy giá.',
@@ -326,11 +326,11 @@ export const VOLUME_MODULE: CourseModule = {
       ],
       use: [
         'Dùng volume để phân biệt quét và phá: volume lớn + đóng cửa lại trong vùng = quét.',
-        'Vào theo hướng đảo chiều khi có MSS/CHoCH sau nến quét.',
+        'Vào theo hướng đảo chiều khi có MSS (dịch chuyển cấu trúc) hoặc CHoCH (thay đổi cấu trúc) sau nến quét.',
         'Cắt lỗ ngoài râu nến quét.',
       ],
       why: 'Lệnh dừng lỗ nằm dày ở trên đỉnh/dưới đáy; khi bị kích hoạt chúng tạo ra volume lớn, đúng lượng thanh khoản tổ chức cần để vào lệnh ngược lại.',
-      origin: 'Kết hợp khái niệm Liquidity sweep của SMC/ICT với Upthrust/Spring của Wyckoff — cả hai đều nhấn mạnh volume ở điểm quét.',
+      origin: 'Kết hợp khái niệm Liquidity sweep (quét thanh khoản) với Upthrust/Spring (cú quét biên vùng tích luỹ/phân phối) của Wyckoff — cả hai đều nhấn mạnh volume ở điểm quét.',
       example: 'Vàng M15 quét đáy phiên Á 2.330 xuống 2.327 với volume gấp 2,2 lần MA, đóng cửa lại 2.332. Nến sau tăng volume lớn, M5 CHoCH → mua 2.334, cắt lỗ 2.326.',
       mistakes: [
         'Thấy volume lớn ở nến phá đáy liền bán theo, trong khi nến đóng cửa lại trong vùng.',
@@ -363,7 +363,7 @@ export const VOLUME_MODULE: CourseModule = {
       ],
       use: [
         'Thêm một câu hỏi vào checklist trước khi vào lệnh theo mô hình nến: volume có xác nhận không?',
-        'Ưu tiên mô hình xuất hiện ở vùng (OB, FVG, hỗ trợ/kháng cự) kèm volume trên MA.',
+        'Ưu tiên mô hình xuất hiện ở vùng (OB – vùng lệnh tổ chức, FVG – khoảng trống giá, hỗ trợ/kháng cự) kèm volume trên MA.',
         'Nến tín hiệu volume yếu: giảm khối lượng lệnh hoặc chờ thêm xác nhận.',
       ],
       why: 'Hình dạng nến chỉ là kết quả; volume cho biết có bao nhiêu tiền đứng sau kết quả đó.',

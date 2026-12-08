@@ -17,7 +17,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
         'Pin bar tăng: râu dưới dài. Pin bar giảm: râu trên dài.',
       ],
       use: [
-        'Chỉ dùng khi xuất hiện ở vùng quan trọng (hỗ trợ, kháng cự, OB…).',
+        'Chỉ dùng khi xuất hiện ở vùng quan trọng (hỗ trợ, kháng cự, OB – vùng lệnh tổ chức…).',
         'Vào lệnh khi giá vượt đỉnh (pin tăng) hoặc đáy (pin giảm) của pin bar.',
         'Cắt lỗ: ngoài đầu râu.',
       ],
