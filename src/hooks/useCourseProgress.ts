@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { log } from '../lib/logger';
-import { fetchLessonSteps, saveLessonStep, type LessonStep } from '../services/courseLessonService';
+import { fetchLessonSteps, saveLessonSteps, type LessonStep } from '../services/courseLessonService';
 import { useCurrentUser } from './authContext';
 
 const PROGRESS_KEY = ['course-lessons'];
@@ -24,15 +24,15 @@ export function useCourseProgress() {
   useEffect(() => clearLegacyProgress(user.id), [user.id]);
 
   const stepMutation = useMutation({
-    mutationFn: saveLessonStep,
-    onMutate: async (step) => {
+    mutationFn: saveLessonSteps,
+    onMutate: async (newSteps) => {
       await queryClient.cancelQueries({ queryKey: PROGRESS_KEY });
       const previous = queryClient.getQueryData<LessonStep[]>(PROGRESS_KEY);
-      queryClient.setQueryData<LessonStep[]>(PROGRESS_KEY, (current = []) => [...current, step]);
+      queryClient.setQueryData<LessonStep[]>(PROGRESS_KEY, (current = []) => [...current, ...newSteps]);
       return { previous };
     },
-    onError: (error, step, context) => {
-      log.e(`[course] save step failed id=${step.conceptId} kind=${step.kind}`, error);
+    onError: (error, newSteps, context) => {
+      log.e(`[course] save steps failed ids=${newSteps.map((step) => step.conceptId).join(',')}`, error);
       queryClient.setQueryData(PROGRESS_KEY, context?.previous);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: PROGRESS_KEY }),
@@ -42,9 +42,13 @@ export function useCourseProgress() {
   const completedIds = useMemo(() => new Set(steps.filter((step) => step.kind === 'completed').map((step) => step.conceptId)), [steps]);
   const passedQuizIds = useMemo(() => new Set(steps.filter((step) => step.kind === 'quiz').map((step) => step.conceptId)), [steps]);
 
-  const saveStep = (step: LessonStep) => {
-    log.i(`[course] ${step.kind} id=${step.conceptId}`);
-    stepMutation.mutate(step);
+  /** Làm đúng bài tập = hoàn thành bài; lưu cả 2 mốc để bài kế tiếp mở ngay. */
+  const finishLesson = (conceptId: string) => {
+    log.i(`[course] finish lesson id=${conceptId}`);
+    stepMutation.mutate([
+      { conceptId, kind: 'completed' },
+      { conceptId, kind: 'quiz' },
+    ]);
   };
 
   return {
@@ -52,7 +56,6 @@ export function useCourseProgress() {
     passedQuizIds,
     isLoading: stepsQuery.isLoading,
     hasSyncError: stepsQuery.isError || stepMutation.isError,
-    completeLesson: (conceptId: string) => saveStep({ conceptId, kind: 'completed' }),
-    passQuiz: (conceptId: string) => saveStep({ conceptId, kind: 'quiz' }),
+    finishLesson,
   };
 }

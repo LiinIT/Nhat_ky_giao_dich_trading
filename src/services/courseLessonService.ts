@@ -17,10 +17,9 @@ export async function fetchLessonSteps(): Promise<LessonStep[]> {
   return (data as { concept_id: string; kind: LessonStepKind }[]).map((row) => ({ conceptId: row.concept_id, kind: row.kind }));
 }
 
-export async function saveLessonStep({ conceptId, kind }: LessonStep): Promise<void> {
-  log.d(`[courseLessonService] saveLessonStep id=${conceptId} kind=${kind}`);
-  const { error } = await supabase
-    .from(TABLE)
-    .upsert({ concept_id: conceptId, kind }, { onConflict: 'user_id,concept_id,kind', ignoreDuplicates: true });
+export async function saveLessonSteps(steps: LessonStep[]): Promise<void> {
+  log.d(`[courseLessonService] saveLessonSteps ${steps.map((step) => `${step.conceptId}:${step.kind}`).join(',')}`);
+  const rows = steps.map(({ conceptId, kind }) => ({ concept_id: conceptId, kind }));
+  const { error } = await supabase.from(TABLE).upsert(rows, { onConflict: 'user_id,concept_id,kind', ignoreDuplicates: true });
   if (error) throw error;
 }

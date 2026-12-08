@@ -70,7 +70,7 @@ export function CoursePage() {
 
   const passQuiz = () => {
     if (!quizConceptId) return;
-    path.passQuiz(quizConceptId);
+    path.finishLesson(quizConceptId);
     setQuizConceptId(null);
     const nextId = path.nextOf(quizConceptId);
     if (nextId) showLesson(nextId);
@@ -134,7 +134,10 @@ export function CoursePage() {
             setOpenConceptId(null);
           }}
           onToggleConcept={toggleConcept}
-          onComplete={path.completeLesson}
+          onComplete={(conceptId) => {
+            log.d(`[course] done clicked id=${conceptId}`);
+            setQuizConceptId(conceptId);
+          }}
           onNext={(conceptId) => {
             const nextId = path.nextOf(conceptId);
             if (nextId) openConcept(nextId);

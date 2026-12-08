@@ -10,6 +10,7 @@ export interface QuizQuestion {
 export interface QuizPrompts {
   whichLesson: (maskedSummary: string) => string;
   whichSign: (lessonName: string) => string;
+  whichUse: (lessonName: string) => string;
 }
 
 const OPTION_COUNT = 4;
@@ -61,18 +62,23 @@ function buildQuestion(id: string, prompt: string, answer: string, distractors: 
   return { id, prompt, options, answerIndex: options.indexOf(answer) };
 }
 
-/** 2 câu ôn tập sinh từ nội dung bài: đoán tên bài từ tóm tắt, và chọn đúng dấu hiệu nhận diện. */
+/** Bài tập sinh từ nội dung bài: đoán tên bài từ tóm tắt, chọn đúng dấu hiệu nhận diện và cách sử dụng. */
 export function buildLessonQuiz(concept: Concept, modules: CourseModule[], prompts: QuizPrompts, attempt = 0): QuizQuestion[] {
   const random = seededRandom(hashSeed(`${concept.id}:${attempt}`));
   const ownModule = modules.find((module) => module.concepts.some((item) => item.id === concept.id));
   const allConcepts = modules.flatMap((module) => module.concepts);
   const sameModuleNames = (ownModule?.concepts ?? []).filter((item) => item.id !== concept.id).map((item) => item.name);
   const nameDistractors = sameModuleNames.length >= OPTION_COUNT - 1 ? sameModuleNames : allConcepts.filter((item) => item.id !== concept.id).map((item) => item.name);
-  const otherModuleSigns = allConcepts.filter((item) => !ownModule?.concepts.includes(item)).flatMap((item) => item.identify);
+  const otherConcepts = allConcepts.filter((item) => !ownModule?.concepts.includes(item));
+  const mentionsLesson = (text: string) => maskLessonName(text, concept) !== text;
+  const otherModuleSigns = otherConcepts.flatMap((item) => item.identify).filter((text) => !mentionsLesson(text));
+  const otherModuleUses = otherConcepts.flatMap((item) => item.use).filter((text) => !mentionsLesson(text));
   const sign = concept.identify[Math.floor(random() * concept.identify.length)];
+  const use = concept.use[Math.floor(random() * concept.use.length)];
 
   return [
     buildQuestion(`${concept.id}-name`, prompts.whichLesson(maskLessonName(concept.summary, concept)), concept.name, nameDistractors, random),
     sign ? buildQuestion(`${concept.id}-sign`, prompts.whichSign(concept.name), sign, otherModuleSigns, random) : null,
+    use ? buildQuestion(`${concept.id}-use`, prompts.whichUse(concept.name), use, otherModuleUses, random) : null,
   ].filter((question): question is QuizQuestion => question !== null);
 }
