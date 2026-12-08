@@ -1,4 +1,8 @@
 export const social = {
+  letterTitle: 'Gửi bạn — người đang cố gắng',
+  letterSource: 'Trích sách “{{source}}”',
+  letterExpand: 'Đọc tiếp',
+  letterCollapse: 'Thu gọn',
   ventCorner: 'Góc trải lòng',
   winLoseWriteDown: 'Thắng hay thua, viết ra cho nhẹ lòng. Mọi người cùng đọc, cùng hiểu nhau hơn.',
   emojiSet: 'Bộ emoji',

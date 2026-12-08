@@ -2,6 +2,10 @@ import type { Translation } from '../../types';
 import type { social as viSocial } from '../vi/social';
 
 export const social: Translation<typeof viSocial> = {
+  letterTitle: 'To you, who keep trying',
+  letterSource: 'From the book “{{source}}”',
+  letterExpand: 'Read more',
+  letterCollapse: 'Show less',
   ventCorner: 'Vent corner',
   winLoseWriteDown: 'Win or lose, write it down to feel lighter. Everyone reads and understands each other better.',
   emojiSet: 'Emoji set',

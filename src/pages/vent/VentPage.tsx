@@ -9,6 +9,7 @@ import { VentAbout } from './components/VentAbout';
 import { VentComposerModal } from './components/VentComposerModal';
 import { VentCreateBar } from './components/VentCreateBar';
 import { VentFeed } from './components/VentFeed';
+import { VentLetterCard } from './components/VentLetterCard';
 import { VentNotice } from './components/VentNotice';
 import { i18n } from '../../i18n';
 
@@ -40,6 +41,7 @@ export function VentPage() {
         </div>
         <aside className="lg:sticky lg:top-4 lg:self-start">
           <VentNotice />
+          <VentLetterCard />
         </aside>
       </div>
       <AnimatePresence>
