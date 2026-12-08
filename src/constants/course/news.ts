@@ -139,6 +139,73 @@ export const NEWS_MODULE: CourseModule = {
       },
     },
     {
+      id: 'news-scenarios',
+      name: 'Kịch bản Actual so với Forecast',
+      short: 'Cao hơn / thấp hơn / bằng dự báo',
+      summary: 'Trước mỗi tin đỏ, viết sẵn 3 kịch bản: Actual cao hơn, thấp hơn hay bằng Forecast — mỗi kịch bản là một hướng giá khác nhau.',
+      identify: [
+        'Actual > Forecast ở tin "kinh tế mạnh" (NFP, CPI, Retail Sales) → USD tăng, vàng giảm.',
+        'Actual < Forecast → ngược lại: USD giảm, vàng tăng.',
+        'Actual = Forecast → không có bất ngờ: giá giật hai chiều rồi đi tiếp xu hướng trước tin.',
+        'Tin "ngược" (tỷ lệ thất nghiệp, đơn trợ cấp thất nghiệp): số cao hơn là xấu cho USD → vàng tăng.',
+      ],
+      use: [
+        'Ghi 3 kịch bản vào kế hoạch ngày, kèm vùng giá sẽ tìm lệnh cho từng kịch bản.',
+        'Tin ra: đọc Actual, chọn đúng kịch bản, rồi chờ nến M15 đầu tiên đóng cửa mới vào lệnh.',
+        'Bảng bên dưới tóm tắt phản ứng của USD và vàng với các tin thường gặp.',
+      ],
+      why: 'Có sẵn kịch bản thì khi tin ra bạn chỉ việc làm theo, không phải đoán trong lúc giá chạy nhanh nhất.',
+      origin: 'Tổ chức cũng chuẩn bị kịch bản theo độ lệch so với Forecast, nên dòng lệnh lớn đổ vào cùng một hướng ngay khi tin ra.',
+      example: 'NFP dự báo 180K. Ra 250K (cao hơn) → vàng giảm từ [5150] về [5125]. Ra 110K (thấp hơn) → vàng tăng lên [5175]. Ra 182K (bằng dự báo) → vàng giật lên [5156], xuống [5144], rồi đi tiếp xu hướng tăng trước tin.',
+      mistakes: [
+        'Chỉ chuẩn bị một kịch bản theo bias của mình, tin ra ngược thì cố giữ lệnh.',
+        'Quên tin "ngược": thấy tỷ lệ thất nghiệp "cao hơn" lại tưởng USD tăng.',
+      ],
+      journalFactor: 'Tin NFP',
+      slides: [
+        {
+          title: 'NFP cao hơn dự báo',
+          candles: buildCandles(100, [100.3, 100, 100.4, 100.2, { c: 95, h: 101, l: 94.2 }, 96.6, 95.4, 94.6, 93.4, 92.6]),
+          annotations: [
+            { kind: 'divider', at: 4, label: 'Actual 250K > 180K' },
+            { kind: 'mark', at: 7, price: 91.4, label: 'Vàng giảm', tone: 'bear', below: true },
+          ],
+          caption: 'Việc làm mạnh hơn kỳ vọng → Fed khó cắt lãi → USD tăng, vàng giảm và giữ hướng giảm sau nhịp hồi.',
+        },
+        {
+          title: 'NFP thấp hơn dự báo',
+          candles: buildCandles(100, [99.7, 100, 99.6, 99.8, { c: 105, h: 105.8, l: 99 }, 103.4, 104.6, 105.4, 106.6, 107.4]),
+          annotations: [
+            { kind: 'divider', at: 4, label: 'Actual 110K < 180K' },
+            { kind: 'mark', at: 7, price: 101.6, label: 'Vàng tăng', tone: 'bull', below: true },
+          ],
+          caption: 'Việc làm yếu hơn kỳ vọng → thị trường tin Fed sẽ cắt lãi → USD giảm, vàng tăng.',
+        },
+        {
+          title: 'NFP bằng dự báo',
+          candles: buildCandles(98, [98.6, 99.2, 99.8, 100.2, { c: 100.4, h: 103.4, l: 97 }, 100.8, 101.4, 102, 102.8, 103.4]),
+          annotations: [
+            { kind: 'divider', at: 4, label: 'Actual 182K ≈ 180K' },
+            { kind: 'callout', at: 4, price: 97, label: 'Giật hai chiều', tone: 'muted', side: 'right' },
+            { kind: 'mark', at: 1, price: 96.4, label: 'Xu hướng cũ', tone: 'bull', below: true },
+          ],
+          caption: 'Không có bất ngờ: nến tin có râu dài cả hai phía, sau đó giá đi tiếp xu hướng trước tin.',
+        },
+      ],
+      scenarios: [
+        { event: 'NFP (số việc làm)', higher: 'USD tăng, vàng giảm', lower: 'USD giảm, vàng tăng', inLine: 'Giật hai chiều; xem lương và tỷ lệ thất nghiệp' },
+        { event: 'Tỷ lệ thất nghiệp (tin ngược)', higher: 'USD giảm, vàng tăng', lower: 'USD tăng, vàng giảm', inLine: 'Xem số NFP để chọn hướng' },
+        { event: 'Lương theo giờ (Average Hourly Earnings)', higher: 'USD tăng, vàng giảm', lower: 'USD giảm, vàng tăng', inLine: 'Theo số NFP' },
+        { event: 'CPI / Core CPI (lạm phát)', higher: 'USD tăng, vàng và Nasdaq giảm', lower: 'USD giảm, vàng và Nasdaq tăng', inLine: 'Giật hai chiều rồi theo xu hướng cũ' },
+        { event: 'PPI, PCE (lạm phát)', higher: 'USD tăng, vàng giảm (nhẹ hơn CPI)', lower: 'USD giảm, vàng tăng (nhẹ hơn CPI)', inLine: 'Ít tác động' },
+        { event: 'Đơn trợ cấp thất nghiệp (Jobless Claims, tin ngược)', higher: 'USD giảm, vàng tăng', lower: 'USD tăng, vàng giảm', inLine: 'Ít tác động' },
+        { event: 'Retail Sales (bán lẻ)', higher: 'USD tăng, vàng giảm', lower: 'USD giảm, vàng tăng', inLine: 'Giật hai chiều rồi theo xu hướng cũ' },
+        { event: 'ISM / PMI', higher: 'USD tăng, vàng giảm; trên 50 càng mạnh', lower: 'USD giảm, vàng tăng; dưới 50 càng mạnh', inLine: 'Ít tác động' },
+        { event: 'GDP (tăng trưởng)', higher: 'USD tăng, vàng giảm', lower: 'USD giảm, vàng tăng', inLine: 'Ít tác động' },
+        { event: 'FOMC (lãi suất Fed)', higher: 'Tăng lãi bất ngờ: USD tăng mạnh, vàng giảm mạnh', lower: 'Cắt lãi bất ngờ: USD giảm mạnh, vàng tăng mạnh', inLine: 'Xem dot plot và họp báo lúc 14:30 New York' },
+      ],
+    },
+    {
       id: 'news-nfp',
       name: 'NFP và thị trường lao động',
       short: 'Non-Farm Payrolls',

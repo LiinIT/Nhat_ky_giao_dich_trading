@@ -4,6 +4,7 @@ import { CandleDiagram } from './CandleDiagram';
 import { ChartSlides } from './ChartSlides';
 import { ConceptSection } from './ConceptSection';
 import { TimeWindowTable } from './TimeWindowTable';
+import { NewsScenarioTable } from './NewsScenarioTable';
 import { i18n } from '../../../i18n';
 import { displayValue } from '../../../i18n/valueLabels';
 
@@ -31,6 +32,11 @@ export function ConceptBody({ concept }: { concept: Concept }) {
         <ConceptSection title={i18n.t('guide.whyForms')} Icon={Sprout} text={concept.origin} tone="text-tertiary" />
         <ConceptSection title={i18n.t('guide.commonMistakes')} Icon={AlertTriangle} items={concept.mistakes} tone="text-loss" />
       </div>
+      {concept.scenarios && (
+        <div className="md:col-span-2">
+          <NewsScenarioTable scenarios={concept.scenarios} />
+        </div>
+      )}
     </div>
   );
 }

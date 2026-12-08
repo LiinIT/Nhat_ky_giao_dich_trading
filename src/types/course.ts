@@ -47,7 +47,16 @@ export interface Concept {
   slides?: ChartSlide[];
   /** Bảng khung giờ (giờ VN) theo mùa hè / mùa đông của Mỹ. */
   timeWindows?: TimeWindow[];
+  /** Bảng kịch bản tin: phản ứng khi Actual cao hơn / thấp hơn / bằng Forecast. */
+  scenarios?: NewsScenario[];
   journalFactor?: string;
+}
+
+export interface NewsScenario {
+  event: string;
+  higher: string;
+  lower: string;
+  inLine: string;
 }
 
 export interface TimeWindow {
