@@ -4,6 +4,12 @@ import { buildCandles, type CandleStep } from '../../utils/candleBuilder';
 const CALENDAR_WICK = 0.6;
 const CALENDAR_BEFORE: CandleStep[] = [1988, 1991, 1990, 1994, 1997, 1999, 2000, 1999.5, 2000.5, 2000];
 const CALENDAR_SPIKE: CandleStep = { o: 2000, c: 2011, h: 2013, l: 1992 };
+/** 07:00 → 24:00 giờ VN, nến M30: phiên Á hẹp, London mở rộng, tin Mỹ và mở cửa chứng khoán lớn nhất. */
+const TRADING_DAY_M30: CandleStep[] = [
+  2000.6, 2000.2, 2001, 2000.5, 2001.2, 2000.7, 2001.4, 2000.9, 2001.5, 2001, 2001.6, 2001.1, 2001.5, 2001.2,
+  { c: 1997.5, l: 1996 }, 2000, 2004, 2003, 2007, 2006, 2009, 2008, 2010, 2009, 2010.5,
+  { c: 2018, h: 2020, l: 2006 }, 2014, { c: 2022, l: 2012 }, 2019, 2023, 2021, 2024, 2023, 2024.5,
+];
 
 export const NEWS_MODULE: CourseModule = {
   id: 'news',
@@ -45,6 +51,15 @@ export const NEWS_MODULE: CourseModule = {
         'Vào lệnh ngay khi tin vừa ra, lúc spread còn giãn rộng.',
       ],
       journalFactor: 'Tin tức kinh tế',
+      timeWindows: [
+        { label: 'Mở cửa Tokyo (phiên Á)', summer: '07:00', winter: '07:00', note: 'Biến động thấp, đi ngang hẹp; tạo đỉnh/đáy cho phiên sau quét.' },
+        { label: 'Mở cửa London', summer: '14:00', winter: '15:00', note: 'Biến động tăng vọt, hay quét đỉnh/đáy phiên Á rồi mới chạy.' },
+        { label: 'Chồng phiên London – New York', summer: '19:00–23:00', winter: '20:00–24:00', note: 'Thanh khoản cao nhất ngày, giá chạy xa nhất.' },
+        { label: 'Tin Mỹ 8:30 (NFP, CPI, bán lẻ…)', summer: '19:30', winter: '20:30', note: 'Mốc mạnh nhất ngày khi có tin đỏ.' },
+        { label: 'Mở cửa chứng khoán Mỹ', summer: '20:30', winter: '21:30', note: 'Nasdaq, US30 giật mạnh 15–30 phút đầu.' },
+        { label: 'Tin Mỹ 10:00 (ISM, JOLTS…)', summer: '21:00', winter: '22:00', note: 'Đợt biến động thứ hai của phiên Mỹ.' },
+        { label: 'FOMC (8 lần/năm)', summer: '01:00', winter: '02:00', note: 'Rạng sáng hôm sau; họp báo 30 phút sau đó, giá có thể đảo chiều nhiều lần.' },
+      ],
       slides: [
         {
           title: '19:00 – Trước tin',
@@ -75,6 +90,18 @@ export const NEWS_MODULE: CourseModule = {
             { kind: 'mark', at: 17, price: 2008.4, label: 'Vào lại', tone: 'bull', below: true },
           ],
           caption: 'Sau 15–30 phút giá đi ngang lại, spread thu hẹp. Lúc này mới tìm điểm vào mới theo hướng số liệu.',
+        },
+        {
+          title: 'Một ngày giao dịch',
+          candles: buildCandles(2000, TRADING_DAY_M30, CALENDAR_WICK),
+          annotations: [
+            { kind: 'divider', at: 0, label: 'Á 07:00' },
+            { kind: 'divider', at: 14, label: 'London 14:00' },
+            { kind: 'divider', at: 25, label: 'Tin Mỹ 19:30' },
+            { kind: 'zone', from: 0, to: 13, top: 2002.2, bottom: 1999.4, label: '', tone: 'muted' },
+            { kind: 'mark', at: 14, price: 1996, label: 'Quét đáy Á', tone: 'bear', below: true },
+          ],
+          caption: 'Nến M30, giờ VN mùa hè: phiên Á đi ngang hẹp; London mở cửa quét đáy phiên Á rồi chạy; tin Mỹ 19:30 và mở cửa chứng khoán 20:30 cho những cây nến lớn nhất ngày.',
         },
       ],
     },

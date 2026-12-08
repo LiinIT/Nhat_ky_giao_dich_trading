@@ -43,7 +43,16 @@ export interface Concept {
   diagram?: Diagram;
   /** Nhiều hình theo slide (vd từng khung thời gian); có slides thì hiển thị thay cho diagram. */
   slides?: ChartSlide[];
+  /** Bảng khung giờ (giờ VN) theo mùa hè / mùa đông của Mỹ. */
+  timeWindows?: TimeWindow[];
   journalFactor?: string;
+}
+
+export interface TimeWindow {
+  label: string;
+  summer: string;
+  winter: string;
+  note: string;
 }
 
 export interface Combo {

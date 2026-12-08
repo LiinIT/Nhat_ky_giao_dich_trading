@@ -3,6 +3,7 @@ import type { Concept } from '../../../types/course';
 import { CandleDiagram } from './CandleDiagram';
 import { ChartSlides } from './ChartSlides';
 import { ConceptSection } from './ConceptSection';
+import { TimeWindowTable } from './TimeWindowTable';
 import { i18n } from '../../../i18n';
 import { displayValue } from '../../../i18n/valueLabels';
 
@@ -14,6 +15,7 @@ export function ConceptBody({ concept }: { concept: Concept }) {
         <div className="rounded-2xl bg-accent/10 p-3 ring-1 ring-accent/25">
           <ConceptSection title={i18n.t('guide.example')} Icon={BookOpenCheck} text={concept.example} />
         </div>
+        {concept.timeWindows && <TimeWindowTable windows={concept.timeWindows} />}
         {concept.journalFactor && (
           <p className="flex items-center gap-1.5 text-xs text-muted">
             <NotebookPen className="h-3.5 w-3.5" />
