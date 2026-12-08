@@ -141,7 +141,7 @@ export const NEWS_MODULE: CourseModule = {
     {
       id: 'news-scenarios',
       name: 'Kịch bản Actual so với Forecast',
-      short: 'Cao hơn / thấp hơn / bằng dự báo',
+      short: 'Kịch bản tin',
       summary: 'Trước mỗi tin đỏ, viết sẵn 3 kịch bản: Actual cao hơn, thấp hơn hay bằng Forecast — mỗi kịch bản là một hướng giá khác nhau.',
       identify: [
         'Actual > Forecast ở tin "kinh tế mạnh" (NFP, CPI, Retail Sales) → USD tăng, vàng giảm.',

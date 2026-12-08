@@ -1,6 +1,6 @@
 export const newsEn: Record<string, string> = {
   "Kịch bản Actual so với Forecast": "Actual vs Forecast scenarios",
-  "Cao hơn / thấp hơn / bằng dự báo": "Above / below / in line with forecast",
+  "Kịch bản tin": "News scenarios",
   "Trước mỗi tin đỏ, viết sẵn 3 kịch bản: Actual cao hơn, thấp hơn hay bằng Forecast — mỗi kịch bản là một hướng giá khác nhau.": "Before every red-folder release, write out 3 scenarios: Actual above, below or equal to Forecast — each one points price a different way.",
   "Actual > Forecast ở tin \"kinh tế mạnh\" (NFP, CPI, Retail Sales) → USD tăng, vàng giảm.": "Actual > Forecast on a \"strong economy\" release (NFP, CPI, Retail Sales) → USD up, gold down.",
   "Actual < Forecast → ngược lại: USD giảm, vàng tăng.": "Actual < Forecast → the opposite: USD down, gold up.",

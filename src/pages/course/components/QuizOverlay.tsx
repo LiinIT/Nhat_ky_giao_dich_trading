@@ -22,10 +22,10 @@ const PROMPTS: QuizPrompts = {
   orderUse: (name) => i18n.t('guide.quizOrderUse', { name }),
 };
 
-const MAX_SHOWN_ANSWERS = 3;
+const MAX_SHOWN_ANSWERS = 2;
 
 function correctAnswerOf(question: QuizQuestion): string {
-  return question.kind === 'type' ? question.answers.slice(0, MAX_SHOWN_ANSWERS).join(' / ') : question.pieces.join(' ');
+  return question.kind === 'type' ? question.answers.slice(0, MAX_SHOWN_ANSWERS).join(' · ') : question.pieces.join(' ');
 }
 
 export function QuizOverlay({ concept, onPass, onReview, onClose }: QuizOverlayProps) {

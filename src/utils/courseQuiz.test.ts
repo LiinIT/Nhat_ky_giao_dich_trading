@@ -41,6 +41,13 @@ describe('buildLessonQuiz', () => {
     }
   });
 
+  it('keeps every lesson summary readable after masking the name', () => {
+    for (const concept of concepts) {
+      const masked = maskLessonName(concept.summary, concept);
+      expect(masked.split('___').length - 1, concept.id).toBeLessThanOrEqual(3);
+    }
+  });
+
   it('masks whole words only', () => {
     const concept = { ...concepts[0], name: 'LL', short: undefined, summary: 'LL nằm dưới pullback.' };
     expect(maskLessonName(concept.summary, concept)).toBe('___ nằm dưới pullback.');
