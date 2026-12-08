@@ -1,13 +1,12 @@
-import type { Concept, Diagram } from '../types/course';
-import { normalizeText } from './courseSearch';
+import type { Concept, CourseModule, Diagram } from '../types/course';
 
-/** type: gõ tên bài/thuật ngữ · order: ghép các cụm từ thành câu đúng. */
+/** choice: chọn đúng tên bài từ hình + mô tả · order: ghép các cụm từ thành câu đúng. */
 export type QuizQuestion =
-  | { id: string; kind: 'type'; prompt: string; answers: string[]; hint: { firstLetter: string; length: number }; diagram?: Diagram }
+  | { id: string; kind: 'choice'; prompt: string; options: string[]; correctIndex: number; diagram?: Diagram }
   | { id: string; kind: 'order'; prompt: string; pieces: string[]; shuffled: number[] };
 
 export interface QuizPrompts {
-  typeLesson: (maskedSummary: string) => string;
+  chooseLesson: (maskedSummary: string) => string;
   orderSign: (lessonName: string) => string;
   orderUse: (lessonName: string) => string;
 }
@@ -15,6 +14,7 @@ export interface QuizPrompts {
 const MASK = '___';
 const MIN_TOKEN_LENGTH = 2;
 const MAX_PIECES = 7;
+const CHOICE_COUNT = 4;
 
 function hashSeed(text: string): number {
   let hash = 2166136261;
@@ -53,44 +53,6 @@ function revealingTokens(concept: Concept): string[] {
 /** Che tên bài trong phần tóm tắt để câu hỏi không lộ đáp án. */
 export function maskLessonName(summary: string, concept: Concept): string {
   return revealingTokens(concept).reduce((text, token) => text.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(token)}(?![\\p{L}\\p{N}])`, 'giu'), MASK), summary);
-}
-
-/** Bỏ dấu, hoa/thường, khoảng trắng và ký tự đặc biệt: "Kill Zone" = "killzone" = "KILL-ZONE". */
-export function normalizeAnswer(text: string): string {
-  return normalizeText(text).replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '');
-}
-
-const TYPO_FREE_LENGTH = 7;
-const ONE_TYPO_MAX_LENGTH = 8;
-
-/** Số lỗi gõ cho phép theo độ dài đáp án: tên ngắn (BOS, Pha B) phải đúng hẳn để không nhầm sang bài khác. */
-export function allowedTypos(normalizedAnswer: string): number {
-  if (normalizedAnswer.length < TYPO_FREE_LENGTH) return 0;
-  return normalizedAnswer.length <= ONE_TYPO_MAX_LENGTH ? 1 : 2;
-}
-
-/** Khoảng cách Levenshtein: số lần thêm/xoá/thay một ký tự để biến a thành b. */
-export function editDistance(a: string, b: string): number {
-  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
-  for (let row = 1; row <= a.length; row += 1) {
-    const current = [row];
-    for (let column = 1; column <= b.length; column += 1) {
-      const substitution = previous[column - 1] + (a[row - 1] === b[column - 1] ? 0 : 1);
-      current.push(Math.min(previous[column] + 1, current[column - 1] + 1, substitution));
-    }
-    previous = current;
-  }
-  return previous[b.length];
-}
-
-/** Đúng khi khớp một đáp án sau khi chuẩn hoá, cho phép gõ sai 1–2 ký tự với tên dài. */
-export function isTypedAnswerCorrect(input: string, answers: string[]): boolean {
-  const typed = normalizeAnswer(input);
-  if (typed.length === 0) return false;
-  return answers.some((answer) => {
-    const expected = normalizeAnswer(answer);
-    return expected === typed || editDistance(expected, typed) <= allowedTypos(expected);
-  });
 }
 
 /** Hình minh hoạ của bài với tên bài trong nhãn, tiêu đề và chú thích đã bị che. */
@@ -142,21 +104,34 @@ function orderQuestion(id: string, prompt: string, sentences: string[], random: 
   return { id, kind: 'order', prompt, pieces, shuffled: shuffledOrder(pieces.length, random) };
 }
 
-/** 3 câu sinh từ nội dung bài: gõ tên bài từ mô tả, ghép câu dấu hiệu nhận diện, ghép câu cách sử dụng. */
-export function buildLessonQuiz(concept: Concept, prompts: QuizPrompts, attempt = 0): QuizQuestion[] {
-  const random = seededRandom(hashSeed(`${concept.id}:${attempt}`));
-  const answers = [...new Set([...concept.quizAnswers, concept.name])];
-  const hintAnswer = answers[0];
-  const typeQuestion: QuizQuestion = {
-    id: `${concept.id}-type`,
-    kind: 'type',
-    prompt: prompts.typeLesson(maskLessonName(concept.summary, concept)),
-    answers,
-    hint: { firstLetter: hintAnswer.charAt(0), length: normalizeAnswer(hintAnswer).length },
+/** 3 tên bài khác làm phương án nhiễu: ưu tiên cùng module (dễ nhầm hơn), thiếu thì lấy module khác. */
+function pickDistractors(concept: Concept, modules: CourseModule[], random: () => number): string[] {
+  const shuffle = (names: string[]) => names.map((name) => ({ name, key: random() })).sort((a, b) => a.key - b.key).map(({ name }) => name);
+  const isOther = (other: Concept) => other.id !== concept.id && other.name !== concept.name;
+  const sameModule = modules.find((module) => module.concepts.some((item) => item.id === concept.id))?.concepts.filter(isOther) ?? [];
+  const otherModules = modules.flatMap((module) => module.concepts).filter((item) => isOther(item) && !sameModule.includes(item));
+  return [...shuffle(sameModule.map((item) => item.name)), ...shuffle(otherModules.map((item) => item.name))].slice(0, CHOICE_COUNT - 1);
+}
+
+function choiceQuestion(concept: Concept, modules: CourseModule[], prompts: QuizPrompts, random: () => number): QuizQuestion {
+  const distractors = pickDistractors(concept, modules, random);
+  const correctIndex = Math.floor(random() * (distractors.length + 1));
+  const options = [...distractors.slice(0, correctIndex), concept.name, ...distractors.slice(correctIndex)];
+  return {
+    id: `${concept.id}-choice`,
+    kind: 'choice',
+    prompt: prompts.chooseLesson(maskLessonName(concept.summary, concept)),
+    options,
+    correctIndex,
     diagram: maskedLessonDiagram(concept),
   };
+}
+
+/** 3 câu sinh từ nội dung bài: chọn tên bài từ hình + mô tả, ghép câu dấu hiệu nhận diện, ghép câu cách sử dụng. */
+export function buildLessonQuiz(concept: Concept, modules: CourseModule[], prompts: QuizPrompts, attempt = 0): QuizQuestion[] {
+  const random = seededRandom(hashSeed(`${concept.id}:${attempt}`));
   return [
-    typeQuestion,
+    choiceQuestion(concept, modules, prompts, random),
     orderQuestion(`${concept.id}-sign`, prompts.orderSign(concept.name), concept.identify, random),
     orderQuestion(`${concept.id}-use`, prompts.orderUse(concept.name), concept.use, random),
   ].filter((question): question is QuizQuestion => question !== null);

@@ -2,38 +2,51 @@ import { describe, expect, it } from 'vitest';
 import { COURSE_MODULES } from '../constants/course';
 import { translateCourseData } from '../i18n/localizeCourse';
 import { COURSE_EN } from '../i18n/locales/en/course';
-import { allowedTypos, buildLessonQuiz, editDistance, isOrderCorrect, isTypedAnswerCorrect, maskLessonName, maskedLessonDiagram, normalizeAnswer, shuffledOrder, splitIntoPieces } from './courseQuiz';
+import { buildLessonQuiz, isOrderCorrect, maskLessonName, maskedLessonDiagram, shuffledOrder, splitIntoPieces } from './courseQuiz';
 
-const prompts = { typeLesson: (summary: string) => `Q1 ${summary}`, orderSign: (name: string) => `Q2 ${name}`, orderUse: (name: string) => `Q3 ${name}` };
+const prompts = { chooseLesson: (summary: string) => `Q1 ${summary}`, orderSign: (name: string) => `Q2 ${name}`, orderUse: (name: string) => `Q3 ${name}` };
 const concepts = COURSE_MODULES.flatMap((module) => module.concepts);
 
 describe('buildLessonQuiz', () => {
-  it('builds a typing question and 2 word-order questions for every lesson', () => {
-    for (const concept of concepts) {
-      const quiz = buildLessonQuiz(concept, prompts);
-      expect(quiz.map((question) => question.kind), concept.id).toEqual(['type', 'order', 'order']);
-      const [typeQuestion, signQuestion, useQuestion] = quiz;
-      if (typeQuestion.kind !== 'type' || signQuestion.kind !== 'order' || useQuestion.kind !== 'order') throw new Error('kind');
-      expect(isTypedAnswerCorrect(concept.name, typeQuestion.answers), concept.id).toBe(true);
-      expect(typeQuestion.hint.firstLetter, `${concept.id} hint`).toBe(concept.quizAnswers[0].charAt(0));
-      expect(typeQuestion.hint.length, `${concept.id} hint`).toBe(normalizeAnswer(concept.quizAnswers[0]).length);
-      expect(concept.identify).toContain(signQuestion.pieces.join(' '));
-      expect(concept.use).toContain(useQuestion.pieces.join(' '));
-      for (const question of [signQuestion, useQuestion]) {
-        expect(question.pieces.length, question.id).toBeGreaterThanOrEqual(2);
-        expect(isOrderCorrect(question.shuffled, question.pieces), question.id).toBe(false);
+  it('builds a lesson-name choice and 2 word-order questions for every lesson', () => {
+    for (const module of COURSE_MODULES) {
+      for (const concept of module.concepts) {
+        const quiz = buildLessonQuiz(concept, COURSE_MODULES, prompts);
+        expect(quiz.map((question) => question.kind), concept.id).toEqual(['choice', 'order', 'order']);
+        const [choice, signQuestion, useQuestion] = quiz;
+        if (choice.kind !== 'choice' || signQuestion.kind !== 'order' || useQuestion.kind !== 'order') throw new Error('kind');
+        expect(choice.options, concept.id).toHaveLength(4);
+        expect(new Set(choice.options).size, concept.id).toBe(4);
+        expect(choice.options[choice.correctIndex], concept.id).toBe(concept.name);
+        expect(choice.options.filter((option) => option === concept.name), concept.id).toHaveLength(1);
+        const moduleNames = module.concepts.map((item) => item.name);
+        if (module.concepts.length >= 4) expect(choice.options.every((option) => moduleNames.includes(option)), `${concept.id} same module`).toBe(true);
+        expect(concept.identify).toContain(signQuestion.pieces.join(' '));
+        expect(concept.use).toContain(useQuestion.pieces.join(' '));
+        for (const question of [signQuestion, useQuestion]) {
+          expect(question.pieces.length, question.id).toBeGreaterThanOrEqual(2);
+          expect(isOrderCorrect(question.shuffled, question.pieces), question.id).toBe(false);
+        }
       }
     }
   });
 
+  it('moves the correct option around between lessons', () => {
+    const positions = concepts.map((concept) => {
+      const [choice] = buildLessonQuiz(concept, COURSE_MODULES, prompts);
+      return choice.kind === 'choice' ? choice.correctIndex : -1;
+    });
+    expect(new Set(positions)).toEqual(new Set([0, 1, 2, 3]));
+  });
+
   it('changes the sentence or the shuffle on another attempt', () => {
     const concept = concepts[3];
-    expect(buildLessonQuiz(concept, prompts, 0)).toEqual(buildLessonQuiz(concept, prompts, 0));
-    const attempts = [0, 1, 2, 3].map((attempt) => JSON.stringify(buildLessonQuiz(concept, prompts, attempt)));
+    expect(buildLessonQuiz(concept, COURSE_MODULES, prompts, 0)).toEqual(buildLessonQuiz(concept, COURSE_MODULES, prompts, 0));
+    const attempts = [0, 1, 2, 3].map((attempt) => JSON.stringify(buildLessonQuiz(concept, COURSE_MODULES, prompts, attempt)));
     expect(new Set(attempts).size).toBeGreaterThan(1);
   });
 
-  it('shows every lesson chart in the typing question without leaking the name', () => {
+  it('shows every lesson chart in the choice question without leaking the name', () => {
     for (const concept of concepts) {
       const diagram = maskedLessonDiagram(concept);
       expect(diagram, concept.id).toBeDefined();
@@ -52,15 +65,17 @@ describe('buildLessonQuiz', () => {
   it.each([
     ['vi', concepts],
     ['en', translateCourseData(concepts, COURSE_EN)],
-  ])('maps every typed answer, typos included, to exactly one lesson (%s)', (_, lessons) => {
-    const entries = lessons.flatMap((concept) => concept.quizAnswers.map((answer) => ({ id: concept.id, answer, key: normalizeAnswer(answer) })));
-    for (const entry of entries) expect(entry.key.length, `${entry.id}: ${entry.answer}`).toBeGreaterThan(0);
-    for (const [index, first] of entries.entries()) {
-      for (const second of entries.slice(index + 1)) {
-        if (first.id === second.id) continue;
-        const distance = editDistance(first.key, second.key);
-        const isConfusable = distance <= Math.max(allowedTypos(first.key), allowedTypos(second.key));
-        expect(isConfusable, `${first.answer} (${first.id}) ~ ${second.answer} (${second.id})`).toBe(false);
+  ])('gives every lesson a unique name so each option maps to one lesson (%s)', (_, lessons) => {
+    const names = lessons.map((concept) => concept.name.toLowerCase());
+    expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([]);
+  });
+
+  it('never shows a name of the lesson in the choice prompt', () => {
+    for (const concept of concepts) {
+      const [choice] = buildLessonQuiz(concept, COURSE_MODULES, prompts);
+      for (const answer of concept.quizAnswers) {
+        const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${answer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu');
+        expect(pattern.test(choice.prompt), `${concept.id}: ${answer}`).toBe(false);
       }
     }
   });
@@ -77,23 +92,6 @@ describe('buildLessonQuiz', () => {
 });
 
 describe('answer checks', () => {
-  it('accepts typed answers without accents, case or extra spaces', () => {
-    const answers = ['OB — Order Block', 'Order Block', 'OB'];
-    expect(isTypedAnswerCorrect('  order   block ', answers)).toBe(true);
-    expect(isTypedAnswerCorrect('ob', answers)).toBe(true);
-    expect(isTypedAnswerCorrect('nen nhat', ['Nến Nhật'])).toBe(true);
-    expect(isTypedAnswerCorrect('fvg', answers)).toBe(false);
-    expect(isTypedAnswerCorrect('   ', answers)).toBe(false);
-    expect(isTypedAnswerCorrect('ORDERBLOCK', answers)).toBe(true);
-    expect(isTypedAnswerCorrect('Order-Block', answers)).toBe(true);
-    expect(isTypedAnswerCorrect('ınducement', ['Inducement'])).toBe(true);
-    expect(isTypedAnswerCorrect('Pinbar', ['Nến rút râu', 'Pin bar'])).toBe(true);
-    expect(isTypedAnswerCorrect('engufing', ['Nến nhấn chìm', 'Engulfing'])).toBe(true);
-    expect(isTypedAnswerCorrect('kil zone', ['Kill Zone'])).toBe(true);
-    expect(isTypedAnswerCorrect('BOS', ['CHoCH'])).toBe(false);
-    expect(isTypedAnswerCorrect('Pha E', ['Pha B'])).toBe(false);
-  });
-
   it('splits sentences into at most 7 pieces without losing words', () => {
     const sentence = 'Giá thủng đáy vùng (đáy SC) rồi đóng cửa quay lại trong vùng sau đó tăng mạnh.';
     const pieces = splitIntoPieces(sentence);
