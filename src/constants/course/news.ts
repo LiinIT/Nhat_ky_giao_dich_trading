@@ -1,5 +1,9 @@
 import type { CourseModule } from '../../types/course';
-import { buildCandles } from '../../utils/candleBuilder';
+import { buildCandles, type CandleStep } from '../../utils/candleBuilder';
+
+const CALENDAR_WICK = 0.6;
+const CALENDAR_BEFORE: CandleStep[] = [1988, 1991, 1990, 1994, 1997, 1999, 2000, 1999.5, 2000.5, 2000];
+const CALENDAR_SPIKE: CandleStep = { o: 2000, c: 2011, h: 2013, l: 1992 };
 
 export const NEWS_MODULE: CourseModule = {
   id: 'news',
@@ -11,35 +15,68 @@ export const NEWS_MODULE: CourseModule = {
       id: 'news-calendar',
       name: 'Đọc lịch kinh tế',
       short: 'Economic calendar',
-      summary: 'Lịch kinh tế cho biết tin nào ra lúc nào, mức tác động bao nhiêu và thị trường đang kỳ vọng con số nào.',
+      summary: 'Thời gian biểu các tin có thể làm giá chạy mạnh. Mỗi dòng cho biết: mấy giờ ra, tin của đồng tiền nào, mạnh hay yếu, và con số thị trường đang chờ.',
       identify: [
-        'Màu tác động: đỏ = mạnh (NFP, CPI, FOMC), cam = trung bình, vàng = yếu.',
-        'Previous: số kỳ trước. Forecast: dự báo của giới phân tích. Actual: số thực tế khi tin ra.',
-        'Cột tiền tệ: tin USD tác động lên mọi cặp có USD, vàng và chỉ số Mỹ.',
-        'Giờ ra tin Mỹ đổi theo mùa: 8:30 New York = 19:30 giờ VN (mùa hè Mỹ) hoặc 20:30 (mùa đông).',
+        'Giờ: lúc tin ra. Tin Mỹ thường 8:30 sáng New York = 19:30 giờ VN (mùa hè Mỹ) hoặc 20:30 (mùa đông).',
+        'Tiền tệ: tin của nước nào. Tin USD tác động lên mọi cặp có USD, vàng (XAU/USD) và Nasdaq.',
+        'Tác động Cao (đỏ): giá có thể chạy vài chục giá trong vài phút. Trung bình (cam): chú ý nếu đúng đồng tiền bạn giao dịch. Thấp (vàng): gần như bỏ qua.',
+        'Previous = số kỳ trước. Forecast = số thị trường đang chờ. Actual = số thật, chỉ có khi tin ra.',
+      ],
+      parts: [
+        'Giờ: 19:30, thứ Tư',
+        'Tiền tệ: USD',
+        'Tác động: Cao (đỏ)',
+        'Tin: CPI m/m (lạm phát tháng)',
+        'Previous 0,2% · Forecast 0,3% · Actual 0,5% → lạm phát cao hơn chờ đợi',
       ],
       use: [
-        'Đầu tuần: đánh dấu các tin đỏ trong tuần và ngày nào nên giao dịch ít lại.',
-        'Đầu ngày: xem tin trong ngày trước khi chọn bias; không vào lệnh mới trong 30 phút trước tin đỏ.',
-        'Trên trang Tin tức của app: lọc tin đỏ, xem đếm ngược và kịch bản tác động lên vàng / Nasdaq.',
+        'Sáng thứ Hai: lọc các tin tác động Cao trong tuần, ghi ra ngày và giờ.',
+        'Mỗi sáng: xem hôm nay có tin Cao không và ra lúc mấy giờ.',
+        '30 phút trước tin Cao: không mở lệnh mới; lệnh đang lời thì chốt bớt hoặc dời cắt lỗ về hoà vốn.',
+        'Sau tin 15–30 phút: chờ giá ổn định, spread thu hẹp rồi mới tìm điểm vào.',
+        'Trang Tin tức của app có sẵn bộ lọc, đếm ngược và kịch bản cho vàng / Nasdaq.',
       ],
-      why: 'Tin đỏ làm biến động tăng gấp nhiều lần trong vài phút; không biết lịch là để may rủi quyết định lệnh của bạn.',
-      origin: 'Các tổ chức điều chỉnh vị thế theo số liệu kinh tế, nên thanh khoản và biến động dồn vào đúng giờ ra tin.',
-      example: 'Thứ Sáu đầu tháng có NFP lúc 19:30 (giờ VN, mùa hè). Bạn đang có lệnh vàng lời 1R lúc 19:00 → chốt bớt hoặc dời cắt lỗ về hoà vốn trước giờ tin.',
+      why: 'Đúng giờ tin Cao, giá có thể chạy trong 1 phút bằng cả buổi bình thường, spread giãn rộng và lệnh dễ bị trượt giá. Biết lịch trước thì bạn chủ động né hoặc chuẩn bị, thay vì bị bất ngờ.',
+      origin: 'Quỹ và ngân hàng điều chỉnh vị thế theo số liệu kinh tế (lạm phát, việc làm, lãi suất). Họ chờ số liệu ra mới hành động, nên trước tin giá đi ngang, còn đúng giờ tin thì lệnh lớn đổ vào cùng lúc.',
+      example: 'Thứ Sáu đầu tháng có NFP lúc 19:30 (giờ VN, mùa hè). 19:00 bạn đang có lệnh mua vàng lời 1R → chốt một nửa và dời cắt lỗ về hoà vốn. 19:30 giá giật mạnh nhưng lệnh đã an toàn. Sau 15–30 phút giá ổn định mới tìm điểm vào mới.',
       mistakes: [
-        'Chỉ nhìn màu đỏ mà bỏ qua tin cam của đồng tiền đang giao dịch.',
+        'Chỉ nhìn tin đỏ mà bỏ qua tin cam của chính đồng tiền đang giao dịch.',
         'Quên đổi giờ mùa hè / mùa đông nên vào lệnh đúng lúc tin ra.',
+        'Vào lệnh ngay khi tin vừa ra, lúc spread còn giãn rộng.',
       ],
       journalFactor: 'Tin tức kinh tế',
-      diagram: {
-        candles: buildCandles(100, [100.6, 100.2, 100.8, 100.5, 101, 100.7, { c: 104.5, h: 105.2, l: 99.6 }, 103.4, 104, 105.2, 104.6, 105.8]),
-        annotations: [
-          { kind: 'zone', from: 0, to: 5, top: 102.5, bottom: 98.8, label: 'Trước tin: đi ngang', tone: 'muted' },
-          { kind: 'divider', at: 6, label: 'Tin đỏ ra' },
-          { kind: 'mark', at: 6, price: 105.2, label: 'Biến động mạnh', tone: 'bull' },
-        ],
-        caption: 'Trước tin đỏ giá thường đi ngang hẹp; đúng giờ tin biến động bùng lên.',
-      },
+      slides: [
+        {
+          title: '19:00 – Trước tin',
+          candles: buildCandles(1984, CALENDAR_BEFORE, CALENDAR_WICK),
+          annotations: [
+            { kind: 'line', price: 1990, from: 1, label: 'Vào 1990 → cắt lỗ mới', tone: 'accent' },
+            { kind: 'line', price: 1980, from: 1, label: 'Cắt lỗ cũ 1980', tone: 'bear', dashed: true },
+            { kind: 'mark', at: 7, price: 2001, label: '+1R', tone: 'bull' },
+          ],
+          caption: 'Còn 30 phút đến NFP, lệnh mua vàng đang lời 1R. Không mở lệnh mới; chốt một nửa và dời cắt lỗ từ 1980 lên hoà vốn 1990.',
+        },
+        {
+          title: '19:30 – Tin ra',
+          candles: buildCandles(1984, [...CALENDAR_BEFORE, CALENDAR_SPIKE, 2009, 2012], CALENDAR_WICK),
+          annotations: [
+            { kind: 'divider', at: 10, label: 'NFP 19:30' },
+            { kind: 'line', price: 1990, from: 4, label: 'Cắt lỗ hoà vốn 1990', tone: 'accent', dashed: true, labelSide: 'start' },
+            { kind: 'callout', at: 10, price: 1992, label: 'Giật 1992', tone: 'bear', side: 'right' },
+          ],
+          caption: 'Nến tin giật xuống 1992 rồi bật lên 2013 chỉ trong vài phút. Cắt lỗ đã ở hoà vốn nên giá đi hướng nào bạn cũng không lỗ.',
+        },
+        {
+          title: 'Sau tin – Chờ ổn định',
+          candles: buildCandles(1984, [...CALENDAR_BEFORE, CALENDAR_SPIKE, 2009, 2012, 2008, 2009.5, 2007.5, 2009, 2012, 2015, 2018], CALENDAR_WICK),
+          annotations: [
+            { kind: 'divider', at: 10, label: 'NFP' },
+            { kind: 'zone', from: 13, to: 16, top: 2012.6, bottom: 2006, label: 'Chờ 15–30 phút', tone: 'muted' },
+            { kind: 'mark', at: 17, price: 2008.4, label: 'Vào lại', tone: 'bull', below: true },
+          ],
+          caption: 'Sau 15–30 phút giá đi ngang lại, spread thu hẹp. Lúc này mới tìm điểm vào mới theo hướng số liệu.',
+        },
+      ],
     },
     {
       id: 'news-surprise',
