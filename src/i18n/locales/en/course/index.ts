@@ -7,6 +7,7 @@ import { volumeEn } from './volume';
 import { wyckoffEn } from './wyckoff';
 import { psychologyEn } from './psychology';
 import { journalingEn } from './journaling';
+import { processEn } from './process';
 import { comboChartsEn } from './comboCharts';
 import { comboExamplesEn } from './comboExamples';
 import { combosEn } from './combos';
@@ -21,6 +22,7 @@ export const COURSE_EN: Record<string, string> = {
   ...wyckoffEn,
   ...psychologyEn,
   ...journalingEn,
+  ...processEn,
   ...comboChartsEn,
   ...comboExamplesEn,
   ...combosEn,

@@ -10,17 +10,6 @@ import {
   SWEEP_MSS_OB_EXAMPLES,
 } from './comboExamples';
 
-export const TRADING_PROCESS: string[] = [
-  'Xem lịch tin (trang Tin tức). Có tin đỏ sắp ra trong 30 phút → không vào lệnh mới.',
-  'Khung D1/H4: xu hướng tăng hay giảm? Thanh khoản (đỉnh/đáy) gần nhất ở đâu? → chọn hướng cho ngày (bias).',
-  'Khung H4/H1: đánh dấu vùng quan tâm (POI): OB, FVG, Breaker, hỗ trợ/kháng cự — đúng vùng Discount (mua) hoặc Premium (bán).',
-  'Chờ đến Kill Zone London hoặc New York. Không ngồi canh cả ngày.',
-  'Giá vào POI → xuống M15/M5 chờ: quét thanh khoản + CHoCH/MSS cùng hướng bias.',
-  'Vào lệnh ở FVG/OB khung nhỏ vừa tạo. Cắt lỗ ngoài đỉnh/đáy vừa quét. Rủi ro tối đa 1%.',
-  'Chốt lời ở thanh khoản đối diện (đỉnh/đáy cũ). R:R tối thiểu 1:2. Đạt 1:1 có thể dời cắt lỗ về hoà vốn.',
-  'Ghi lệnh vào Nhật ký: chọn đúng các yếu tố vào lệnh để trang Phân tích chỉ ra setup nào hiệu quả nhất.',
-];
-
 export const COMBOS: Combo[] = [
   {
     id: 'sweep-choch-fvg',

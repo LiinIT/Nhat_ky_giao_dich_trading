@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { COMBO_DISTINCTIONS, COMBOS, COURSE_MODULES, GLOSSARY, TRADING_PROCESS } from '../constants/course';
+import { COMBO_DISTINCTIONS, COMBOS, COURSE_MODULES, GLOSSARY, TRADING_PROCESS, TRADING_PROCESS_EXAMPLE } from '../constants/course';
 import { COURSE_EN } from './locales/en/course';
 import { translateCourseData } from './localizeCourse';
 
 const VIETNAMESE_LETTERS = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
-const COURSE_DATA = [COURSE_MODULES, COMBOS, TRADING_PROCESS, GLOSSARY, COMBO_DISTINCTIONS];
+const COURSE_DATA = [COURSE_MODULES, COMBOS, TRADING_PROCESS, TRADING_PROCESS_EXAMPLE, GLOSSARY, COMBO_DISTINCTIONS];
 
 function collectStrings(value: unknown, out: string[] = []): string[] {
   if (typeof value === 'string') out.push(value);

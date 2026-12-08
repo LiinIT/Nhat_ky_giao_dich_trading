@@ -111,3 +111,12 @@ export interface CourseModule {
   appLink?: AppLink;
   concepts: Concept[];
 }
+
+export interface ProcessStep {
+  title: string;
+  detail: string;
+  /** Câu tự hỏi trước khi sang bước sau. */
+  check: string;
+  /** Một lệnh ví dụ xuyên suốt 8 bước. */
+  example: string;
+}

@@ -2,7 +2,8 @@ import { localizeCourse } from '../../i18n/localizeCourse';
 import type { CourseModule } from '../../types/course';
 import { BASICS_MODULE } from './basics';
 import { COMBO_DISTINCTIONS as RAW_COMBO_DISTINCTIONS } from './comboDistinctions';
-import { COMBOS as RAW_COMBOS, TRADING_PROCESS as RAW_TRADING_PROCESS } from './combos';
+import { COMBOS as RAW_COMBOS } from './combos';
+import { TRADING_PROCESS as RAW_TRADING_PROCESS, TRADING_PROCESS_EXAMPLE as RAW_TRADING_PROCESS_EXAMPLE } from './process';
 import { GLOSSARY as RAW_GLOSSARY } from './glossary';
 import { ICT_MODULE } from './ict';
 import { JOURNALING_MODULE } from './journaling';
@@ -24,5 +25,6 @@ export const COURSE_PARTS: { index: number; moduleIds: string[] }[] = [
   { index: 4, moduleIds: ['psychology', 'journaling'] },
 ];
 export const TRADING_PROCESS = localizeCourse(RAW_TRADING_PROCESS);
+export const TRADING_PROCESS_EXAMPLE = localizeCourse(RAW_TRADING_PROCESS_EXAMPLE);
 export const GLOSSARY = localizeCourse(RAW_GLOSSARY);
 export const COMBO_DISTINCTIONS = localizeCourse(RAW_COMBO_DISTINCTIONS);

@@ -1,12 +1,4 @@
 export const combosEn: Record<string, string> = {
-  "Xem lịch tin (trang Tin tức). Có tin đỏ sắp ra trong 30 phút → không vào lệnh mới.": "Check the news calendar (News page). Red-folder news within 30 minutes → no new trades.",
-  "Khung D1/H4: xu hướng tăng hay giảm? Thanh khoản (đỉnh/đáy) gần nhất ở đâu? → chọn hướng cho ngày (bias).": "D1/H4: is the trend up or down? Where is the nearest liquidity (high/low)? → choose the direction for the day (bias).",
-  "Khung H4/H1: đánh dấu vùng quan tâm (POI): OB, FVG, Breaker, hỗ trợ/kháng cự — đúng vùng Discount (mua) hoặc Premium (bán).": "H4/H1: mark points of interest (POI): OB, FVG, Breaker, support/resistance — in the Discount (buy) or Premium (sell) zone.",
-  "Chờ đến Kill Zone London hoặc New York. Không ngồi canh cả ngày.": "Wait for the London or New York Kill Zone. Do not watch the screen all day.",
-  "Giá vào POI → xuống M15/M5 chờ: quét thanh khoản + CHoCH/MSS cùng hướng bias.": "Price reaches the POI → drop to M15/M5 and wait for: a liquidity sweep + a CHoCH/MSS in the bias direction.",
-  "Vào lệnh ở FVG/OB khung nhỏ vừa tạo. Cắt lỗ ngoài đỉnh/đáy vừa quét. Rủi ro tối đa 1%.": "Enter at the lower timeframe FVG/OB just created. Stop loss beyond the swept high/low. Risk at most 1%.",
-  "Chốt lời ở thanh khoản đối diện (đỉnh/đáy cũ). R:R tối thiểu 1:2. Đạt 1:1 có thể dời cắt lỗ về hoà vốn.": "Take profit at the opposite liquidity (old high/low). Minimum R:R 1:2. At 1:1 you may move the stop loss to breakeven.",
-  "Ghi lệnh vào Nhật ký: chọn đúng các yếu tố vào lệnh để trang Phân tích chỉ ra setup nào hiệu quả nhất.": "Log the trade in the Journal: pick the right entry factors so the Analysis page shows which setup works best.",
   "Quét → CHoCH → FVG": "Sweep → CHoCH → FVG",
   "Mô hình đảo chiều phổ biến nhất của SMC: giá lấy thanh khoản, đổi cấu trúc, rồi hồi về FVG.": "The most common SMC reversal: price takes liquidity, shifts structure, then pulls back to the FVG.",
   "Thanh khoản (Equal Low / đáy cũ)": "Liquidity (Equal Low / old low)",
