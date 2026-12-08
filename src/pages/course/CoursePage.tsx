@@ -106,7 +106,7 @@ export function CoursePage() {
   };
 
   return (
-    <>
+    <div className="font-lesson">
       <p className="mb-3 flex items-center gap-2 text-sm font-semibold italic text-accent sm:text-base">
         <Flame className="h-4 w-4 shrink-0" /> {i18n.t('guide.courseSlogan')}
       </p>
@@ -166,6 +166,6 @@ export function CoursePage() {
         )}
       </AnimatePresence>
       <p className="mt-6 text-center text-xs text-muted">{i18n.t('guide.educationalMaterialNotInvestment')}</p>
-    </>
+    </div>
   );
 }

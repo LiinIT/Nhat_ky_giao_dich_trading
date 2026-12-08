@@ -16,6 +16,8 @@
   --color-loss: #ff6b6b;
   --color-warn: #f5b83d;
   --font-sans: 'Rubik', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Bài học: font hệ thống nét rõ, đủ dấu tiếng Việt */
+  --font-lesson: Tahoma, Verdana, 'Segoe UI', system-ui, sans-serif;
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
 }
 
