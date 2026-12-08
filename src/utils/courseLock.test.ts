@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COMBOS, COURSE_MODULES } from '../constants/course';
-import { withModuleStartsOpen, comboUnlockIndex, isFullPassCode, withFullPass, lessonOrder, lessonStatuses, missingRequirements, nextLessonId, previousLessonId, sortCombosByUnlock } from './courseLock';
+import { moduleLessonStatuses, comboUnlockIndex, isFullPassCode, withFullPass, lessonOrder, lessonStatuses, missingRequirements, nextLessonId, previousLessonId, sortCombosByUnlock } from './courseLock';
 
 const order = ['a', 'b', 'c'];
 const state = (completed: string[], quiz: string[]) => ({ completedIds: new Set(completed), passedQuizIds: new Set(quiz) });
@@ -78,22 +78,22 @@ describe('full pass', () => {
   });
 });
 
-describe('withModuleStartsOpen', () => {
+describe('moduleLessonStatuses', () => {
   const modules = [
     { ...COURSE_MODULES[0], concepts: [{ ...COURSE_MODULES[0].concepts[0], id: 'a1' }, { ...COURSE_MODULES[0].concepts[0], id: 'a2' }] },
-    { ...COURSE_MODULES[0], concepts: [{ ...COURSE_MODULES[0].concepts[0], id: 'b1' }, { ...COURSE_MODULES[0].concepts[0], id: 'b2' }] },
+    { ...COURSE_MODULES[0], concepts: [{ ...COURSE_MODULES[0].concepts[0], id: 'b1' }, { ...COURSE_MODULES[0].concepts[0], id: 'b2' }, { ...COURSE_MODULES[0].concepts[0], id: 'b3' }] },
   ];
-  const order = lessonOrder(modules);
+  const statusesFor = (completed: string[], quiz: string[]) => moduleLessonStatuses(modules, state(completed, quiz));
 
   it('opens the first lesson of every module but keeps the rest locked', () => {
-    const statuses = withModuleStartsOpen(lessonStatuses(order, { completedIds: new Set(), passedQuizIds: new Set() }), modules, new Set());
-    expect([...statuses.values()]).toEqual(['open', 'locked', 'open', 'locked']);
+    expect([...statusesFor([], []).values()]).toEqual(['open', 'locked', 'open', 'locked', 'locked']);
   });
 
-  it('shows a module start finished out of order as done', () => {
-    const completed = new Set(['b1']);
-    const statuses = withModuleStartsOpen(lessonStatuses(order, { completedIds: completed, passedQuizIds: completed }), modules, completed);
-    expect(statuses.get('b1')).toBe('done');
-    expect(statuses.get('b2')).toBe('locked');
+  it('continues inside a module even when earlier modules are unfinished', () => {
+    expect(statusesFor(['b1'], []).get('b2')).toBe('quiz');
+    const statuses = statusesFor(['b1'], ['b1']);
+    expect(statuses.get('a2')).toBe('locked');
+    expect(statuses.get('b2')).toBe('open');
+    expect(statuses.get('b3')).toBe('locked');
   });
 });

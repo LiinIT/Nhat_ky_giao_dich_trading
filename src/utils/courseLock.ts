@@ -28,15 +28,9 @@ export function lessonStatuses(order: string[], { completedIds, passedQuizIds }:
   return statuses;
 }
 
-/** Bài đầu tiên của mỗi module luôn mở để học thử; các bài sau vẫn theo lộ trình. */
-export function withModuleStartsOpen(statuses: Map<string, LessonStatus>, modules: CourseModule[], completedIds: ReadonlySet<string>): Map<string, LessonStatus> {
-  const result = new Map(statuses);
-  for (const module of modules) {
-    const firstId = module.concepts[0]?.id;
-    if (!firstId || result.get(firstId) === 'done' || result.get(firstId) === 'open') continue;
-    result.set(firstId, completedIds.has(firstId) ? 'done' : 'open');
-  }
-  return result;
+/** Mỗi module là một lộ trình riêng: bài đầu luôn mở, các bài sau mở lần lượt khi xong bài trước và làm đúng bài tập. */
+export function moduleLessonStatuses(modules: CourseModule[], progress: CourseProgressState): Map<string, LessonStatus> {
+  return new Map(modules.flatMap((module) => [...lessonStatuses(module.concepts.map((concept) => concept.id), progress)]));
 }
 
 export function previousLessonId(order: string[], conceptId: string): string | null {
