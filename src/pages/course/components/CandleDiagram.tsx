@@ -2,6 +2,7 @@ import type { Annotation, Diagram, Tone } from '../../../types/course';
 import { useChartTermTooltip } from '../../../hooks/useChartTermTooltip';
 import { priceRange } from '../../../utils/candleBuilder';
 import { ChartTermTooltip } from './ChartTermTooltip';
+import { VolumePane } from './VolumePane';
 import { i18n } from '../../../i18n';
 
 interface DiagramLayout {
@@ -12,11 +13,12 @@ interface DiagramLayout {
   maxStep: number;
   wickWidth: number;
   edgeSlots: number;
+  volumeHeight: number;
   svgClass: string;
 }
 
-const COMPACT_LAYOUT: DiagramLayout = { viewWidth: 300, height: 170, paddingX: 10, paddingY: 18, maxStep: 24, wickWidth: 1.2, edgeSlots: 1, svgClass: 'mx-auto h-auto w-full max-w-xl' };
-const WIDE_LAYOUT: DiagramLayout = { viewWidth: 900, height: 380, paddingX: 14, paddingY: 30, maxStep: 22, wickWidth: 1, edgeSlots: 4, svgClass: 'h-auto w-full min-w-[720px]' };
+const COMPACT_LAYOUT: DiagramLayout = { viewWidth: 300, height: 170, paddingX: 10, paddingY: 18, maxStep: 24, wickWidth: 1.2, edgeSlots: 1, volumeHeight: 64, svgClass: 'mx-auto h-auto w-full max-w-xl' };
+const WIDE_LAYOUT: DiagramLayout = { viewWidth: 900, height: 380, paddingX: 14, paddingY: 30, maxStep: 22, wickWidth: 1, edgeSlots: 4, volumeHeight: 110, svgClass: 'h-auto w-full min-w-[720px]' };
 const BODY_RATIO = 0.62;
 const LABEL_HALO = { paintOrder: 'stroke', stroke: 'var(--color-surface-2)', strokeWidth: 3, strokeLinejoin: 'round' } as const;
 
@@ -27,7 +29,7 @@ function annotationPrices(annotations: Annotation[]): number[] {
   return annotations.flatMap((annotation) => {
     if (annotation.kind === 'zone') return [annotation.top, annotation.bottom];
     if (annotation.kind === 'segment') return [annotation.fromPrice, annotation.toPrice];
-    if (annotation.kind === 'divider') return [];
+    if (annotation.kind === 'divider' || annotation.kind === 'volumeMark') return [];
     return [annotation.price];
   });
 }
@@ -38,6 +40,8 @@ export function CandleDiagram({ diagram, wide = false }: { diagram: Diagram; wid
   const layout = wide ? WIDE_LAYOUT : COMPACT_LAYOUT;
   const width = layout.viewWidth;
   const height = layout.height;
+  const hasVolume = candles.some((candle) => candle.volume !== undefined);
+  const svgHeight = hasVolume ? height + layout.volumeHeight : height;
   const labelSize = wide ? 'text-[11px]' : 'text-[9px]';
   const step = Math.min(layout.maxStep, (width - layout.paddingX * 2) / candles.length);
   const bodyWidth = step * BODY_RATIO;
@@ -56,13 +60,13 @@ export function CandleDiagram({ diagram, wide = false }: { diagram: Diagram; wid
   return (
     <figure className="rounded-2xl bg-surface-2/60 p-2 ring-1 ring-border/50">
       <div className={wide ? 'overflow-x-auto' : undefined}>
-      <svg viewBox={`0 0 ${width} ${height}`} className={layout.svgClass} role="img" aria-label={caption ?? i18n.t('guide.illustrationChart')}>
+      <svg viewBox={`0 0 ${width} ${svgHeight}`} className={layout.svgClass} role="img" aria-label={caption ?? i18n.t('guide.illustrationChart')}>
         {annotations.map((annotation, index) => {
           if (annotation.kind !== 'divider') return null;
           const dividerX = x(annotation.at) - step / 2;
           return (
             <g key={`divider-${index}`}>
-              <line x1={dividerX} x2={dividerX} y1={4} y2={height - 4} className="stroke-muted" strokeWidth={1} strokeDasharray="2 4" opacity={0.6} />
+              <line x1={dividerX} x2={dividerX} y1={4} y2={svgHeight - 4} className="stroke-muted" strokeWidth={1} strokeDasharray="2 4" opacity={0.6} />
               <text x={dividerX + 4} y={12} style={LABEL_HALO} className={`fill-muted ${labelSize} font-semibold`} {...bindTerm(annotation.label)}>
                 {annotation.label}
               </text>
@@ -154,6 +158,19 @@ export function CandleDiagram({ diagram, wide = false }: { diagram: Diagram; wid
           }
           return null;
         })}
+        {hasVolume && (
+          <VolumePane
+            candles={candles}
+            annotations={annotations}
+            top={height}
+            height={layout.volumeHeight - 4}
+            x={x}
+            bodyWidth={bodyWidth}
+            labelSize={labelSize}
+            textAnchor={markAnchor}
+            bindTerm={bindTerm}
+          />
+        )}
       </svg>
       </div>
       {caption && <figcaption className="mt-1 px-1 text-[11px] text-muted">{caption}</figcaption>}

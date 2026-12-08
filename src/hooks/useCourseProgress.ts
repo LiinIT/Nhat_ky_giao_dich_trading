@@ -1,80 +1,58 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { log } from '../lib/logger';
-import { fetchLearnedConceptIds, markConceptsLearned, unmarkConceptLearned } from '../services/courseProgressService';
+import { fetchLessonSteps, saveLessonStep, type LessonStep } from '../services/courseLessonService';
 import { useCurrentUser } from './authContext';
 
-const PROGRESS_KEY = ['course-progress'];
-const EMPTY: string[] = [];
+const PROGRESS_KEY = ['course-lessons'];
+const EMPTY: LessonStep[] = [];
 
-function legacyStorageKey(userId: string): string {
-  return `course-progress:${userId}`;
-}
-
-function readLegacyProgress(storageKey: string): string[] {
+/** Tiến độ cũ chỉ lưu "đã hiểu" trong trình duyệt; lộ trình mới bắt đầu lại nên xoá đi cho gọn. */
+function clearLegacyProgress(userId: string) {
   try {
-    const raw = localStorage.getItem(storageKey);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
+    localStorage.removeItem(`course-progress:${userId}`);
   } catch {
-    return [];
+    log.w('[course] localStorage unavailable, skip legacy cleanup');
   }
-}
-
-function useMigrateLegacyProgress(userId: string, serverIds: string[] | undefined) {
-  const queryClient = useQueryClient();
-  const hasRun = useRef(false);
-
-  useEffect(() => {
-    if (!serverIds || hasRun.current) return;
-    hasRun.current = true;
-    const storageKey = legacyStorageKey(userId);
-    const missing = readLegacyProgress(storageKey).filter((id) => !serverIds.includes(id));
-    if (!missing.length) {
-      localStorage.removeItem(storageKey);
-      return;
-    }
-    log.i(`[course] migrate local progress to server count=${missing.length}`);
-    markConceptsLearned(missing)
-      .then(() => {
-        localStorage.removeItem(storageKey);
-        return queryClient.invalidateQueries({ queryKey: PROGRESS_KEY });
-      })
-      .catch((error) => log.e('[course] migrate local progress failed', error));
-  }, [userId, serverIds, queryClient]);
 }
 
 export function useCourseProgress() {
   const user = useCurrentUser();
   const queryClient = useQueryClient();
-  const progressQuery = useQuery({ queryKey: PROGRESS_KEY, queryFn: fetchLearnedConceptIds });
-  useMigrateLegacyProgress(user.id, progressQuery.data);
+  const stepsQuery = useQuery({ queryKey: PROGRESS_KEY, queryFn: fetchLessonSteps });
 
-  const toggleMutation = useMutation({
-    mutationFn: ({ conceptId, isLearned }: { conceptId: string; isLearned: boolean }) =>
-      isLearned ? markConceptsLearned([conceptId]) : unmarkConceptLearned(conceptId),
-    onMutate: async ({ conceptId, isLearned }) => {
+  useEffect(() => clearLegacyProgress(user.id), [user.id]);
+
+  const stepMutation = useMutation({
+    mutationFn: saveLessonStep,
+    onMutate: async (step) => {
       await queryClient.cancelQueries({ queryKey: PROGRESS_KEY });
-      const previous = queryClient.getQueryData<string[]>(PROGRESS_KEY);
-      queryClient.setQueryData<string[]>(PROGRESS_KEY, (current = []) =>
-        isLearned ? [...current, conceptId] : current.filter((id) => id !== conceptId),
-      );
+      const previous = queryClient.getQueryData<LessonStep[]>(PROGRESS_KEY);
+      queryClient.setQueryData<LessonStep[]>(PROGRESS_KEY, (current = []) => [...current, step]);
       return { previous };
     },
-    onError: (error, { conceptId }, context) => {
-      log.e(`[course] toggle learned failed id=${conceptId}`, error);
+    onError: (error, step, context) => {
+      log.e(`[course] save step failed id=${step.conceptId} kind=${step.kind}`, error);
       queryClient.setQueryData(PROGRESS_KEY, context?.previous);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: PROGRESS_KEY }),
   });
 
-  const learnedIds = progressQuery.data ?? EMPTY;
+  const steps = stepsQuery.data ?? EMPTY;
+  const completedIds = useMemo(() => new Set(steps.filter((step) => step.kind === 'completed').map((step) => step.conceptId)), [steps]);
+  const passedQuizIds = useMemo(() => new Set(steps.filter((step) => step.kind === 'quiz').map((step) => step.conceptId)), [steps]);
 
-  const toggleLearned = (conceptId: string) => {
-    const isLearned = !learnedIds.includes(conceptId);
-    log.d(`[course] toggle learned id=${conceptId} learned=${isLearned}`);
-    toggleMutation.mutate({ conceptId, isLearned });
+  const saveStep = (step: LessonStep) => {
+    log.i(`[course] ${step.kind} id=${step.conceptId}`);
+    stepMutation.mutate(step);
   };
 
-  return { learnedIds, toggleLearned, hasSyncError: progressQuery.isError || toggleMutation.isError };
+  return {
+    completedIds,
+    passedQuizIds,
+    isLoading: stepsQuery.isLoading,
+    hasSyncError: stepsQuery.isError || stepMutation.isError,
+    completeLesson: (conceptId: string) => saveStep({ conceptId, kind: 'completed' }),
+    passQuiz: (conceptId: string) => saveStep({ conceptId, kind: 'quiz' }),
+  };
 }

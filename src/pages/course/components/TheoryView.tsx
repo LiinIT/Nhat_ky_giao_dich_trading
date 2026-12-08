@@ -1,23 +1,35 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import type { CourseModule } from '../../../types/course';
+import type { Concept, CourseModule } from '../../../types/course';
+import type { LessonStatus } from '../../../utils/courseLock';
 import type { ConceptMatch } from '../../../utils/courseSearch';
 import { ConceptCard } from './ConceptCard';
 import { ModulePicker } from './ModulePicker';
 import { i18n } from '../../../i18n';
 
+interface CoursePart {
+  index: number;
+  moduleIds: string[];
+}
+
 interface TheoryViewProps {
   modules: CourseModule[];
+  parts: CoursePart[];
   activeModuleId: string;
   searchMatches: ConceptMatch[] | null;
   openConceptId: string | null;
-  learnedIds: string[];
+  completedIds: ReadonlySet<string>;
+  statusOf: (conceptId: string) => LessonStatus;
+  previousOf: (conceptId: string) => Concept | null;
+  hasNext: (conceptId: string) => boolean;
   onSelectModule: (moduleId: string) => void;
   onToggleConcept: (conceptId: string) => void;
-  onToggleLearned: (conceptId: string) => void;
+  onComplete: (conceptId: string) => void;
+  onNext: (conceptId: string) => void;
 }
 
-export function TheoryView({ modules, activeModuleId, searchMatches, openConceptId, learnedIds, onSelectModule, onToggleConcept, onToggleLearned }: TheoryViewProps) {
+export function TheoryView(props: TheoryViewProps) {
+  const { modules, parts, activeModuleId, searchMatches, openConceptId, completedIds, statusOf, previousOf, hasNext, onSelectModule, onToggleConcept, onComplete, onNext } = props;
   const activeModule = modules.find((module) => module.id === activeModuleId) ?? modules[0];
   const items: ConceptMatch[] =
     searchMatches ?? activeModule.concepts.map((concept) => ({ moduleId: activeModule.id, moduleTitle: activeModule.title, concept }));
@@ -26,7 +38,14 @@ export function TheoryView({ modules, activeModuleId, searchMatches, openConcept
     <div className="space-y-3">
       {!searchMatches && (
         <>
-          <ModulePicker modules={modules} activeId={activeModule.id} learnedIds={learnedIds} onSelect={onSelectModule} />
+          <ModulePicker
+            modules={modules}
+            parts={parts}
+            activeId={activeModule.id}
+            completedIds={completedIds}
+            isModuleLocked={(module) => statusOf(module.concepts[0]?.id ?? '') === 'locked'}
+            onSelect={onSelectModule}
+          />
           <p className="text-sm text-muted">
             {activeModule.description}
             {activeModule.appLink && (
@@ -46,10 +65,13 @@ export function TheoryView({ modules, activeModuleId, searchMatches, openConcept
           key={concept.id}
           concept={concept}
           moduleLabel={searchMatches ? moduleTitle : undefined}
+          status={statusOf(concept.id)}
+          previousName={previousOf(concept.id)?.name ?? null}
           isOpen={openConceptId === concept.id}
-          isLearned={learnedIds.includes(concept.id)}
+          hasNext={hasNext(concept.id)}
           onToggle={() => onToggleConcept(concept.id)}
-          onToggleLearned={() => onToggleLearned(concept.id)}
+          onComplete={() => onComplete(concept.id)}
+          onNext={() => onNext(concept.id)}
         />
       ))}
     </div>

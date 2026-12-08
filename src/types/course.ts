@@ -5,6 +5,7 @@ export interface Candle {
   high: number;
   low: number;
   close: number;
+  volume?: number;
 }
 
 export type Annotation =
@@ -12,7 +13,8 @@ export type Annotation =
   | { kind: 'line'; price: number; from?: number; to?: number; label: string; tone: Tone; dashed?: boolean }
   | { kind: 'mark'; at: number; price: number; label: string; tone: Tone; below?: boolean }
   | { kind: 'segment'; from: number; fromPrice: number; to: number; toPrice: number; label: string; tone: Tone }
-  | { kind: 'divider'; at: number; label: string };
+  | { kind: 'divider'; at: number; label: string }
+  | { kind: 'volumeMark'; at: number; label: string; tone: Tone };
 
 export interface Diagram {
   candles: Candle[];
@@ -43,7 +45,9 @@ export interface Concept {
 export interface Combo {
   id: string;
   name: string;
-  level: 'Trung bình' | 'Nâng cao';
+  level: 'Cốt lõi' | 'Chuyên sâu';
+  /** Bài cần hoàn thành trước khi mở combo. */
+  requires: string[];
   summary: string;
   ingredients: string[];
   steps: string[];

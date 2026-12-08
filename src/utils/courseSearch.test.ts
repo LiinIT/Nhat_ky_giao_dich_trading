@@ -16,7 +16,7 @@ const MAX_COMBO_CANDLES = 100;
 
 function annotationIndexes(diagram: Diagram): number[] {
   return diagram.annotations.flatMap((annotation) => {
-    if (annotation.kind === 'mark' || annotation.kind === 'divider') return [annotation.at];
+    if (annotation.kind === 'mark' || annotation.kind === 'divider' || annotation.kind === 'volumeMark') return [annotation.at];
     if (annotation.kind === 'segment') return [annotation.from, annotation.to];
     return [annotation.from, annotation.to].filter((index): index is number => index !== undefined);
   });
@@ -49,6 +49,14 @@ describe('course content integrity', () => {
       diagram.candles.some((candle) => candle.high < Math.max(candle.open, candle.close) || candle.low > Math.min(candle.open, candle.close)),
     );
     expect(broken.map(({ id }) => id)).toEqual([]);
+  });
+
+  it('gives volume to every candle of a diagram or to none', () => {
+    const partial = allDiagrams.filter(({ diagram }) => {
+      const withVolume = diagram.candles.filter((candle) => candle.volume !== undefined).length;
+      return withVolume > 0 && withVolume < diagram.candles.length;
+    });
+    expect(partial.map(({ id }) => id)).toEqual([]);
   });
 
   it('gives every concept and combo a diagram, and every concept common mistakes', () => {

@@ -15,7 +15,7 @@ const TABLE_QUERY_KEYS: Record<string, string[]> = {
   news_items: ['news'],
   news_refresh_requests: ['news-refresh-request'],
   friendships: ['friendships'],
-  course_progress: ['course-progress'],
+  course_lessons: ['course-lessons'],
 };
 
 export function useRealtimeSync(userId: string) {

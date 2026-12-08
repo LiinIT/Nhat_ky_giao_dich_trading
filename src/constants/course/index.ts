@@ -8,10 +8,18 @@ import { ICT_MODULE } from './ict';
 import { NEWS_MODULE } from './news';
 import { PRICE_ACTION_MODULE } from './priceAction';
 import { SMC_MODULE } from './smc';
+import { VOLUME_MODULE } from './volume';
 import { WYCKOFF_MODULE } from './wyckoff';
 
-export const COURSE_MODULES: CourseModule[] = localizeCourse([BASICS_MODULE, PRICE_ACTION_MODULE, SMC_MODULE, ICT_MODULE, WYCKOFF_MODULE, NEWS_MODULE]);
+export const COURSE_MODULES: CourseModule[] = localizeCourse([BASICS_MODULE, PRICE_ACTION_MODULE, SMC_MODULE, ICT_MODULE, WYCKOFF_MODULE, VOLUME_MODULE, NEWS_MODULE]);
 export const COMBOS = localizeCourse(RAW_COMBOS);
+
+/** 3 phần lớn của lộ trình; các module nằm đúng thứ tự trong COURSE_MODULES. */
+export const COURSE_PARTS: { index: number; moduleIds: string[] }[] = [
+  { index: 1, moduleIds: ['basics', 'price-action'] },
+  { index: 2, moduleIds: ['smc', 'ict'] },
+  { index: 3, moduleIds: ['wyckoff', 'volume', 'news'] },
+];
 export const TRADING_PROCESS = localizeCourse(RAW_TRADING_PROCESS);
 export const GLOSSARY = localizeCourse(RAW_GLOSSARY);
 export const COMBO_DISTINCTIONS = localizeCourse(RAW_COMBO_DISTINCTIONS);

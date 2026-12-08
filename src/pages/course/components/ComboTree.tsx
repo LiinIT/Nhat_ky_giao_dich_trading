@@ -7,9 +7,9 @@ import { comboAnchorId } from '../../../utils/courseAnchors';
 import { ComboTreeGroup } from './ComboTreeGroup';
 import { i18n } from '../../../i18n';
 
-const LEVELS: Combo['level'][] = ['Trung bình', 'Nâng cao'];
+const LEVELS: Combo['level'][] = ['Cốt lõi', 'Chuyên sâu'];
 
-export function ComboTree({ combos }: { combos: Combo[] }) {
+export function ComboTree({ combos, isLocked }: { combos: Combo[]; isLocked: (combo: Combo) => boolean }) {
   const anchorIds = useMemo(() => combos.map((combo) => comboAnchorId(combo.id)), [combos]);
   const activeAnchorId = useActiveSection(anchorIds);
 
@@ -29,6 +29,7 @@ export function ComboTree({ combos }: { combos: Combo[] }) {
             key={level}
             level={level}
             combos={combos.filter((combo) => combo.level === level)}
+            isLocked={isLocked}
             activeAnchorId={activeAnchorId}
             onSelect={jumpTo}
           />

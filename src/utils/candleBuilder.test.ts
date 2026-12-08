@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCandles, priceRange } from './candleBuilder';
+import { buildCandles, priceRange, volumeAverage } from './candleBuilder';
 
 describe('buildCandles', () => {
   it('chains opens from previous closes and adds default wicks', () => {
@@ -15,5 +15,14 @@ describe('buildCandles', () => {
 
   it('computes the price range including extra levels', () => {
     expect(priceRange(buildCandles(50, [55]), [70])).toEqual({ min: 48.5, max: 70 });
+  });
+
+  it('passes volume through and supports a custom wick', () => {
+    const [candle] = buildCandles(100, [{ c: 102, v: 1.5 }], 0.5);
+    expect(candle).toEqual({ open: 100, close: 102, high: 102.5, low: 99.5, volume: 1.5 });
+  });
+
+  it('averages volume over the available window', () => {
+    expect(volumeAverage([2, 4, 6, 8], 2)).toEqual([2, 3, 5, 7]);
   });
 });

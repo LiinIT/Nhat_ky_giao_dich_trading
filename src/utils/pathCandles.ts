@@ -8,6 +8,10 @@ export interface PathLeg {
   low?: number;
   open?: number;
   band?: [number, number];
+  /** Volume trung bình của các nến trong nhịp (1 = bình thường). */
+  volume?: number;
+  /** Volume riêng cho nến cuối nhịp (vd. nến climax). */
+  endVolume?: number;
 }
 
 export interface PathSpec {
@@ -27,6 +31,9 @@ const DEFAULT_NOISE = 0.85;
 const DEFAULT_SEED = 7;
 const END_WICK_RATIO = 0.25;
 const INNER_WICK_RATIO = 0.6;
+const DEFAULT_VOLUME = 1;
+const VOLUME_JITTER = 0.35;
+const VOLUME_SEED_SALT = 0x9e3779b9;
 
 export function leg(to: number, bars: number, options: Omit<PathLeg, 'to' | 'bars'> = {}): PathLeg {
   return { to, bars, ...options };
@@ -94,5 +101,20 @@ export function buildPath({ start, legs, noise = DEFAULT_NOISE, seed = DEFAULT_S
     if (value === undefined) throw new Error(`[pathCandles] unknown leg name "${name}"`);
     return value;
   };
+  if (legs.some((item) => item.volume !== undefined || item.endVolume !== undefined)) attachVolume(candles, legs, seed);
   return { candles, at, index };
+}
+
+/** Dùng chuỗi ngẫu nhiên riêng để thêm volume không làm đổi hình dạng nến của biểu đồ cũ. */
+function attachVolume(candles: Candle[], legs: PathLeg[], seed: number) {
+  const random = seededRandom(seed ^ VOLUME_SEED_SALT);
+  let cursor = 0;
+  for (const item of legs) {
+    const base = item.volume ?? DEFAULT_VOLUME;
+    for (let bar = 1; bar <= item.bars; bar += 1) {
+      const jittered = base * (1 + (random() * 2 - 1) * VOLUME_JITTER);
+      candles[cursor].volume = round(bar === item.bars && item.endVolume !== undefined ? item.endVolume : jittered);
+      cursor += 1;
+    }
+  }
 }

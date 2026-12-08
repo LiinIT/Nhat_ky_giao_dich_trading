@@ -119,4 +119,24 @@ export const COMBO_DISTINCTIONS: Record<string, ComboDistinction[]> = {
     { comboId: 'crt', difference: 'Có thể coi biên đêm FOMC như một nến CRT; khác ở chỗ ở đây luôn chờ MSS khung nhỏ trong Kill Zone London.' },
     { comboId: 'news-sweep-mss', difference: 'Spike quét → MSS vào ngay sau tin; ở đây đứng ngoài lúc tin và chờ đến phiên London hôm sau.' },
   ],
+  'volume-breakout-retest': [
+    { comboId: 'breakout-retest-pin', difference: 'Cùng phá vỡ rồi retest; ở đây bộ lọc là volume (phá có volume lớn, retest volume cạn) thay vì hình dạng pin bar.' },
+    { comboId: 'volume-trend-pullback', difference: 'Cùng vào khi nhịp hồi volume cạn; ở đây nhịp hồi về một vùng vừa bị phá, còn combo kia là nhịp hồi giữa xu hướng đã có.' },
+    { comboId: 'volume-profile-vwap', difference: 'Cùng dùng volume nhưng đo theo thời gian (cột dưới nến) chứ không theo mức giá (POC/Value Area).' },
+  ],
+  'volume-climax-reversal': [
+    { comboId: 'spring-choch', difference: 'Cùng thuộc chu kỳ tích luỹ Wyckoff; Spring quét đáy vùng rồi đảo, còn ở đây tín hiệu chính là climax và nhịp test volume thấp.' },
+    { comboId: 'sweep-choch-fvg', difference: 'Cả hai chờ CHoCH xác nhận; ở đây điểm bắt đầu là nến climax volume cực đại sau xu hướng dài, không phải cú quét một đỉnh/đáy bất kỳ.' },
+    { comboId: 'volume-breakout-retest', difference: 'Đánh đảo chiều cuối xu hướng; combo kia đánh tiếp diễn sau khi giá phá khỏi vùng đi ngang.' },
+  ],
+  'volume-trend-pullback': [
+    { comboId: 'continuation-ob', difference: 'Cùng vào thuận xu hướng ở nhịp hồi; ở đây điểm vào xác định bằng volume cạn (No supply) thay vì chạm OB.' },
+    { comboId: 'volume-breakout-retest', difference: 'Combo kia cần một cú phá vùng trước; ở đây xu hướng đã chạy và chỉ chờ nhịp hồi.' },
+    { comboId: 'volume-climax-reversal', difference: 'Đi thuận xu hướng đang có; combo kia đánh ngược lại khi xu hướng kết thúc bằng climax.' },
+  ],
+  'wyckoff-jac-buec': [
+    { comboId: 'spring-choch', difference: 'Cùng chu kỳ tích luỹ; Spring + CHoCH vào sớm ngay ở đáy vùng (R:R cao, rủi ro cao), còn ở đây chờ giá vượt Creek rồi mới mua ở BUEC (xác nhận cao hơn).' },
+    { comboId: 'volume-breakout-retest', difference: 'BUEC chính là retest volume cạn, nhưng ở đây vùng đi ngang phải là tích luỹ Wyckoff đầy đủ (SC, AR, Spring), không phải vùng đi ngang bất kỳ.' },
+    { comboId: 'volume-climax-reversal', difference: 'Cả hai bắt đầu từ Selling climax; combo kia vào ngay sau CHoCH, còn ở đây kiên nhẫn chờ hết Pha B, C và JAC.' },
+  ],
 };

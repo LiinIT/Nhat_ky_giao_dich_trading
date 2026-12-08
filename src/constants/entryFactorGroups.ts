@@ -79,6 +79,7 @@ export const ENTRY_FACTOR_GROUPS: EntryFactorGroup[] = [
     factors: [
       'Volume Profile POC', 'VAH / VAL', 'HVN / LVN', 'Naked POC', 'Market profile', 'Delta / Cumulative delta', 'Footprint absorption',
       'Order book / DOM', 'Open interest', 'Funding rate', 'Liquidation levels', 'Tick volume phân kỳ',
+      'Volume xác nhận phá vỡ', 'Volume cạn khi hồi', 'Hấp thụ volume', 'No demand / No supply', 'Nỗ lực – kết quả (VSA)',
     ],
   },
   {

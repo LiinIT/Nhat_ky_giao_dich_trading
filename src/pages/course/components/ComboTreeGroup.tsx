@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Lock } from 'lucide-react';
 import type { Combo } from '../../../types/course';
 import { comboAnchorId } from '../../../utils/courseAnchors';
 import { displayValue } from '../../../i18n/valueLabels';
@@ -7,11 +7,12 @@ import { displayValue } from '../../../i18n/valueLabels';
 interface ComboTreeGroupProps {
   level: Combo['level'];
   combos: Combo[];
+  isLocked: (combo: Combo) => boolean;
   activeAnchorId: string | null;
   onSelect: (comboId: string) => void;
 }
 
-export function ComboTreeGroup({ level, combos, activeAnchorId, onSelect }: ComboTreeGroupProps) {
+export function ComboTreeGroup({ level, combos, isLocked, activeAnchorId, onSelect }: ComboTreeGroupProps) {
   const [isOpen, setIsOpen] = useState(true);
   if (combos.length === 0) return null;
 
@@ -38,7 +39,10 @@ export function ComboTreeGroup({ level, combos, activeAnchorId, onSelect }: Comb
                   onClick={() => onSelect(combo.id)}
                   className={`w-full rounded-lg px-2 py-1 text-left text-[13px] leading-snug transition-colors ${isActive ? 'bg-accent/15 font-medium text-accent' : 'text-text/80 hover:bg-surface-2 hover:text-text'}`}
                 >
-                  {combo.name}
+                  <span className={`inline-flex items-center gap-1 ${isLocked(combo) ? 'text-muted' : ''}`}>
+                    {isLocked(combo) && <Lock className="h-3 w-3 shrink-0" />}
+                    {combo.name}
+                  </span>
                 </button>
               </li>
             );

@@ -1,6 +1,7 @@
 import type { Combo } from '../../types/course';
 import { COMBO_SLIDES } from './comboCharts';
 import { NEWS_COMBO_SLIDES } from './newsComboCharts';
+import { VOLUME_COMBO_SLIDES } from './volumeComboCharts';
 import {
   CONTINUATION_EXAMPLES,
   HTF_POI_LTF_EXAMPLES,
@@ -24,7 +25,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'sweep-choch-fvg',
     name: 'Quét → CHoCH → FVG',
-    level: 'Trung bình',
+    level: 'Cốt lõi',
+    requires: ['liquidity', 'liquidity-sweep', 'choch', 'fvg'],
     summary: 'Mô hình đảo chiều phổ biến nhất của SMC: giá lấy thanh khoản, đổi cấu trúc, rồi hồi về FVG.',
     ingredients: ['Thanh khoản (Equal Low / đáy cũ)', 'Quét thanh khoản', 'CHoCH', 'FVG'],
     steps: [
@@ -44,7 +46,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'htf-poi-ltf',
     name: 'Vùng khung lớn + xác nhận khung nhỏ',
-    level: 'Trung bình',
+    level: 'Cốt lõi',
+    requires: ['timeframes', 'order-block', 'fvg', 'premium-discount', 'choch'],
     summary: 'Chọn vùng ở H4, vào lệnh ở M15/M5 → cắt lỗ ngắn, R:R rất lớn.',
     ingredients: ['OB/FVG H4', 'Premium/Discount', 'CHoCH M15', 'FVG M5'],
     steps: [
@@ -64,7 +67,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'sweep-mss-ob',
     name: 'Quét → MSS → OB',
-    level: 'Trung bình',
+    level: 'Cốt lõi',
+    requires: ['liquidity-sweep', 'order-block', 'mss'],
     summary: 'Giống "Quét → CHoCH → FVG" nhưng vào lệnh ở Order Block — cây nến ngược màu cuối cùng trước cú phá cấu trúc.',
     ingredients: ['Thanh khoản (đỉnh/đáy bằng nhau)', 'Quét thanh khoản', 'MSS', 'Order Block (OB / IOB)'],
     steps: [
@@ -84,7 +88,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'idm-ob',
     name: 'Inducement (IDM) → OB',
-    level: 'Nâng cao',
+    level: 'Chuyên sâu',
+    requires: ['bos', 'order-block', 'inducement', 'mss'],
     summary: 'Không vào ở lần hồi đầu tiên. Chờ giá quét IDM — đáy/đỉnh hồi gần nhất — rồi mới vào ở OB phía sau nó.',
     ingredients: ['MSS / BOS', 'IDM (đáy/đỉnh hồi đầu tiên)', 'Quét IDM', 'OB / Demand / Supply'],
     steps: [
@@ -104,7 +109,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'continuation-ob',
     name: 'Tiếp diễn: BOS → hồi về OB/FVG',
-    level: 'Trung bình',
+    level: 'Cốt lõi',
+    requires: ['bos', 'order-block', 'fvg'],
     summary: 'Đã có xu hướng rõ: mỗi lần BOS để lại OB/FVG — chờ giá hồi về đó để vào thuận dòng lệnh (order flow).',
     ingredients: ['Xu hướng (chuỗi BOS)', 'Order flow (OF)', 'OB / FVG của nhịp phá', 'Thanh khoản ngay trước OB'],
     steps: [
@@ -124,7 +130,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'po3-killzone',
     name: 'PO3 + Kill Zone',
-    level: 'Nâng cao',
+    level: 'Chuyên sâu',
+    requires: ['fvg', 'kill-zone', 'po3', 'mss', 'draw-on-liquidity'],
     summary: 'Biết hướng của ngày, đợi cú lừa đầu phiên London/New York rồi vào theo hướng thật.',
     ingredients: ['Daily bias', 'Giá mở cửa ngày', 'Đỉnh/đáy phiên Á', 'Kill Zone', 'MSS + FVG'],
     steps: [
@@ -143,7 +150,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'unicorn',
     name: 'Unicorn (Breaker + FVG)',
-    level: 'Nâng cao',
+    level: 'Chuyên sâu',
+    requires: ['breaker-block', 'fvg', 'liquidity-sweep'],
     summary: 'Breaker Block và FVG chồng lên nhau → vùng vào lệnh có xác suất rất cao.',
     ingredients: ['Quét thanh khoản', 'Breaker Block', 'FVG trùng Breaker'],
     steps: [
@@ -162,7 +170,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'ote-ob',
     name: 'OTE + OB thuận xu hướng',
-    level: 'Trung bình',
+    level: 'Cốt lõi',
+    requires: ['bos', 'order-block', 'ote'],
     summary: 'Trong xu hướng rõ, chờ giá hồi sâu về vùng OTE có OB/FVG trùng để vào tiếp xu hướng.',
     ingredients: ['BOS', 'Fibonacci OTE 62–79%', 'OB hoặc FVG trong vùng OTE'],
     steps: ['Xu hướng tăng vừa có BOS.', 'Kéo Fibonacci từ đáy đến đỉnh mới.', 'Tìm OB/FVG nằm trong 62–79%.', 'Đặt lệnh chờ ở đó.'],
@@ -176,7 +185,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'silver-bullet-fvg',
     name: 'Silver Bullet NY',
-    level: 'Nâng cao',
+    level: 'Chuyên sâu',
+    requires: ['fvg', 'liquidity-sweep', 'silver-bullet'],
     summary: 'Chỉ giao dịch trong 1 giờ (22:00–23:00 VN mùa đông): quét → FVG → vào.',
     ingredients: ['Khung giờ Silver Bullet', 'Quét thanh khoản', 'FVG M1–M5'],
     steps: [
@@ -195,7 +205,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'spring-choch',
     name: 'Wyckoff Spring + CHoCH',
-    level: 'Nâng cao',
+    level: 'Chuyên sâu',
+    requires: ['choch', 'accumulation', 'wyckoff-spring'],
     summary: 'Spring của Wyckoff chính là cú quét thanh khoản ở đáy vùng tích luỹ. Thêm CHoCH khung nhỏ để vào an toàn hơn.',
     ingredients: ['Vùng tích luỹ', 'Spring (quét đáy vùng)', 'CHoCH khung nhỏ', 'FVG/OB'],
     steps: ['Nhận diện vùng đi ngang sau đợt giảm dài.', 'Giá thủng đáy vùng rồi đóng cửa quay lại (Spring).', 'Khung nhỏ có CHoCH tăng.', 'Mua ở FVG/OB khung nhỏ.'],
@@ -209,7 +220,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'breakout-retest-pin',
     name: 'Phá vỡ – Retest – Pin bar',
-    level: 'Trung bình',
+    level: 'Cốt lõi',
+    requires: ['pin-bar', 'engulfing', 'breakout-retest'],
     summary: 'Mô hình Price Action cổ điển: kháng cự bị phá, quay lại kiểm tra, có nến xác nhận.',
     ingredients: ['Kháng cự rõ ràng', 'Nến đóng cửa phá vỡ', 'Retest', 'Pin bar / Nhấn chìm'],
     steps: ['Kháng cự chạm ít nhất 2 lần.', 'Nến thân dài đóng cửa trên kháng cự.', 'Giá quay về chạm kháng cự cũ.', 'Xuất hiện pin bar tăng → mua.'],
@@ -223,7 +235,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'crt',
     name: 'CRT – Candle Range Theory',
-    level: 'Trung bình',
+    level: 'Cốt lõi',
+    requires: ['timeframes', 'liquidity-sweep', 'kill-zone'],
     summary: 'Lấy đỉnh–đáy của một nến khung lớn làm biên độ. Nến sau quét một đầu rồi đóng cửa quay vào trong → giá thường chạy về đầu bên kia.',
     ingredients: ['Nến khung lớn (H4/D1) làm biên độ', 'Quét đỉnh/đáy của nến đó', 'Đóng cửa quay vào trong biên độ', 'Kill Zone / xác nhận khung nhỏ'],
     steps: [
@@ -246,7 +259,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'cisd',
     name: 'Quét → CISD',
-    level: 'Nâng cao',
+    level: 'Chuyên sâu',
+    requires: ['fvg', 'liquidity-sweep', 'displacement'],
     summary: 'Không chờ phá đỉnh/đáy swing (MSS): chỉ cần giá đóng cửa vượt giá mở của chuỗi nến ngược chiều ngay sau cú quét — vào sớm hơn, cắt lỗ ngắn hơn.',
     ingredients: ['Quét thanh khoản', 'Chuỗi nến cùng màu dẫn vào cú quét', 'Đóng cửa vượt giá mở của chuỗi (CISD)', 'FVG/OB của nhịp CISD'],
     steps: [
@@ -269,7 +283,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'quasimodo',
     name: 'Quasimodo (QML)',
-    level: 'Trung bình',
+    level: 'Cốt lõi',
+    requires: ['structure', 'bos', 'liquidity-sweep'],
     summary: 'Đỉnh → đáy → đỉnh cao hơn (quét) → đáy thấp hơn (phá). Vào lệnh khi giá hồi về mức vai trái — nơi người mua đuổi bị kẹt.',
     ingredients: ['Đỉnh vai trái (H)', 'Đáy (L)', 'Đỉnh cao hơn quét thanh khoản (HH)', 'Đáy thấp hơn phá L (LL)', 'Mức QML = đỉnh vai trái'],
     steps: [
@@ -292,7 +307,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'utad-lpsy',
     name: 'Wyckoff UTAD + LPSY',
-    level: 'Nâng cao',
+    level: 'Chuyên sâu',
+    requires: ['distribution'],
     summary: 'Bản phân phối, ngược với Spring: giá quét đỉnh vùng đi ngang (UTAD), gãy xuống (SOW), rồi hồi yếu (LPSY) — bán ở LPSY.',
     ingredients: ['Vùng phân phối (đi ngang sau xu hướng tăng)', 'UTAD (quét đỉnh vùng)', 'SOW (phá đáy vùng)', 'LPSY (hồi yếu)'],
     steps: [
@@ -314,7 +330,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'sweep-ifvg',
     name: 'Quét → IFVG',
-    level: 'Nâng cao',
+    level: 'Chuyên sâu',
+    requires: ['fvg', 'liquidity-sweep', 'ifvg'],
     summary: 'FVG ngược chiều bị giá đóng cửa xuyên qua sau cú quét sẽ đổi vai thành IFVG — vào lệnh khi giá quay lại kiểm tra nó.',
     ingredients: ['FVG ngược chiều (FVG giảm khi định mua)', 'Quét thanh khoản', 'Nến đóng cửa xuyên qua FVG', 'Retest IFVG'],
     steps: [
@@ -336,7 +353,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'asian-judas',
     name: 'Biên phiên Á → Judas Swing London',
-    level: 'Trung bình',
+    level: 'Cốt lõi',
+    requires: ['kill-zone', 'mss', 'judas-swing'],
     summary: 'Phiên Á đi ngang tạo biên độ hẹp. Đầu phiên London giá quét một đầu biên (Judas Swing) rồi đảo chiều, chạy về đầu bên kia.',
     ingredients: ['Đỉnh/đáy phiên Á', 'Kill Zone London', 'Quét một đầu biên (Judas)', 'MSS + FVG/OB khung nhỏ'],
     steps: [
@@ -359,7 +377,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'pdh-pdl-sweep',
     name: 'Quét PDH/PDL + MSS',
-    level: 'Trung bình',
+    level: 'Cốt lõi',
+    requires: ['liquidity-sweep', 'mss', 'draw-on-liquidity'],
     summary: 'Đỉnh (PDH) và đáy (PDL) ngày hôm trước là thanh khoản ai cũng thấy. Giá quét qua rồi đổi cấu trúc → vào ngược lại về phía bên kia.',
     ingredients: ['PDH / PDL', 'Quét thanh khoản', 'MSS khung nhỏ', 'FVG/OB'],
     steps: [
@@ -381,7 +400,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'orb-ny',
     name: 'Opening Range Breakout (New York)',
-    level: 'Trung bình',
+    level: 'Cốt lõi',
+    requires: ['breakout-retest', 'draw-on-liquidity'],
     summary: 'Biên độ 15–30 phút đầu phiên cổ phiếu Mỹ là vùng cân bằng ban đầu. Nến đóng cửa phá biên + retest → đi theo hướng phá.',
     ingredients: ['Opening range 15–30 phút đầu (từ 20:30 / 21:30 giờ VN)', 'Nến đóng cửa phá biên', 'Retest mép biên', 'Bias ngày'],
     steps: [
@@ -404,7 +424,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'smt-sweep',
     name: 'SMT divergence + quét',
-    level: 'Nâng cao',
+    level: 'Chuyên sâu',
+    requires: ['liquidity-sweep', 'mss', 'smt'],
     summary: 'Hai cặp tương quan (EURUSD–GBPUSD, NAS100–S&P500): một cặp quét đáy mới, cặp kia không làm được → lực bán yếu, cú quét là bẫy.',
     ingredients: ['Hai tài sản tương quan cùng chiều', 'Cặp A tạo đáy (đỉnh) mới — quét', 'Cặp B không tạo đáy (đỉnh) mới', 'MSS trên cặp mạnh hơn'],
     steps: [
@@ -426,7 +447,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'opening-gap-fvg',
     name: 'NWOG/NDOG + FVG',
-    level: 'Nâng cao',
+    level: 'Chuyên sâu',
+    requires: ['fvg', 'displacement', 'opening-gap'],
     summary: 'Khoảng trống giữa giá đóng cửa và giá mở cửa phiên mới (tuần: NWOG, ngày: NDOG) hút giá như nam châm. Giá chạm mức 50% (CE) của gap rồi tạo FVG → vào lệnh.',
     ingredients: ['NWOG / NDOG', 'Mức CE 50% của gap', 'Displacement + FVG', 'Bias khung lớn'],
     steps: [
@@ -448,7 +470,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'mmxm',
     name: 'Market Maker Model (MMXM)',
-    level: 'Nâng cao',
+    level: 'Chuyên sâu',
+    requires: ['premium-discount', 'po3', 'mss', 'draw-on-liquidity'],
     summary: 'Mô hình khung lớn của ICT: vùng tích luỹ gốc → chương trình bán theo bậc thang → đảo chiều ở PD array khung lớn (SMR) → chương trình mua đi ngược lại từng bậc về vùng gốc. (Bản bán: đảo ngược.)',
     ingredients: ['Vùng tích luỹ gốc (original consolidation)', 'Chương trình bán: các đỉnh thấp dần', 'SMR tại PD array khung lớn', 'Chương trình mua: lấy lại từng bậc'],
     steps: [
@@ -470,7 +493,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'volume-profile-vwap',
     name: 'Volume Profile (POC/Value Area) + VWAP',
-    level: 'Nâng cao',
+    level: 'Chuyên sâu',
+    requires: ['support-resistance', 'volume-basics'],
     summary: 'Trường phái đấu giá (auction): giá được chấp nhận ở đâu thì khối lượng dồn ở đó. Giá hồi về POC trùng VWAP trong xu hướng → vào thuận xu hướng.',
     ingredients: ['Value Area (VAH/VAL — 70% khối lượng)', 'POC (mức khối lượng lớn nhất)', 'VWAP (giá trung bình theo khối lượng)', 'Xu hướng / giá nằm trên (dưới) VWAP'],
     steps: [
@@ -492,7 +516,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'news-sweep-mss',
     name: 'Sau tin: Spike quét → MSS',
-    level: 'Trung bình',
+    level: 'Cốt lõi',
+    requires: ['liquidity-sweep', 'mss', 'news-calendar', 'news-candle-structure'],
     summary: 'Không đoán tin. Để cú giật đầu tiên quét thanh khoản quanh vùng đi ngang trước tin, rồi vào theo MSS khi hướng thật lộ diện.',
     ingredients: ['Tin đỏ trên lịch kinh tế', 'Vùng đi ngang trước tin (đỉnh/đáy = thanh khoản)', 'Spike quét một đầu', 'MSS + FVG trên M5'],
     steps: [
@@ -516,7 +541,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'news-candle-half',
     name: 'Nến tin → hồi 50% → theo hướng thật',
-    level: 'Trung bình',
+    level: 'Cốt lõi',
+    requires: ['news-surprise', 'news-candle-structure'],
     summary: 'Khi số liệu lệch rõ so với dự báo, nến tin thường cho hướng đúng. Chờ giá hồi về 50% nến tin, giữ được thì vào theo hướng nến tin.',
     ingredients: ['Độ lệch lớn giữa Actual và Forecast', 'Nến tin M5 thân dài', 'Mức 50% của nến tin', 'Nến từ chối hoặc MSS nhỏ tại 50%'],
     steps: [
@@ -539,7 +565,8 @@ export const COMBOS: Combo[] = [
   {
     id: 'fomc-next-day',
     name: 'Biên đêm FOMC → giao dịch ngày hôm sau',
-    level: 'Nâng cao',
+    level: 'Chuyên sâu',
+    requires: ['kill-zone', 'mss', 'news-fomc'],
     summary: 'Đứng ngoài đêm FOMC. Đỉnh và đáy tạo ra trong đêm là thanh khoản; ngày hôm sau đầu London giá hay quét một đầu rồi chạy về đầu kia.',
     ingredients: ['Đỉnh / đáy đêm FOMC (14:00–16:00 New York)', 'Kill Zone London ngày hôm sau', 'Quét một đầu biên', 'MSS khung nhỏ'],
     steps: [
@@ -558,5 +585,105 @@ export const COMBOS: Combo[] = [
       'Giá phá biên và đóng cửa H1 vững bên ngoài — phá thật, không phải quét.',
     ],
     slides: NEWS_COMBO_SLIDES['fomc-next-day'],
+  },
+  {
+    id: 'volume-breakout-retest',
+    name: 'Phá vỡ volume lớn → retest volume cạn',
+    level: 'Cốt lõi',
+    requires: ['breakout-retest', 'volume-breakout'],
+    summary: 'Dùng volume để lọc phá vỡ: chỉ theo cú phá có volume vượt hẳn MA, và chỉ vào khi nhịp retest về vùng vừa phá có volume cạn.',
+    ingredients: ['Vùng đi ngang rõ ràng', 'Nến phá đóng cửa ngoài vùng, volume ≥ 1,5 lần MA', 'Retest về biên vùng với volume dưới MA', 'Nến tín hiệu volume tăng lại'],
+    steps: [
+      'Đánh dấu đỉnh và đáy vùng đi ngang.',
+      'Chờ nến đóng cửa ngoài vùng; kiểm tra volume nến phá phải vượt rõ MA.',
+      'Không đuổi nến phá; chờ giá hồi về biên vùng vừa phá.',
+      'Nhịp hồi phải có volume nhỏ dần, dưới MA.',
+      'Vào khi có nến thuận hướng phá với volume vượt MA tại vùng retest.',
+    ],
+    entry: 'Nến tín hiệu volume tăng tại biên vùng vừa phá.',
+    stopLoss: 'Dưới (trên) đáy (đỉnh) nhịp retest, trở lại bên trong vùng.',
+    target: 'Chiều cao vùng đi ngang chiếu từ điểm phá, hoặc thanh khoản kế tiếp.',
+    example: 'Vàng M15 đi ngang 2.330–2.342. Nến phá đóng 2.347 với volume gấp 2,7 MA. Giá hồi về 2.343 trong 5 nến volume dưới MA, nến tăng volume 1,7 MA → mua 2.345, cắt lỗ 2.340, mục tiêu 2.356 → R:R ≈ 1:2,2.',
+    avoid: [
+      'Nến phá có volume dưới MA — dễ là phá giả.',
+      'Nhịp retest có volume lớn hơn nến phá — phe đối diện đang phản công.',
+      'Giá đóng cửa sâu trở lại trong vùng ở nhịp retest.',
+    ],
+    slides: VOLUME_COMBO_SLIDES['volume-breakout-retest'],
+  },
+  {
+    id: 'volume-climax-reversal',
+    name: 'Climax → test volume thấp → CHoCH',
+    level: 'Chuyên sâu',
+    requires: ['choch', 'volume-climax'],
+    summary: 'Bắt đảo chiều sau xu hướng dài một cách có kỷ luật: climax cho biết phe đang thắng đã xả hết, test volume thấp cho biết họ không quay lại, CHoCH xác nhận hướng mới.',
+    ingredients: ['Xu hướng kéo dài', 'Nến climax: biên độ rộng nhất, volume cao nhất', 'Test lại vùng climax với volume nhỏ', 'CHoCH có volume lớn'],
+    steps: [
+      'Nhận diện nến climax sau một nhịp dài; đánh dấu đỉnh/đáy của nó.',
+      'Đánh dấu đỉnh (đáy) nhịp bật sau climax (AR).',
+      'Chờ giá test lại vùng climax; volume nhịp test phải thấp hơn hẳn nến climax.',
+      'Chờ giá phá đỉnh (đáy) AR với volume vượt MA — CHoCH.',
+      'Vào khi giá hồi sau CHoCH.',
+    ],
+    entry: 'Nhịp hồi đầu tiên sau CHoCH (OB/FVG của nhịp phá).',
+    stopLoss: 'Ngoài đáy (đỉnh) nhịp test.',
+    target: 'Đỉnh (đáy) gần nhất của xu hướng cũ, nơi bắt đầu nhịp xả cuối.',
+    example: 'Vàng H1 giảm từ 2.380 về 2.336, nến SC volume gấp 3,2 MA. AR lên 2.361. Test 2.338 với volume 0,45 MA. Giá phá 2.361 với volume 2,1 MA → mua 2.354 khi hồi, cắt lỗ 2.337, mục tiêu 2.392 → R:R ≈ 1:2,2.',
+    avoid: [
+      'Mua ngay trong nến climax khi giá còn đang rơi.',
+      'Nhịp test có volume gần bằng climax — phe bán vẫn còn.',
+      'Không có CHoCH: giá chỉ đi ngang sau climax, có thể là tích luỹ lại để giảm tiếp.',
+    ],
+    slides: VOLUME_COMBO_SLIDES['volume-climax-reversal'],
+  },
+  {
+    id: 'volume-trend-pullback',
+    name: 'Xu hướng: hồi volume cạn → vào thuận',
+    level: 'Cốt lõi',
+    requires: ['volume-pullback', 'volume-no-demand'],
+    summary: 'Trong xu hướng khoẻ, vào ở cuối nhịp hồi khi volume cạn kiệt (No supply / No demand) và nến tín hiệu thuận xu hướng có volume tăng trở lại.',
+    ingredients: ['Xu hướng rõ: nhịp đẩy volume trên MA', 'Nhịp hồi volume dưới MA', 'Nến No supply / No demand tại vùng (đỉnh cũ, OB, FVG)', 'Nến tín hiệu volume vượt MA'],
+    steps: [
+      'Xác nhận xu hướng: nhịp đẩy có volume lớn hơn nhịp hồi.',
+      'Chờ nhịp hồi chạm vùng: đỉnh (đáy) cũ, OB, FVG hoặc EMA.',
+      'Tìm nến hẹp có volume thấp nhất 3–5 nến (No supply trong xu hướng tăng).',
+      'Vào khi nến sau phá đỉnh (đáy) nến đó với volume vượt MA.',
+    ],
+    entry: 'Phá đỉnh (đáy) nến No supply (No demand) với volume tăng.',
+    stopLoss: 'Ngoài đáy (đỉnh) nhịp hồi.',
+    target: 'Đỉnh (đáy) nhịp đẩy trước, rồi chiều dài nhịp đẩy chiếu tiếp.',
+    example: 'Nasdaq M15 tăng, hồi về đỉnh cũ 18.140. Nến giảm hẹp volume 0,35 MA tại 18.142. Nến sau tăng phá đỉnh nó với volume 1,8 MA → mua 18.152, cắt lỗ 18.134, mục tiêu 18.200 → R:R ≈ 1:2,7.',
+    avoid: [
+      'Nhịp hồi có volume lớn hơn nhịp đẩy — xu hướng đang yếu.',
+      'Dùng ngược xu hướng khung lớn.',
+      'Nến tín hiệu volume vẫn dưới MA — chưa có lực quay lại.',
+    ],
+    slides: VOLUME_COMBO_SLIDES['volume-trend-pullback'],
+  },
+  {
+    id: 'wyckoff-jac-buec',
+    name: 'Wyckoff: Spring → JAC → BUEC',
+    level: 'Chuyên sâu',
+    requires: ['wyckoff-spring', 'wyckoff-sos-jac', 'wyckoff-lps-buec'],
+    summary: 'Đi theo trọn chu kỳ tích luỹ Wyckoff nhưng chỉ vào ở điểm an toàn nhất: sau khi giá đã nhảy qua Creek (JAC) và hồi về kiểm tra Creek với volume thấp (BUEC/LPS).',
+    ingredients: ['Pha A rõ: SC volume cao nhất, AR tạo Creek', 'Pha B volume cạn dần', 'Spring + test Spring volume thấp', 'JAC: nến thân dài vượt Creek, volume bùng nổ', 'BUEC: hồi về Creek, nến hẹp, volume thấp'],
+    steps: [
+      'Sau xu hướng giảm dài, đánh dấu đáy SC và đỉnh AR (Creek).',
+      'Theo dõi Pha B: volume phải giảm dần, biên độ nến hẹp lại.',
+      'Ghi nhận Spring quét đáy vùng và nhịp test có volume cạn.',
+      'Chờ JAC: nến tăng thân dài đóng cửa trên Creek với volume vượt hẳn MA.',
+      'Chờ giá hồi về Creek với nến hẹp, volume thấp, không đóng cửa vào lại trong vùng.',
+      'Vào khi có nến tăng volume vượt MA tại Creek.',
+    ],
+    entry: 'Nến tăng volume lớn tại BUEC/LPS, ngay trên Creek.',
+    stopLoss: 'Dưới đáy nhịp BUEC, trở lại bên trong vùng tích luỹ.',
+    target: 'Chiều cao vùng tích luỹ chiếu từ Creek (tối thiểu), giữ phần còn lại theo các đáy cao dần của Pha E.',
+    example: 'Vàng H4: SC 2.300, AR 2.360 (Creek). Pha B đi ngang 3 tuần, volume cạn. Spring xuống 2.292 rồi quay lại. JAC đóng 2.372 với volume 2,6 lần MA. BUEC về 2.362 trong 4 nến volume dưới MA, nến tăng volume 1,5 MA → mua 2.366, cắt lỗ 2.354, mục tiêu 2.420 → R:R ≈ 1:4,5.',
+    avoid: [
+      'Mua đuổi ngay nến JAC.',
+      'Nhịp BUEC có volume lớn và đóng cửa sâu trong vùng — cú vượt Creek thất bại.',
+      'Bỏ qua Pha A/B: không thấy SC, AR rõ thì chưa chắc là tích luỹ.',
+    ],
+    slides: VOLUME_COMBO_SLIDES['wyckoff-jac-buec'],
   },
 ];

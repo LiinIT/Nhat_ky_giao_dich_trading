@@ -1,10 +1,12 @@
 import type { CourseModule } from '../../types/course';
 import { buildCandles } from '../../utils/candleBuilder';
 
+const WYCKOFF_WICK = 0.35;
+
 export const WYCKOFF_MODULE: CourseModule = {
   id: 'wyckoff',
   title: 'Wyckoff',
-  description: 'Cách tiền lớn gom hàng (tích luỹ) và xả hàng (phân phối) trong một vùng đi ngang.',
+  description: 'Cách tiền lớn gom hàng (tích luỹ) và xả hàng (phân phối) trong một vùng đi ngang. Các bài từng giai đoạn tích luỹ tóm lược theo video "7 sự kiện gom hàng trong phương pháp Wyckoff VSA" của kênh Happy Live.',
   concepts: [
     {
       id: 'accumulation',
@@ -34,6 +36,254 @@ export const WYCKOFF_MODULE: CourseModule = {
           { kind: 'mark', at: 14, price: 67.5, label: 'SOS', tone: 'bull' },
           { kind: 'mark', at: 15, price: 61, label: 'LPS', tone: 'bull', below: true },
         ],
+      },
+    },
+    {
+      id: 'wyckoff-ps',
+      name: 'Điểm chặn ban đầu (PS)',
+      short: 'Preliminary Support',
+      summary: 'Dấu hiệu đầu tiên của tiền lớn sau một đợt giảm dài: nến giảm rộng nhưng volume vọt lên bất thường.',
+      identify: [
+        'Xuất hiện sau xu hướng giảm kéo dài, lúc đám đông đang hoảng sợ.',
+        'Nến giảm thân rộng, volume cao hơn hẳn các nến trước.',
+        'Giá chỉ chững lại một chút rồi tiếp tục giảm.',
+      ],
+      use: [
+        'Coi PS là cảnh báo sớm: đà giảm sắp chậm lại.',
+        'Không mua ở PS — chờ SC và Pha A hoàn tất.',
+        'Đang bán theo xu hướng giảm: dời cắt lỗ, chốt bớt.',
+      ],
+      why: 'Nhỏ lẻ bán tháo thì phải có người mua lượng lớn đó — volume vọt cho thấy tiền lớn bắt đầu nhận hàng.',
+      origin: 'Tiền lớn thấy giá đã rẻ nên mua thăm dò, nhưng chưa gom đủ trong một phiên nên để giá rơi tiếp.',
+      example: 'Vàng giảm từ 2.400 về 2.330. Nến H4 giảm 15 giá với volume gấp đôi MA (PS), bật lên 2.338 rồi lại giảm về 2.300.',
+      mistakes: ['Bắt đáy ngay ở PS — nỗ lực chặn đầu tiên gần như luôn thất bại.', 'Nhầm PS với SC: SC rộng hơn và volume cao nhất cả đợt giảm.'],
+      journalFactor: 'PS (preliminary support)',
+      diagram: {
+        candles: buildCandles(112, [
+          { c: 110.8, v: 1 }, { c: 109.6, v: 1.1 }, { c: 108.2, v: 1.1 }, { c: 107, v: 1.2 },
+          { o: 107, c: 104.6, h: 107.2, l: 104.2, v: 2.3 }, { c: 105.6, v: 1.3 }, { c: 106.2, v: 1 }, { c: 105.4, v: 0.9 },
+          { c: 104, v: 1.2 }, { c: 102.6, v: 1.4 }, { c: 101.2, v: 1.5 }, { c: 100, v: 1.6 },
+        ], WYCKOFF_WICK),
+        annotations: [
+          { kind: 'mark', at: 4, price: 103.8, label: 'PS', tone: 'bull', below: true },
+          { kind: 'mark', at: 11, price: 99.4, label: 'Vẫn giảm', tone: 'bear', below: true },
+          { kind: 'volumeMark', at: 4, label: 'Volume vọt', tone: 'bull' },
+        ],
+        caption: 'PS: nến giảm rộng, volume vọt — tiền lớn bắt đầu mua, nhưng giá chưa dừng.',
+      },
+    },
+    {
+      id: 'wyckoff-sc',
+      name: 'Bán cao trào (SC) và Pha A',
+      short: 'Selling Climax · AR · ST',
+      summary: 'Cú bán tháo cuối cùng với volume cao nhất cả đợt giảm. SC, AR và ST tạo ra hai biên của vùng tích luỹ.',
+      identify: [
+        'SC: nến giảm rất rộng, rơi nhanh, volume cao nhất cả đợt giảm.',
+        'AR: giá bật mạnh ngay sau SC → đỉnh AR là biên trên.',
+        'ST: giá quay lại thử đáy SC với volume nhỏ hơn.',
+        'Xong ST là khép Pha A: giá chuyển từ giảm sang đi ngang.',
+      ],
+      use: [
+        'Vẽ hỗ trợ ở đáy SC và kháng cự ở đỉnh AR.',
+        'Không mua giữa vùng; chờ các pha sau.',
+      ],
+      why: 'Lúc nhỏ lẻ bán bằng mọi giá, chỉ tổ chức đủ tiền mua hết lượng hàng đó — lực bán bị hấp thụ nên giá ngừng rơi.',
+      origin: 'Tin xấu dồn dập, call margin hàng loạt khiến nhỏ lẻ bán tháo cùng lúc.',
+      example: 'Vàng rơi từ 2.330 về 2.300 trong một nến H4, volume gấp 3 lần MA (SC). Bật lên 2.360 (AR), quay về 2.306 với volume chỉ bằng một nửa (ST).',
+      mistakes: ['Mua ngay trong nến SC khi giá còn đang rơi.', 'Gọi mọi nến volume lớn là SC dù trước đó chưa có đợt giảm dài.'],
+      journalFactor: 'Selling climax',
+      diagram: {
+        candles: buildCandles(108, [
+          { c: 106.8, v: 1.3 }, { c: 105.4, v: 1.4 }, { c: 104, v: 1.6 },
+          { o: 104, c: 100.8, h: 104.2, l: 99, v: 3 }, { c: 102.6, v: 1.8 }, { c: 104.2, v: 1.5 }, { c: 105.6, h: 106, v: 1.3 },
+          { c: 104.4, v: 1 }, { c: 103, v: 0.9 }, { c: 101.8, v: 0.8 }, { c: 101.4, l: 99.6, v: 0.6 }, { c: 102.6, v: 0.8 }, { c: 103.2, v: 0.7 },
+        ], WYCKOFF_WICK),
+        annotations: [
+          { kind: 'line', price: 99, from: 3, label: 'Hỗ trợ', tone: 'bull', dashed: true },
+          { kind: 'line', price: 106, from: 6, label: 'Kháng cự', tone: 'bear', dashed: true },
+          { kind: 'mark', at: 3, price: 98.6, label: 'SC', tone: 'bull', below: true },
+          { kind: 'mark', at: 6, price: 106.4, label: 'AR', tone: 'muted' },
+          { kind: 'mark', at: 10, price: 99.2, label: 'ST', tone: 'bull', below: true },
+          { kind: 'volumeMark', at: 3, label: 'Cao nhất', tone: 'bull' },
+          { kind: 'volumeMark', at: 10, label: 'Nhỏ hơn', tone: 'muted' },
+        ],
+        caption: 'Đáy SC thành hỗ trợ, đỉnh AR thành kháng cự; ST thử lại đáy với volume nhỏ → Pha A kết thúc.',
+      },
+    },
+    {
+      id: 'wyckoff-phase-b',
+      name: 'Pha B: volume cạn dần',
+      short: 'Building the cause',
+      summary: 'Giai đoạn đi ngang dài nhất: tiền lớn âm thầm gom hàng giữa hỗ trợ SC và kháng cự AR.',
+      identify: [
+        'Giá dao động trong vùng SC – AR, không có xu hướng.',
+        'Volume giảm dần, về cuối pha xuống mức thấp nhất.',
+        'Biên độ nến hẹp dần.',
+        'Các lần hồi lên thử đỉnh vùng (UT) có volume mỏng.',
+      ],
+      use: [
+        'Không giao dịch qua lại giữa vùng.',
+        'Theo dõi volume: càng cạn, hàng trôi nổi càng ít → sắp sang Pha C.',
+      ],
+      why: 'Tiền lớn mua dần và giữ hàng, nên lượng hàng còn bán ra trên thị trường ngày càng ít — volume tự giảm.',
+      origin: 'Tiền lớn không thể để giá tăng (mua đắt) hay giảm sâu (lộ ý đồ), nên giữ giá đi ngang thật lâu.',
+      example: 'Vàng đi ngang 2.300–2.360 suốt 3 tuần. Volume H4 giảm từ quanh MA xuống chỉ còn 1/3 MA, nến hẹp dần.',
+      mistakes: ['Mua bán qua lại trong vùng và bị giá giằng co cắt lỗ cả hai chiều.', 'Mất kiên nhẫn: Pha B thường kéo dài hơn tất cả các pha khác.'],
+      journalFactor: 'Trading range Wyckoff',
+      diagram: {
+        candles: buildCandles(102, [
+          { c: 104.2, v: 1 }, { c: 105.4, v: 0.9 }, { c: 103.6, v: 0.8 }, { c: 101.6, v: 0.8 }, { c: 102.8, v: 0.7 }, { c: 104.6, v: 0.6 },
+          { c: 105.2, h: 106, v: 0.5 }, { c: 103.8, v: 0.5 }, { c: 102.4, v: 0.45 }, { c: 103.4, v: 0.4 }, { c: 104, v: 0.35 },
+          { c: 103.2, v: 0.3 }, { c: 103.7, v: 0.3 }, { c: 103.3, v: 0.25 },
+        ], WYCKOFF_WICK),
+        annotations: [
+          { kind: 'zone', from: 0, to: 13, top: 106.2, bottom: 100.6, label: 'Pha B', tone: 'muted' },
+          { kind: 'mark', at: 6, price: 106.6, label: 'UT', tone: 'muted' },
+          { kind: 'volumeMark', at: 13, label: 'Thấp nhất', tone: 'muted' },
+        ],
+        caption: 'Giá đi ngang, nến hẹp dần, volume cạn dần — hàng đang được gom.',
+      },
+    },
+    {
+      id: 'wyckoff-spring',
+      name: 'Spring (Pha C)',
+      short: 'Spring · Test',
+      summary: 'Cú đạp thủng đáy vùng để quét cắt lỗ và dụ bán khống, rồi giá quay lại vùng ngay. Đây là lần kiểm tra cung cuối cùng.',
+      identify: [
+        'Giá thủng đáy vùng (đáy SC) rồi đóng cửa quay lại trong vùng.',
+        'Có thể là một nến râu dưới dài (pin bar, búa) hoặc một cấu trúc nhỏ.',
+        'Test Spring: giá về gần đáy lần nữa với nến hẹp, volume cạn (No supply).',
+      ],
+      use: [
+        'Mua mạo hiểm sau test Spring có volume cạn.',
+        'Cắt lỗ dưới đáy Spring.',
+        'Muốn an toàn hơn: chờ SOS/JAC rồi mua ở BUEC.',
+      ],
+      why: 'Thủng đáy kích hoạt cắt lỗ của phe mua và kéo phe bán khống vào — tiền lớn dùng chính lượng bán đó để gom nốt hàng giá rẻ.',
+      origin: 'Robert G. Evans, học trò của Wyckoff, phát triển từ khái niệm "terminal shakeout" (cú rũ bỏ cuối cùng).',
+      example: 'Vàng đi ngang 2.300–2.360. Thủng xuống 2.292 rồi đóng cửa 2.304 (Spring). Hai nến sau về 2.303 với volume thấp nhất 10 nến (test) → mua 2.308, cắt lỗ 2.290.',
+      mistakes: ['Gọi mọi cú thủng đáy là Spring — giá đóng cửa nhiều nến bên dưới với volume lớn là phá thật.', 'Mua khi test Spring vẫn có volume lớn.'],
+      journalFactor: 'Test sau Spring',
+      diagram: {
+        candles: buildCandles(103, [
+          { c: 102, v: 0.5 }, { c: 101, v: 0.5 }, { c: 101.8, v: 0.4 }, { c: 100.8, v: 0.5 },
+          { o: 100.8, c: 100.6, h: 101, l: 98.4, v: 1.6 }, { c: 101.8, v: 1.1 }, { c: 102.6, v: 1 }, { c: 101.6, v: 0.6 },
+          { c: 101.2, h: 101.8, l: 100.9, v: 0.3 }, { c: 102.4, v: 1 }, { c: 103.6, v: 1.2 }, { c: 104.6, v: 1.3 },
+        ], WYCKOFF_WICK),
+        annotations: [
+          { kind: 'line', price: 100, from: 0, to: 3, label: 'Đáy vùng', tone: 'muted', dashed: true },
+          { kind: 'mark', at: 4, price: 98, label: 'Spring', tone: 'bull', below: true },
+          { kind: 'mark', at: 8, price: 100.5, label: 'Test', tone: 'bull', below: true },
+          { kind: 'volumeMark', at: 4, label: 'Quét stop', tone: 'bull' },
+          { kind: 'volumeMark', at: 8, label: 'No supply', tone: 'muted' },
+        ],
+        caption: 'Spring thủng đáy rồi quay lại vùng; test sau đó volume cạn → phe bán đã hết.',
+      },
+    },
+    {
+      id: 'wyckoff-sos-jac',
+      name: 'SOS và JAC (Pha D)',
+      short: 'Sign of Strength · Jump Across the Creek',
+      summary: 'Cầu áp đảo cung: giá tăng dứt khoát từ đáy Pha C và vượt hẳn đỉnh vùng (Creek) với volume bùng nổ.',
+      identify: [
+        'SOS: nến tăng thân dài, đóng cửa sát đỉnh, volume lớn.',
+        'JAC: nến đóng cửa vượt Creek (đỉnh vùng, thường là đỉnh AR).',
+        'Volume lớn đi cùng giá tăng mạnh — nỗ lực và kết quả hài hoà.',
+      ],
+      use: [
+        'Không mua đuổi nến JAC.',
+        'Đánh dấu Creek: đây sẽ là hỗ trợ mới cho nhịp BUEC.',
+        'Đang có lệnh từ Spring: giữ lệnh, dời cắt lỗ về hoà vốn.',
+      ],
+      why: 'Cung đã cạn sau Spring nên chỉ cần lực mua vừa đủ là giá vượt kháng cự; volume lớn cho thấy tổ chức không còn giấu mình.',
+      origin: 'Wyckoff ví đỉnh vùng như một con lạch (creek) — giá phải "nhảy qua lạch" mới ra được xu hướng tăng.',
+      example: 'Vàng từ test Spring 2.303 tăng 4 nến liền, nến H4 đóng cửa 2.372 vượt Creek 2.360 với volume gấp 2,6 lần MA (JAC).',
+      mistakes: ['Mua ngay nến JAC ở đỉnh ngắn hạn.', 'Tin cú vượt Creek có volume dưới MA — dễ là phá giả.'],
+      journalFactor: 'JAC (jump across the creek)',
+      diagram: {
+        candles: buildCandles(104, [
+          { c: 104.4, v: 0.5 }, { c: 102.8, v: 0.4 }, { c: 101.6, v: 0.4 }, { c: 101.3, v: 0.3 },
+          { c: 102.8, v: 1.2 }, { c: 104, v: 1.4 }, { c: 104.8, v: 1.3 }, { c: 104.4, v: 0.8 },
+          { c: 107.4, h: 107.6, l: 104.2, v: 2.6 }, { c: 108.2, v: 1.6 }, { c: 108.9, v: 1.3 },
+        ], WYCKOFF_WICK),
+        annotations: [
+          { kind: 'line', price: 106, from: 0, to: 7, label: 'Creek', tone: 'muted', dashed: true },
+          { kind: 'mark', at: 4, price: 100.4, label: 'SOS', tone: 'bull', below: true },
+          { kind: 'mark', at: 8, price: 108, label: 'JAC', tone: 'bull' },
+          { kind: 'volumeMark', at: 8, label: 'Bùng nổ', tone: 'bull' },
+        ],
+        caption: 'Nến tăng thân dài, volume bùng nổ, đóng cửa vượt Creek — xu hướng tăng bắt đầu.',
+      },
+    },
+    {
+      id: 'wyckoff-lps-buec',
+      name: 'LPS và BUEC',
+      short: 'Last Point of Support · Back Up',
+      summary: 'Sau JAC, giá hồi về thử lại Creek với volume thấp và giữ được. Đây là điểm mua Wyckoff thích nhất.',
+      identify: [
+        'Giá hồi từ tốn về Creek, nến hẹp dần.',
+        'Volume giảm rõ so với nhịp JAC.',
+        'Giá không đóng cửa quay lại trong vùng — kháng cự cũ thành hỗ trợ.',
+      ],
+      use: [
+        'Mua khi có nến tăng volume lớn tại Creek.',
+        'Cắt lỗ dưới đáy nhịp BUEC, trở lại trong vùng.',
+        'Mục tiêu tối thiểu: chiều cao vùng tích luỹ chiếu từ Creek.',
+      ],
+      why: 'Không mua được giá thấp nhất, nhưng đã thấy toàn bộ quá trình gom hàng ở bên trái biểu đồ — tỉ lệ thắng cao nhất.',
+      origin: 'Thị trường luôn thử lại vùng vừa phá; volume thấp ở nhịp thử cho thấy không còn ai muốn bán ở giá này.',
+      example: 'Sau JAC 2.372, vàng hồi về 2.362 trong 4 nến volume dưới MA. Nến tăng volume 1,5 lần MA → mua 2.366, cắt lỗ 2.354, mục tiêu 2.420.',
+      mistakes: ['Mua khi BUEC có volume lớn và đóng cửa sâu trong vùng — cú vượt Creek đã thất bại.', 'Đặt cắt lỗ quá sát Creek, bị quét trước khi giá tăng.'],
+      journalFactor: 'BUEC (back up to edge of creek)',
+      diagram: {
+        candles: buildCandles(104.5, [
+          { c: 107.4, h: 107.6, l: 104.3, v: 2.4 }, { c: 108.4, v: 1.5 }, { c: 108, v: 0.8 }, { c: 107.3, v: 0.6 }, { c: 106.7, v: 0.45 },
+          { c: 106.5, h: 106.8, l: 106.1, v: 0.3 }, { c: 107.6, v: 1.4 }, { c: 108.8, v: 1.3 }, { c: 108.4, v: 0.7 }, { c: 109.8, v: 1.3 }, { c: 110.8, v: 1.2 },
+        ], WYCKOFF_WICK),
+        annotations: [
+          { kind: 'line', price: 106, from: 0, to: 3, label: 'Creek → hỗ trợ', tone: 'muted', dashed: true },
+          { kind: 'mark', at: 5, price: 105.6, label: 'BUEC', tone: 'bull', below: true },
+          { kind: 'mark', at: 6, price: 108.2, label: 'Vào', tone: 'bull' },
+          { kind: 'volumeMark', at: 0, label: 'JAC', tone: 'bull' },
+          { kind: 'volumeMark', at: 5, label: 'Cạn', tone: 'muted' },
+        ],
+        caption: 'Giá hồi về Creek với nến hẹp, volume cạn và giữ được → mua khi nến tăng volume lớn.',
+      },
+    },
+    {
+      id: 'wyckoff-phase-e',
+      name: 'Pha E: đỉnh cao hơn, đáy cao hơn',
+      short: 'Markup · Re-accumulation',
+      summary: 'Xu hướng tăng chạy bên ngoài vùng tích luỹ: đỉnh sau cao hơn đỉnh trước, đáy sau cao hơn đáy trước.',
+      identify: [
+        'Nhịp tăng rộng, nhanh, volume lớn.',
+        'Nhịp hồi nông, nến hẹp, volume cạn.',
+        'Có thể xen các vùng đi ngang nhỏ để gom thêm (tái tích luỹ).',
+      ],
+      use: [
+        'Mua ở các nhịp hồi volume thấp hoặc khi giá thoát vùng tái tích luỹ.',
+        'Dời cắt lỗ theo các đáy cao dần.',
+        'Tin tốt tràn ngập, nhỏ lẻ mua đuổi → thận trọng, có thể sắp phân phối.',
+      ],
+      why: 'Phần lớn hàng đã nằm trong tay tiền lớn, nên lực bán rất ít — giá tăng dễ dàng.',
+      origin: 'Lúc này tin tức chuyển sang tích cực; nhỏ lẻ mua đuổi chính lượng hàng mà tiền lớn đã gom ở đáy.',
+      example: 'Sau BUEC, vàng tăng 2.366 → 2.395, hồi 2.384 (volume thấp), tăng 2.420, đi ngang 2.410–2.420 vài ngày rồi lên tiếp 2.450.',
+      mistakes: ['Bán khống vì thấy "tăng nhiều quá" khi cấu trúc vẫn là đỉnh cao, đáy cao.', 'Mua đuổi ở nhịp tăng volume cực lớn thay vì chờ nhịp hồi.'],
+      journalFactor: 'Re-accumulation',
+      diagram: {
+        candles: buildCandles(106, [
+          { c: 107.4, v: 1.4 }, { c: 108.8, v: 1.5 }, { c: 110, v: 1.4 }, { c: 109.4, v: 0.6 }, { c: 109, v: 0.5 },
+          { c: 110.6, v: 1.4 }, { c: 112, v: 1.5 }, { c: 111.4, v: 0.6 }, { c: 111.9, v: 0.5 }, { c: 111.3, v: 0.5 },
+          { c: 111.8, v: 0.45 }, { c: 111.4, v: 0.4 }, { c: 113.2, v: 1.5 }, { c: 114.6, v: 1.6 }, { c: 115.6, v: 1.4 },
+        ], WYCKOFF_WICK),
+        annotations: [
+          { kind: 'mark', at: 2, price: 110.5, label: 'HH', tone: 'bull' },
+          { kind: 'mark', at: 4, price: 108.5, label: 'HL', tone: 'bull', below: true },
+          { kind: 'zone', from: 7, to: 11, top: 112.5, bottom: 110.8, label: 'Tái tích luỹ', tone: 'muted' },
+          { kind: 'volumeMark', at: 1, label: 'Đẩy', tone: 'bull' },
+          { kind: 'volumeMark', at: 11, label: 'Cạn', tone: 'muted' },
+        ],
+        caption: 'Nhịp tăng volume lớn, nhịp hồi volume nhỏ; vùng tái tích luỹ nhỏ là nơi gom thêm trước khi tăng tiếp.',
       },
     },
     {

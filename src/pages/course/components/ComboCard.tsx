@@ -11,8 +11,8 @@ import { i18n } from '../../../i18n';
 import { displayValue } from '../../../i18n/valueLabels';
 
 const LEVEL_STYLES: Record<Combo['level'], string> = {
-  'Trung bình': 'bg-warn/15 text-warn',
-  'Nâng cao': 'bg-loss/15 text-loss',
+  'Cốt lõi': 'bg-profit/15 text-profit',
+  'Chuyên sâu': 'bg-accent/15 text-accent',
 };
 
 export function ComboCard({ combo }: { combo: Combo }) {

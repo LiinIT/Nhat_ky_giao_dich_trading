@@ -31,4 +31,13 @@ describe('buildPath', () => {
     expect(chart.index('sweep')).toBe(11);
     expect(() => chart.index('missing')).toThrow('missing');
   });
+
+  it('adds volume without changing candle shapes, honouring endVolume', () => {
+    const legs = [leg(105, 5, { name: 'top', high: 106 }), leg(98, 7, { name: 'sweep', low: 97 }), leg(101, 1, { name: 'gap', open: 102 })];
+    const withVolume = buildPath({ start: 100, legs: legs.map((item, index) => (index === 1 ? { ...item, volume: 0.5, endVolume: 3 } : item)) });
+    expect(withVolume.candles.map(({ volume: _volume, ...candle }) => candle)).toEqual(chart.candles);
+    expect(withVolume.candles[withVolume.index('sweep')].volume).toBe(3);
+    expect(withVolume.candles.every((candle) => candle.volume !== undefined && candle.volume > 0)).toBe(true);
+    expect(chart.candles.some((candle) => candle.volume !== undefined)).toBe(false);
+  });
 });
