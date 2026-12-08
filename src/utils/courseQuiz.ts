@@ -1,21 +1,20 @@
-import type { Concept, CourseModule } from '../types/course';
+import type { Concept } from '../types/course';
+import { normalizeText } from './courseSearch';
 
-export interface QuizQuestion {
-  id: string;
-  prompt: string;
-  options: string[];
-  answerIndex: number;
-}
+/** type: gõ tên bài/thuật ngữ · order: ghép các cụm từ thành câu đúng. */
+export type QuizQuestion =
+  | { id: string; kind: 'type'; prompt: string; answers: string[]; hint: { firstLetter: string; length: number } }
+  | { id: string; kind: 'order'; prompt: string; pieces: string[]; shuffled: number[] };
 
 export interface QuizPrompts {
-  whichLesson: (maskedSummary: string) => string;
-  whichSign: (lessonName: string) => string;
-  whichUse: (lessonName: string) => string;
+  typeLesson: (maskedSummary: string) => string;
+  orderSign: (lessonName: string) => string;
+  orderUse: (lessonName: string) => string;
 }
 
-const OPTION_COUNT = 4;
 const MASK = '___';
 const MIN_TOKEN_LENGTH = 2;
+const MAX_PIECES = 7;
 
 function hashSeed(text: string): number {
   let hash = 2166136261;
@@ -33,52 +32,83 @@ function seededRandom(seed: number): () => number {
   };
 }
 
-function shuffle<T>(items: T[], random: () => number): T[] {
-  const result = [...items];
-  for (let index = result.length - 1; index > 0; index -= 1) {
-    const swap = Math.floor(random() * (index + 1));
-    [result[index], result[swap]] = [result[swap], result[index]];
-  }
-  return result;
-}
-
 function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+/** Các cách gọi tên bài: tên đầy đủ, viết tắt và từng phần ("OB — Order Block" → OB, Order Block). */
+export function lessonNameTokens(concept: Concept): string[] {
+  const tokens = [concept.name, concept.short ?? '', ...concept.name.split(/\s+[—–/&]\s+|[():]/), ...(concept.short ?? '').split(/\s+[·/]\s+/)]
+    .map((token) => token.trim())
+    .filter((token) => token.length >= MIN_TOKEN_LENGTH);
+  return [...new Set(tokens)].sort((a, b) => b.length - a.length);
+}
+
 /** Che tên bài trong phần tóm tắt để câu hỏi không lộ đáp án. */
 export function maskLessonName(summary: string, concept: Concept): string {
-  const tokens = [concept.name, concept.short ?? '', ...concept.name.split(/\s+[—–/&]\s+|[()]/), ...(concept.short ?? '').split(/\s+[·/]\s+/)]
-    .map((token) => token.trim())
-    .filter((token) => token.length >= MIN_TOKEN_LENGTH)
-    .sort((a, b) => b.length - a.length);
-  return tokens.reduce((text, token) => text.replace(new RegExp(escapeRegExp(token), 'gi'), MASK), summary);
+  return lessonNameTokens(concept).reduce((text, token) => text.replace(new RegExp(escapeRegExp(token), 'gi'), MASK), summary);
 }
 
-function buildQuestion(id: string, prompt: string, answer: string, distractors: string[], random: () => number): QuizQuestion | null {
-  const uniqueDistractors = [...new Set(distractors.filter((option) => option !== answer))];
-  if (uniqueDistractors.length < OPTION_COUNT - 1) return null;
-  const options = shuffle([answer, ...shuffle(uniqueDistractors, random).slice(0, OPTION_COUNT - 1)], random);
-  return { id, prompt, options, answerIndex: options.indexOf(answer) };
+function normalizeAnswer(text: string): string {
+  return normalizeText(text).replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-/** Bài tập sinh từ nội dung bài: đoán tên bài từ tóm tắt, chọn đúng dấu hiệu nhận diện và cách sử dụng. */
-export function buildLessonQuiz(concept: Concept, modules: CourseModule[], prompts: QuizPrompts, attempt = 0): QuizQuestion[] {
+export function isTypedAnswerCorrect(input: string, answers: string[]): boolean {
+  const typed = normalizeAnswer(input);
+  return typed.length > 0 && answers.some((answer) => normalizeAnswer(answer) === typed);
+}
+
+/** Hoán vị ngẫu nhiên, luôn khác thứ tự đúng (nếu có hơn 1 phần tử). */
+export function shuffledOrder(count: number, random: () => number = Math.random): number[] {
+  const order = Array.from({ length: count }, (_, index) => index);
+  if (count < 2) return order;
+  for (let index = count - 1; index > 0; index -= 1) {
+    const swap = Math.floor(random() * (index + 1));
+    [order[index], order[swap]] = [order[swap], order[index]];
+  }
+  const isIdentity = order.every((value, index) => value === index);
+  return isIdentity ? [...order.slice(1), order[0]] : order;
+}
+
+/** Chia câu thành tối đa MAX_PIECES cụm từ đều nhau để ghép không quá vụn. */
+export function splitIntoPieces(sentence: string): string[] {
+  const words = sentence.split(/\s+/).filter(Boolean);
+  const pieceCount = Math.min(words.length, MAX_PIECES);
+  const pieces: string[] = [];
+  let start = 0;
+  for (let index = 0; index < pieceCount; index += 1) {
+    const end = Math.round(((index + 1) * words.length) / pieceCount);
+    pieces.push(words.slice(start, end).join(' '));
+    start = end;
+  }
+  return pieces;
+}
+
+export function isOrderCorrect(picked: number[], pieces: string[]): boolean {
+  return picked.length === pieces.length && picked.map((index) => pieces[index]).join(' ') === pieces.join(' ');
+}
+
+function orderQuestion(id: string, prompt: string, sentences: string[], random: () => number): QuizQuestion | null {
+  if (sentences.length === 0) return null;
+  const pieces = splitIntoPieces(sentences[Math.floor(random() * sentences.length)]);
+  return { id, kind: 'order', prompt, pieces, shuffled: shuffledOrder(pieces.length, random) };
+}
+
+/** 3 câu sinh từ nội dung bài: gõ tên bài từ mô tả, ghép câu dấu hiệu nhận diện, ghép câu cách sử dụng. */
+export function buildLessonQuiz(concept: Concept, prompts: QuizPrompts, attempt = 0): QuizQuestion[] {
   const random = seededRandom(hashSeed(`${concept.id}:${attempt}`));
-  const ownModule = modules.find((module) => module.concepts.some((item) => item.id === concept.id));
-  const allConcepts = modules.flatMap((module) => module.concepts);
-  const sameModuleNames = (ownModule?.concepts ?? []).filter((item) => item.id !== concept.id).map((item) => item.name);
-  const nameDistractors = sameModuleNames.length >= OPTION_COUNT - 1 ? sameModuleNames : allConcepts.filter((item) => item.id !== concept.id).map((item) => item.name);
-  const otherConcepts = allConcepts.filter((item) => !ownModule?.concepts.includes(item));
-  const mentionsLesson = (text: string) => maskLessonName(text, concept) !== text;
-  const otherModuleSigns = otherConcepts.flatMap((item) => item.identify).filter((text) => !mentionsLesson(text));
-  const otherModuleUses = otherConcepts.flatMap((item) => item.use).filter((text) => !mentionsLesson(text));
-  const sign = concept.identify[Math.floor(random() * concept.identify.length)];
-  const use = concept.use[Math.floor(random() * concept.use.length)];
-
+  const answers = lessonNameTokens(concept);
+  const mainName = concept.name.split(/\s+[—–/&]\s+|[():]/)[0].trim() || concept.name;
+  const typeQuestion: QuizQuestion = {
+    id: `${concept.id}-type`,
+    kind: 'type',
+    prompt: prompts.typeLesson(maskLessonName(concept.summary, concept)),
+    answers,
+    hint: { firstLetter: mainName.charAt(0), length: mainName.length },
+  };
   return [
-    buildQuestion(`${concept.id}-name`, prompts.whichLesson(maskLessonName(concept.summary, concept)), concept.name, nameDistractors, random),
-    sign ? buildQuestion(`${concept.id}-sign`, prompts.whichSign(concept.name), sign, otherModuleSigns, random) : null,
-    use ? buildQuestion(`${concept.id}-use`, prompts.whichUse(concept.name), use, otherModuleUses, random) : null,
+    typeQuestion,
+    orderQuestion(`${concept.id}-sign`, prompts.orderSign(concept.name), concept.identify, random),
+    orderQuestion(`${concept.id}-use`, prompts.orderUse(concept.name), concept.use, random),
   ].filter((question): question is QuizQuestion => question !== null);
 }

@@ -1,157 +1,112 @@
-import { useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Modal } from "../../../components/Modal";
-import { log } from "../../../lib/logger";
-import type { Concept, CourseModule } from "../../../types/course";
-import { buildLessonQuiz, type QuizPrompts } from "../../../utils/courseQuiz";
-import { QuizQuestionSlide } from "./QuizQuestionSlide";
-import { QuizResult } from "./QuizResult";
-import { i18n } from "../../../i18n";
+import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Modal } from '../../../components/Modal';
+import { log } from '../../../lib/logger';
+import type { Concept } from '../../../types/course';
+import { buildLessonQuiz, isOrderCorrect, isTypedAnswerCorrect, shuffledOrder, type QuizPrompts, type QuizQuestion } from '../../../utils/courseQuiz';
+import { QuizFeedback } from './QuizFeedback';
+import { QuizOrderSlide } from './QuizOrderSlide';
+import { QuizTypeSlide } from './QuizTypeSlide';
+import { i18n } from '../../../i18n';
 
 interface QuizOverlayProps {
   concept: Concept;
-  modules: CourseModule[];
   onPass: () => void;
   onReview: () => void;
   onClose: () => void;
 }
 
 const PROMPTS: QuizPrompts = {
-  whichLesson: (summary) => i18n.t("guide.quizWhichLesson", { summary }),
-  whichSign: (name) => i18n.t("guide.quizWhichSign", { name }),
-  whichUse: (name) => i18n.t("guide.quizWhichUse", { name }),
+  typeLesson: (summary) => i18n.t('guide.quizTypeLesson', { summary }),
+  orderSign: (name) => i18n.t('guide.quizOrderSign', { name }),
+  orderUse: (name) => i18n.t('guide.quizOrderUse', { name }),
 };
 
-export function QuizOverlay({
-  concept,
-  modules,
-  onPass,
-  onReview,
-  onClose,
-}: QuizOverlayProps) {
-  const [attempt, setAttempt] = useState(0);
+function correctAnswerOf(question: QuizQuestion): string {
+  return question.kind === 'type' ? question.answers[0] : question.pieces.join(' ');
+}
+
+export function QuizOverlay({ concept, onPass, onReview, onClose }: QuizOverlayProps) {
+  const questions = useMemo(() => buildLessonQuiz(concept, PROMPTS), [concept]);
   const [step, setStep] = useState(0);
-  const [picks, setPicks] = useState<Record<string, number>>({});
+  const [retry, setRetry] = useState(0);
+  const [typed, setTyped] = useState('');
+  const [picked, setPicked] = useState<number[]>([]);
+  const [bankOrder, setBankOrder] = useState<number[]>(() => (questions[0]?.kind === 'order' ? questions[0].shuffled : []));
   const [isChecked, setIsChecked] = useState(false);
-  const questions = useMemo(
-    () => buildLessonQuiz(concept, modules, PROMPTS, attempt),
-    [concept, modules, attempt],
-  );
   const question = questions[step];
-  const isResult = step >= questions.length;
-  const correct = questions.filter(
-    (item) => picks[item.id] === item.answerIndex,
-  ).length;
+  const isLast = step === questions.length - 1;
+  const isCorrect = question.kind === 'type' ? isTypedAnswerCorrect(typed, question.answers) : isOrderCorrect(picked, question.pieces);
+  const canCheck = question.kind === 'type' ? typed.trim().length > 0 : picked.length === question.pieces.length;
+
+  const resetSlide = (bank: number[]) => {
+    setTyped('');
+    setPicked([]);
+    setBankOrder(bank);
+    setIsChecked(false);
+  };
 
   const check = () => {
-    log.d(
-      `[QuizOverlay] check id=${question.id} correct=${picks[question.id] === question.answerIndex}`,
-    );
+    if (!canCheck || isChecked) return;
+    log.d(`[QuizOverlay] check id=${question.id} correct=${isCorrect}`);
     setIsChecked(true);
   };
 
   const next = () => {
-    if (step === questions.length - 1)
-      log.i(
-        `[QuizOverlay] result id=${concept.id} attempt=${attempt} correct=${correct}/${questions.length}`,
-      );
+    const target = questions[step + 1];
     setStep(step + 1);
-    setIsChecked(false);
+    resetSlide(target.kind === 'order' ? target.shuffled : []);
   };
 
-  const retry = () => {
-    setAttempt(attempt + 1);
-    setStep(0);
-    setPicks({});
-    setIsChecked(false);
+  const tryAgain = () => {
+    log.d(`[QuizOverlay] retry id=${question.id}`);
+    setRetry(retry + 1);
+    resetSlide(question.kind === 'order' ? shuffledOrder(question.pieces.length) : []);
+  };
+
+  const finish = () => {
+    log.i(`[QuizOverlay] passed id=${concept.id}`);
+    onPass();
   };
 
   let footer;
-  if (isResult && correct === questions.length)
-    footer = (
-      <button type="button" onClick={onPass} className="btn-primary">
-        {i18n.t("guide.quizContinue")}
-      </button>
-    );
-  else if (isResult)
-    footer = (
-      <>
-        <button type="button" onClick={onReview} className="btn-ghost">
-          {i18n.t("guide.quizReview")}
-        </button>
-        <button type="button" onClick={retry} className="btn-primary">
-          {i18n.t("guide.quizRetry")}
-        </button>
-      </>
-    );
-  else if (isChecked)
-    footer = (
-      <button type="button" onClick={next} className="btn-primary">
-        {step === questions.length - 1
-          ? i18n.t("guide.quizFinish")
-          : i18n.t("guide.quizNext")}
-      </button>
-    );
+  if (!isChecked) footer = <button type="button" onClick={check} disabled={!canCheck} className="btn-primary disabled:opacity-50">{i18n.t('guide.quizCheck')}</button>;
+  else if (isCorrect) footer = <button type="button" onClick={isLast ? finish : next} className="btn-primary">{isLast ? i18n.t('guide.quizDone') : i18n.t('guide.quizNext')}</button>;
   else
     footer = (
-      <button
-        type="button"
-        onClick={check}
-        disabled={picks[question.id] === undefined}
-        className="btn-primary disabled:opacity-50"
-      >
-        {i18n.t("guide.quizCheck")}
-      </button>
+      <>
+        <button type="button" onClick={onReview} className="btn-ghost">{i18n.t('guide.quizReview')}</button>
+        <button type="button" onClick={tryAgain} className="btn-primary">{i18n.t('guide.quizTryAgain')}</button>
+      </>
     );
 
   return (
-    <Modal
-      title={i18n.t("guide.quizTitle", { name: concept.name })}
-      onClose={onClose}
-      footer={footer}
-    >
+    <Modal title={i18n.t('guide.quizTitle', { name: concept.name })} onClose={onClose} footer={footer}>
       <div className="font-lesson">
         <div className="mb-4 flex items-center gap-3">
           <div className="flex flex-1 gap-1.5">
             {questions.map((item, index) => (
-              <span
-                key={item.id}
-                className={`h-1.5 flex-1 rounded-full transition-colors ${index < step || isResult ? "bg-accent" : index === step ? "bg-accent/50" : "bg-surface-3"}`}
-              />
+              <span key={item.id} className={`h-1.5 flex-1 rounded-full transition-colors ${index < step ? 'bg-accent' : index === step ? 'bg-accent/50' : 'bg-surface-3'}`} />
             ))}
           </div>
-          {!isResult && (
-            <span className="shrink-0 text-xs text-muted">
-              {i18n.t("guide.quizProgress", {
-                index: step + 1,
-                count: questions.length,
-              })}
-            </span>
-          )}
+          <span className="shrink-0 text-xs text-muted">{i18n.t('guide.quizProgress', { index: step + 1, count: questions.length })}</span>
         </div>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={`${attempt}-${step}`}
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -24 }}
-            transition={{ duration: 0.2 }}
-          >
-            {isResult ? (
-              <QuizResult correct={correct} count={questions.length} />
+          <motion.div key={`${step}-${retry}`} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.2 }}>
+            {question.kind === 'type' ? (
+              <QuizTypeSlide prompt={question.prompt} hint={question.hint} value={typed} isChecked={isChecked} onChange={setTyped} onSubmit={check} />
             ) : (
-              <QuizQuestionSlide
-                question={question}
-                pickedIndex={picks[question.id]}
+              <QuizOrderSlide
+                prompt={question.prompt}
+                pieces={question.pieces}
+                bankOrder={bankOrder}
+                picked={picked}
                 isChecked={isChecked}
-                onPick={(optionIndex) =>
-                  setPicks((current) => ({
-                    ...current,
-                    [question.id]: optionIndex,
-                  }))
-                }
+                onPick={(pieceIndex) => setPicked([...picked, pieceIndex])}
+                onUnpick={(position) => setPicked(picked.filter((_, index) => index !== position))}
               />
             )}
+            {isChecked && <QuizFeedback isCorrect={isCorrect} answer={correctAnswerOf(question)} />}
           </motion.div>
         </AnimatePresence>
       </div>

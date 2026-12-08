@@ -1,44 +1,70 @@
 import { describe, expect, it } from 'vitest';
 import { COURSE_MODULES } from '../constants/course';
-import { buildLessonQuiz, maskLessonName } from './courseQuiz';
+import { buildLessonQuiz, isOrderCorrect, isTypedAnswerCorrect, maskLessonName, shuffledOrder, splitIntoPieces } from './courseQuiz';
 
-const prompts = { whichLesson: (summary: string) => `Q1 ${summary}`, whichSign: (name: string) => `Q2 ${name}`, whichUse: (name: string) => `Q3 ${name}` };
+const prompts = { typeLesson: (summary: string) => `Q1 ${summary}`, orderSign: (name: string) => `Q2 ${name}`, orderUse: (name: string) => `Q3 ${name}` };
 const concepts = COURSE_MODULES.flatMap((module) => module.concepts);
 
 describe('buildLessonQuiz', () => {
-  it('builds 3 questions with 4 distinct options and a valid answer for every lesson', () => {
+  it('builds a typing question and 2 word-order questions for every lesson', () => {
     for (const concept of concepts) {
-      const quiz = buildLessonQuiz(concept, COURSE_MODULES, prompts);
-      expect(quiz.length, concept.id).toBe(3);
-      for (const question of quiz) {
-        expect(new Set(question.options).size, question.id).toBe(4);
-        expect(question.options[question.answerIndex], question.id).toBeDefined();
-      }
-      expect(quiz[0].options[quiz[0].answerIndex]).toBe(concept.name);
-      expect(concept.identify).toContain(quiz[1].options[quiz[1].answerIndex]);
-      expect(concept.use).toContain(quiz[2].options[quiz[2].answerIndex]);
-    }
-  });
-
-  it('never uses a wrong option that mentions the lesson itself', () => {
-    for (const concept of concepts) {
-      for (const question of buildLessonQuiz(concept, COURSE_MODULES, prompts).slice(1)) {
-        question.options.forEach((option, index) => {
-          if (index !== question.answerIndex) expect(maskLessonName(option, concept), `${question.id}: ${option}`).toBe(option);
-        });
+      const quiz = buildLessonQuiz(concept, prompts);
+      expect(quiz.map((question) => question.kind), concept.id).toEqual(['type', 'order', 'order']);
+      const [typeQuestion, signQuestion, useQuestion] = quiz;
+      if (typeQuestion.kind !== 'type' || signQuestion.kind !== 'order' || useQuestion.kind !== 'order') throw new Error('kind');
+      expect(isTypedAnswerCorrect(concept.name, typeQuestion.answers), concept.id).toBe(true);
+      const hinted = typeQuestion.answers.find((answer) => answer.charAt(0) === typeQuestion.hint.firstLetter && answer.length === typeQuestion.hint.length);
+      expect(hinted, `${concept.id} hint`).toBeDefined();
+      expect(concept.identify).toContain(signQuestion.pieces.join(' '));
+      expect(concept.use).toContain(useQuestion.pieces.join(' '));
+      for (const question of [signQuestion, useQuestion]) {
+        expect(question.pieces.length, question.id).toBeGreaterThanOrEqual(2);
+        expect(isOrderCorrect(question.shuffled, question.pieces), question.id).toBe(false);
       }
     }
   });
 
-  it('is stable per attempt and changes on retry', () => {
+  it('changes the sentence or the shuffle on another attempt', () => {
     const concept = concepts[3];
-    expect(buildLessonQuiz(concept, COURSE_MODULES, prompts, 0)).toEqual(buildLessonQuiz(concept, COURSE_MODULES, prompts, 0));
-    const attempts = [0, 1, 2, 3].map((attempt) => JSON.stringify(buildLessonQuiz(concept, COURSE_MODULES, prompts, attempt)));
+    expect(buildLessonQuiz(concept, prompts, 0)).toEqual(buildLessonQuiz(concept, prompts, 0));
+    const attempts = [0, 1, 2, 3].map((attempt) => JSON.stringify(buildLessonQuiz(concept, prompts, attempt)));
     expect(new Set(attempts).size).toBeGreaterThan(1);
   });
 
   it('hides the lesson name inside the summary', () => {
     const concept = { ...concepts[0], name: 'Order Block', short: 'OB', summary: 'Order Block (OB) là vùng nến cuối.' };
     expect(maskLessonName(concept.summary, concept)).not.toMatch(/Order Block|OB/);
+  });
+});
+
+describe('answer checks', () => {
+  it('accepts typed answers without accents, case or extra spaces', () => {
+    const answers = ['OB — Order Block', 'Order Block', 'OB'];
+    expect(isTypedAnswerCorrect('  order   block ', answers)).toBe(true);
+    expect(isTypedAnswerCorrect('ob', answers)).toBe(true);
+    expect(isTypedAnswerCorrect('nen nhat', ['Nến Nhật'])).toBe(true);
+    expect(isTypedAnswerCorrect('fvg', answers)).toBe(false);
+    expect(isTypedAnswerCorrect('   ', answers)).toBe(false);
+  });
+
+  it('splits sentences into at most 7 pieces without losing words', () => {
+    const sentence = 'Giá thủng đáy vùng (đáy SC) rồi đóng cửa quay lại trong vùng sau đó tăng mạnh.';
+    const pieces = splitIntoPieces(sentence);
+    expect(pieces.length).toBeLessThanOrEqual(7);
+    expect(pieces.join(' ')).toBe(sentence);
+  });
+
+  it('treats identical pieces in any position as correct', () => {
+    const pieces = ['giá', 'lên', 'giá'];
+    expect(isOrderCorrect([2, 1, 0], pieces)).toBe(true);
+    expect(isOrderCorrect([1, 0, 2], pieces)).toBe(false);
+    expect(isOrderCorrect([0, 1], pieces)).toBe(false);
+  });
+
+  it('never returns the identity order', () => {
+    for (let seed = 0; seed < 20; seed += 1) {
+      const order = shuffledOrder(3, () => (seed % 2 ? 0.999 : 0));
+      expect(order.every((value, index) => value === index)).toBe(false);
+    }
   });
 });

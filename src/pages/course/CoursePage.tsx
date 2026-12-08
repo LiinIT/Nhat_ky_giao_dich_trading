@@ -158,7 +158,6 @@ export function CoursePage() {
           <QuizOverlay
             key={quizConcept.id}
             concept={quizConcept}
-            modules={COURSE_MODULES}
             onPass={passQuiz}
             onReview={reviewQuizLesson}
             onClose={() => setQuizConceptId(null)}
