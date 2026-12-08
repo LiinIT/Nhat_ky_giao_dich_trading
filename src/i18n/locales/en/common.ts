@@ -184,6 +184,8 @@ export const common: Translation<typeof vi> = {
   },
   overview: {
     title: 'Overview',
+    quoteSource: 'Inspired by “The Secrets of Phan Thien An”',
+    quoteNext: 'Another quote',
     myTrades: 'My trades',
     logTrade: 'Log trade',
     noTrades: 'No trades in this account yet.',

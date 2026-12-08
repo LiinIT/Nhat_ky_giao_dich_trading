@@ -17,6 +17,7 @@ import { MonthlySummary } from './components/MonthlySummary';
 import { RecentTrades } from './components/RecentTrades';
 import { DisciplineScoreCard } from './components/DisciplineScoreCard';
 import { HotNewsPanel } from './components/HotNewsPanel';
+import { DisciplineQuoteCard } from './components/DisciplineQuoteCard';
 
 const RECENT_TRADES = 5;
 
@@ -36,6 +37,7 @@ export function OverviewPage() {
   return (
     <>
       <PageHeader title={t('overview.title')} />
+      <DisciplineQuoteCard />
       <RiskAlert />
       <MarketSessionsClock />
 

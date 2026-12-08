@@ -181,6 +181,8 @@ export const common = {
   },
   overview: {
     title: 'Tổng quan',
+    quoteSource: 'Phỏng theo “Bí mật Phan Thiên Ân”',
+    quoteNext: 'Câu khác',
     myTrades: 'Giao dịch của tôi',
     logTrade: 'Ghi lệnh',
     noTrades: 'Chưa có lệnh nào trong tài khoản này.',
