@@ -135,7 +135,7 @@ export const guide: Translation<typeof viGuide> = {
   quizOrderSign: 'Put the phrases in order to make a sign of “{{name}}”',
   quizOrderUse: 'Put the phrases in order to make a correct way to use “{{name}}”',
   quizTypePlaceholder: 'Type your answer…',
-  quizHint: 'Hint: starts with “{{letter}}”, {{count}} characters',
+  quizHint: 'Hint: starts with “{{letter}}”, {{count}} characters (not counting spaces)',
   quizTapToBuild: 'Tap the phrases below to build the sentence',
   quizCorrect: 'Correct!',
   quizIncorrect: 'Not quite. Answer: {{answer}}',

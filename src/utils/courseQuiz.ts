@@ -111,14 +111,14 @@ function orderQuestion(id: string, prompt: string, sentences: string[], random: 
 /** 3 câu sinh từ nội dung bài: gõ tên bài từ mô tả, ghép câu dấu hiệu nhận diện, ghép câu cách sử dụng. */
 export function buildLessonQuiz(concept: Concept, prompts: QuizPrompts, attempt = 0): QuizQuestion[] {
   const random = seededRandom(hashSeed(`${concept.id}:${attempt}`));
-  const answers = lessonNameTokens(concept);
   const mainName = concept.name.split(/\s+[—–/&]\s+|[():]/)[0].trim() || concept.name;
+  const answers = [...new Set([mainName, ...lessonNameTokens(concept)])];
   const typeQuestion: QuizQuestion = {
     id: `${concept.id}-type`,
     kind: 'type',
     prompt: prompts.typeLesson(maskLessonName(concept.summary, concept)),
     answers,
-    hint: { firstLetter: mainName.charAt(0), length: mainName.length },
+    hint: { firstLetter: mainName.charAt(0), length: mainName.replace(/\s+/g, '').length },
     diagram: maskedLessonDiagram(concept),
   };
   return [

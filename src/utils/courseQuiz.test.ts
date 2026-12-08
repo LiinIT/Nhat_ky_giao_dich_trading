@@ -13,7 +13,8 @@ describe('buildLessonQuiz', () => {
       const [typeQuestion, signQuestion, useQuestion] = quiz;
       if (typeQuestion.kind !== 'type' || signQuestion.kind !== 'order' || useQuestion.kind !== 'order') throw new Error('kind');
       expect(isTypedAnswerCorrect(concept.name, typeQuestion.answers), concept.id).toBe(true);
-      const hinted = typeQuestion.answers.find((answer) => answer.charAt(0) === typeQuestion.hint.firstLetter && answer.length === typeQuestion.hint.length);
+      const hinted = typeQuestion.answers.find((answer) => answer.charAt(0) === typeQuestion.hint.firstLetter && answer.replace(/\s+/g, '').length === typeQuestion.hint.length);
+      expect(typeQuestion.answers[0], `${concept.id} shown answer`).toBe(hinted);
       expect(hinted, `${concept.id} hint`).toBeDefined();
       expect(concept.identify).toContain(signQuestion.pieces.join(' '));
       expect(concept.use).toContain(useQuestion.pieces.join(' '));
@@ -62,6 +63,7 @@ describe('answer checks', () => {
     expect(isTypedAnswerCorrect('ORDERBLOCK', answers)).toBe(true);
     expect(isTypedAnswerCorrect('Order-Block', answers)).toBe(true);
     expect(isTypedAnswerCorrect('ınducement', ['Inducement'])).toBe(true);
+    expect(isTypedAnswerCorrect('Pinbar', ['Nến rút râu', 'Pin bar'])).toBe(true);
   });
 
   it('splits sentences into at most 7 pieces without losing words', () => {
