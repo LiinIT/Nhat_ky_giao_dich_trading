@@ -253,11 +253,11 @@ export const NEWS_MODULE: CourseModule = {
       ],
       use: [
         'Đánh dấu đỉnh, đáy và 50% của nến tin M5.',
-        'Chờ quét + MSS hoặc hồi về 50% có phản ứng, rồi mới vào.',
+        'Chờ quét rồi giá phá đỉnh/đáy gần nhất theo chiều ngược lại (đổi cấu trúc), hoặc hồi về 50% có phản ứng, rồi mới vào.',
       ],
       why: 'Giây đầu là lúc thuật toán và lệnh cắt lỗ chạy; dòng tiền có định hướng chỉ xuất hiện sau đó.',
       origin: 'Lệnh chờ và cắt lỗ dồn quanh đỉnh/đáy trước tin bị kích hoạt hàng loạt trong cú spike.',
-      example: 'CPI ra, vàng M5 giật xuống 12 giá (quét đáy phiên Á) rồi bật lên. 15 phút sau MSS tăng, giá tăng 30 giá theo hướng số liệu yếu.',
+      example: 'CPI ra, vàng M5 giật xuống 12 giá (quét đáy phiên Á) rồi bật lên. 15 phút sau giá phá đỉnh gần nhất (đổi cấu trúc sang tăng), giá tăng 30 giá theo hướng số liệu yếu.',
       mistakes: [
         'Đuổi theo nến spike, vào ở đúng đỉnh/đáy của nó.',
         'Đặt cắt lỗ trong vùng nến tin, bị quét trong nhịp hồi.',
@@ -281,7 +281,7 @@ export const NEWS_MODULE: CourseModule = {
       summary: 'Có ba lựa chọn khi có tin đỏ: đứng ngoài, vào sau tin, hoặc vào trước/đúng lúc tin (straddle). Với trader nhỏ lẻ, hai cách đầu an toàn hơn nhiều.',
       identify: [
         'Đứng ngoài: không mở lệnh từ 30 phút trước đến 15–30 phút sau tin.',
-        'Vào sau tin: chờ cấu trúc rõ (quét + MSS, hồi 50%) rồi giao dịch như bình thường.',
+        'Vào sau tin: chờ cấu trúc rõ (quét rồi đổi cấu trúc, hồi 50%) rồi giao dịch như bình thường.',
         'Straddle: đặt lệnh chờ hai đầu trước tin — dễ bị trượt giá và khớp cả hai đầu.',
         'Giữ lệnh qua tin: chỉ khi lệnh đã lời và cắt lỗ đã dời về hoà vốn.',
       ],
@@ -291,7 +291,7 @@ export const NEWS_MODULE: CourseModule = {
       ],
       why: 'Không có kế hoạch cho tin là để cảm xúc quyết định đúng lúc thị trường biến động nhất.',
       origin: 'Tổ chức có hạ tầng tốc độ cao; nhỏ lẻ chỉ có lợi thế ở sự kiên nhẫn chờ sau tin.',
-      example: 'Thứ Tư có CPI 19:30. Kế hoạch: đóng lệnh trước 19:00, không giao dịch đến 20:00, sau đó tìm quét + MSS trên M5 theo hướng số liệu.',
+      example: 'Thứ Tư có CPI 19:30. Kế hoạch: đóng lệnh trước 19:00, không giao dịch đến 20:00, sau đó tìm cú quét rồi đổi cấu trúc trên M5 theo hướng số liệu.',
       mistakes: [
         'Straddle với cắt lỗ hẹp: trượt giá làm lỗ lớn hơn dự tính.',
         'Đổi kế hoạch phút cuối vì "cảm thấy" tin sẽ tốt.',
