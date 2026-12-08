@@ -24,7 +24,7 @@ export const WYCKOFF_MODULE: CourseModule = {
       use: ['Mua ở Spring (rủi ro cao hơn) hoặc ở LPS sau SOS (an toàn hơn).', 'Cắt lỗ dưới đáy Spring.'],
       why: 'Tiền lớn không thể mua hết một lúc mà không làm giá tăng vọt, nên họ mua từ từ trong vùng đi ngang.',
       origin: 'Người nhỏ lẻ chán nản bán ra ở đáy, tiền lớn âm thầm nhận hàng.',
-      example: 'Vàng giảm từ 2100 về 1950 (SC), bật lên 1990 (AR), đi ngang 2 tuần, thủng 1945 (Spring) rồi tăng lên 2000 (SOS).',
+      example: 'Vàng giảm từ [5200] về [5050] (SC), bật lên [5090] (AR), đi ngang 2 tuần, thủng [5045] (Spring) rồi tăng lên [5100] (SOS).',
       mistakes: ['Mua ngay khi giá vừa vào vùng đi ngang — chưa biết là tích luỹ hay phân phối.', 'Coi mọi cú thủng đáy vùng là Spring; nếu giá đóng cửa nhiều nến dưới đáy thì đó là phá thật.'],
       journalFactor: 'Spring',
       diagram: {

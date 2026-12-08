@@ -1,6 +1,9 @@
+import { useMemo, useState } from 'react';
 import type { Annotation, Diagram, Tone } from '../../../types/course';
 import { useChartTermTooltip } from '../../../hooks/useChartTermTooltip';
 import { priceRange } from '../../../utils/candleBuilder';
+import { toGoldScale } from '../../../utils/diagramScale';
+import { CandlePriceTooltip } from './CandlePriceTooltip';
 import { ChartTermTooltip } from './ChartTermTooltip';
 import { VolumePane } from './VolumePane';
 import { i18n } from '../../../i18n';
@@ -36,8 +39,10 @@ function annotationPrices(annotations: Annotation[]): number[] {
 }
 
 export function CandleDiagram({ diagram, wide = false }: { diagram: Diagram; wide?: boolean }) {
-  const { candles, annotations, caption } = diagram;
+  const { candles, annotations, caption, unit = 'price' } = useMemo(() => toGoldScale(diagram), [diagram]);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const { tooltip, bindTerm } = useChartTermTooltip();
+  const hoveredCandle = hoveredIndex === null ? undefined : candles[hoveredIndex];
   const layout = wide ? WIDE_LAYOUT : COMPACT_LAYOUT;
   const width = layout.viewWidth;
   const height = layout.height;
@@ -102,6 +107,18 @@ export function CandleDiagram({ diagram, wide = false }: { diagram: Diagram; wid
             </g>
           );
         })}
+        {candles.map((_, index) => (
+          <rect
+            key={`hit-${index}`}
+            x={x(index) - step / 2}
+            y={0}
+            width={step}
+            height={height}
+            fill="transparent"
+            onPointerEnter={() => setHoveredIndex(index)}
+            onPointerLeave={() => setHoveredIndex((current) => (current === index ? null : current))}
+          />
+        ))}
         {annotations.map((annotation, index) => {
           if (annotation.kind === 'line') {
             const lineY = y(annotation.price);
@@ -184,6 +201,9 @@ export function CandleDiagram({ diagram, wide = false }: { diagram: Diagram; wid
           }
           return null;
         })}
+        {hoveredCandle && hoveredIndex !== null && (
+          <CandlePriceTooltip candle={hoveredCandle} x={x(hoveredIndex)} top={y(hoveredCandle.high)} fontSize={wide ? 11 : 9} viewWidth={width} unit={unit} />
+        )}
         {hasVolume && (
           <VolumePane
             candles={candles}

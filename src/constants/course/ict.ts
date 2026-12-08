@@ -23,7 +23,7 @@ export const ICT_MODULE: CourseModule = {
       ],
       why: 'Ngân hàng lớn ở London và New York hoạt động trong các giờ này → nhiều tiền, nhiều biến động.',
       origin: 'Giờ mở cửa của các trung tâm tài chính lớn nhất thế giới.',
-      example: 'Phiên Á vàng đi ngang 2000–2008. 14:30 London quét xuống 1997 rồi tăng mạnh lên 2025.',
+      example: 'Phiên Á vàng đi ngang [5100]–[5108]. 14:30 London quét xuống [5097] rồi tăng mạnh lên [5125].',
       diagram: {
         candles: buildCandles(60, [61, 59.5, 61, 60, 61.5, 60.5, { c: 58, l: 55.5 }, { o: 58, c: 63, l: 57.5 }, 66, 69, 72]),
         annotations: [
@@ -52,7 +52,7 @@ export const ICT_MODULE: CourseModule = {
       ],
       why: 'Muốn mua nhiều với giá rẻ thì phải làm người khác hoảng sợ bán trước.',
       origin: 'Cách tiền lớn gom hàng: tạo cú lừa để lấy lệnh đối ứng, rồi mới đẩy giá.',
-      example: 'Vàng mở cửa ngày 2010, phiên Á quanh 2008–2012, London xuống 2001 (lừa), New York tăng lên 2035.',
+      example: 'Vàng mở cửa ngày [5110], phiên Á quanh [5108]–[5112], London xuống [5101] (lừa), New York tăng lên [5135].',
       mistakes: ['Vào theo cú chạy đầu phiên (bước Manipulation) thay vì chờ nó kết thúc.', 'Áp PO3 vào ngày có tin đỏ lớn — tin có thể phá hết nhịp.'],
       journalFactor: 'Manipulation (thao túng)',
       diagram: {
@@ -91,7 +91,7 @@ export const ICT_MODULE: CourseModule = {
       use: ['Sau MSS, vào lệnh ở FVG vừa tạo.', 'Cắt lỗ trên đỉnh vừa quét.'],
       why: 'Quét + phá mạnh = tiền lớn đã lấy thanh khoản xong và đổi hướng.',
       origin: 'Kết thúc giai đoạn thao túng trong PO3.',
-      example: 'Vàng quét đỉnh 2040 lên 2043, rồi nến M15 giảm mạnh phá đáy 2030 → MSS giảm. Bán khi hồi về FVG.',
+      example: 'Vàng quét đỉnh [5140] lên [5143], rồi nến M15 giảm mạnh phá đáy [5130] → MSS giảm. Bán khi hồi về FVG.',
       mistakes: ['Gọi mọi lần phá đáy nhỏ là MSS — phải có quét thanh khoản trước và cú phá bằng displacement.', 'Vào lệnh ngay lúc phá thay vì chờ hồi về FVG/OB.'],
       journalFactor: 'MSS (market structure shift)',
       diagram: {
@@ -115,7 +115,7 @@ export const ICT_MODULE: CourseModule = {
       use: ['Đặt lệnh chờ trong vùng OTE, ưu tiên có OB/FVG trùng.', 'Cắt lỗ dưới đáy sóng (100%).', 'Chốt lời ở đỉnh cũ hoặc mức mở rộng -0.27 / -0.62.'],
       why: 'Giá đã hồi sâu nên cắt lỗ gần, còn mục tiêu là đỉnh cũ ở xa.',
       origin: 'Người chốt lời và người bán sớm đẩy giá hồi; tiền lớn mua lại ở vùng sâu.',
-      example: 'Vàng sóng 1980 → 2020. OTE ≈ 1988–1995. Mua 1992, cắt lỗ 1978, mục tiêu 2020 → R:R ≈ 1:2.',
+      example: 'Vàng sóng [5080] → [5120]. OTE ≈ [5088]–[5095]. Mua [5092], cắt lỗ [5078], mục tiêu [5120] → R:R ≈ 1:2.',
       mistakes: ['Kéo Fibonacci từ râu/thân không thống nhất, mỗi lần một kiểu.', 'Đặt lệnh ở OTE mà không có OB/FVG trùng vùng.'],
       journalFactor: 'OTE (62–79%)',
       diagram: {
@@ -135,7 +135,7 @@ export const ICT_MODULE: CourseModule = {
       use: ['Không đuổi theo cú chạy đầu phiên.', 'Chờ quét xong + MSS mới vào ngược lại.'],
       why: 'Lừa người vào sớm theo cảm xúc để lấy lệnh đối ứng.',
       origin: 'Chính là bước "Manipulation" trong PO3.',
-      example: 'London mở, vàng vọt từ 2010 lên 2016 (quét đỉnh phiên Á) rồi rơi xuống 1995.',
+      example: 'London mở, vàng vọt từ [5110] lên [5116] (quét đỉnh phiên Á) rồi rơi xuống [5095].',
       mistakes: ['Đuổi theo cú chạy đầu phiên vì sợ lỡ.', 'Vào ngược lại khi chưa có MSS — cú "lừa" có thể là xu hướng thật.'],
       journalFactor: 'Judas Swing',
       diagram: {
@@ -182,7 +182,7 @@ export const ICT_MODULE: CourseModule = {
       use: ['Vào lệnh theo hướng vừa phá khi giá retest IFVG.', 'Cắt lỗ ở phía bên kia FVG.'],
       why: 'Phe tạo ra FVG ban đầu đã thua; vùng đó giờ chứa lệnh thoát của họ.',
       origin: 'Giống kháng cự cũ thành hỗ trợ, nhưng áp dụng cho FVG.',
-      example: 'FVG giảm 2010–2016. Giá tăng đóng cửa 2020. Giá về 2014 → mua, cắt lỗ 2008.',
+      example: 'FVG giảm [5110]–[5116]. Giá tăng đóng cửa [5120]. Giá về [5114] → mua, cắt lỗ [5108].',
       mistakes: ['Coi FVG chỉ bị râu xuyên qua là IFVG — phải có nến đóng cửa vượt qua cả vùng.', 'Vào IFVG ngược xu hướng khung lớn.'],
       journalFactor: 'Inversion FVG (IFVG)',
       diagram: {
@@ -202,7 +202,7 @@ export const ICT_MODULE: CourseModule = {
       use: ['Vào lệnh theo hướng cú chạy sau cùng khi giá về BPR.', 'Cắt lỗ ngoài BPR.'],
       why: 'Hai lần mất cân bằng cùng một chỗ → giá rất nhạy ở đó.',
       origin: 'Tiền lớn đẩy giá xuống rồi đẩy lên mạnh qua cùng vùng.',
-      example: 'FVG giảm 2010–2018, sau đó FVG tăng 2012–2020 → BPR 2012–2018.',
+      example: 'FVG giảm [5110]–[5118], sau đó FVG tăng [5112]–[5120] → BPR [5112]–[5118].',
       diagram: {
         candles: buildCandles(72, [71, { c: 70, l: 69 }, { c: 62, h: 70.5, l: 61.5 }, { c: 60, h: 65 }, { c: 61, h: 63, l: 58 }, { c: 69, l: 60.5 }, { c: 71, l: 67 }, { c: 68, l: 65.5 }, 72, 75]),
         annotations: [
@@ -249,7 +249,7 @@ export const ICT_MODULE: CourseModule = {
       use: ['Chỉ giao dịch theo hướng của mục tiêu đó trong ngày.', 'Mục tiêu đó cũng là điểm chốt lời.'],
       why: 'Giá luôn di chuyển từ thanh khoản này sang thanh khoản khác. Biết đích đến thì bớt đoán mò.',
       origin: 'Thanh khoản là "nam châm" (xem phần Thanh khoản).',
-      example: 'Hôm qua vàng quét đáy tuần, còn đỉnh tuần 2060 chưa bị lấy → bias tăng, mục tiêu 2060.',
+      example: 'Hôm qua vàng quét đáy tuần, còn đỉnh tuần [5160] chưa bị lấy → bias tăng, mục tiêu [5160].',
       diagram: {
         candles: buildCandles(60, [66, { c: 72, h: 74 }, 68, 64, 60, { c: 57, l: 54 }, { o: 57, c: 61, l: 55.5 }, 64, 67, 70, { c: 73, h: 74.5 }]),
         annotations: [

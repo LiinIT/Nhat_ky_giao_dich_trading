@@ -22,6 +22,8 @@ export interface Diagram {
   candles: Candle[];
   annotations: Annotation[];
   caption?: string;
+  /** 'R' khi nến biểu diễn kết quả lệnh (đường vốn) thay vì giá. */
+  unit?: 'price' | 'R';
 }
 
 export interface ChartSlide extends Diagram {

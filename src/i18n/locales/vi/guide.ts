@@ -135,6 +135,7 @@ export const guide = {
   moduleLocked: 'Chưa mở',
   comboNeedsLessons: 'Hoàn thành các bài sau để mở:',
   combosUnlocked: 'Đã mở {{open}}/{{count}} mô hình. Mô hình mở dần khi bạn hoàn thành các bài liên quan.',
+  candlePrice: 'Giá {{price}}',
   combosOpenGroup: 'Đã mở ({{count}})',
   combosLockedGroup: 'Sắp mở theo lộ trình ({{count}})',
   loadingProgress: 'Đang tải lộ trình học…',

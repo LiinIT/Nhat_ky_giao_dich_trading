@@ -12,7 +12,7 @@ export const wyckoffEn: Record<string, string> = {
   "Cắt lỗ dưới đáy Spring.": "Stop loss below the Spring low.",
   "Tiền lớn không thể mua hết một lúc mà không làm giá tăng vọt, nên họ mua từ từ trong vùng đi ngang.": "Big money cannot buy everything at once without making price spike, so it buys gradually within the range.",
   "Người nhỏ lẻ chán nản bán ra ở đáy, tiền lớn âm thầm nhận hàng.": "Discouraged retail traders sell at the bottom while big money quietly absorbs.",
-  "Vàng giảm từ 2100 về 1950 (SC), bật lên 1990 (AR), đi ngang 2 tuần, thủng 1945 (Spring) rồi tăng lên 2000 (SOS).": "Gold falls from 2100 to 1950 (SC), bounces to 1990 (AR), ranges for 2 weeks, breaks 1945 (Spring) then rises to 2000 (SOS).",
+  "Vàng giảm từ [5200] về [5050] (SC), bật lên [5090] (AR), đi ngang 2 tuần, thủng [5045] (Spring) rồi tăng lên [5100] (SOS).": "Gold falls from [5200] to [5050] (SC), bounces to [5090] (AR), ranges for 2 weeks, breaks [5045] (Spring) then rises to [5100] (SOS).",
   "Mua ngay khi giá vừa vào vùng đi ngang — chưa biết là tích luỹ hay phân phối.": "Buying as soon as price enters a range — you do not yet know if it is accumulation or distribution.",
   "Coi mọi cú thủng đáy vùng là Spring; nếu giá đóng cửa nhiều nến dưới đáy thì đó là phá thật.": "Treating every break of the range low as a Spring; if price closes several candles below the low, it is a real break.",
   "Phân phối": "Distribution",

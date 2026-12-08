@@ -49,7 +49,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       ],
       why: 'Phe mới không chỉ chặn được mà còn xoá sạch công sức của phe cũ trong một cây nến.',
       origin: 'Lệnh lớn đổ vào cùng lúc, đẩy giá đi xa hơn cả biên độ nến trước.',
-      example: 'Vàng giảm về 1990, nến đỏ 1995→1990, nến sau xanh 1989→1998 → nhấn chìm tăng tại hỗ trợ.',
+      example: 'Vàng giảm về [5090], nến đỏ [5095]→[5090], nến sau xanh [5089]→[5098] → nhấn chìm tăng tại hỗ trợ.',
       mistakes: ['Vào lệnh với nến nhấn chìm nằm giữa vùng đi ngang, không ở hỗ trợ/kháng cự.', 'Nhấn chìm quá dài → cắt lỗ xa, R:R kém; nên chờ hồi về 50% thân nến.'],
       journalFactor: 'Engulfing',
       diagram: {
@@ -69,7 +69,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       ],
       why: 'Thị trường đang cân bằng tạm thời; khi một bên thắng, giá thường chạy mạnh.',
       origin: 'Sau một cú chạy mạnh, người chơi chờ thêm thông tin → giá co lại.',
-      example: 'Nến mẹ H4 vàng 2000–2020. Nến sau 2005–2015. Giá phá 2020 → mua, cắt lỗ 2005.',
+      example: 'Nến mẹ H4 vàng [5100]–[5120]. Nến sau [5105]–[5115]. Giá phá [5120] → mua, cắt lỗ [5105].',
       mistakes: ['Giao dịch inside bar khi thị trường đang đi ngang — phá ra rồi quay lại liên tục.', 'Vào ngay khi râu vượt nến mẹ mà không chờ đóng cửa.'],
       journalFactor: 'Inside bar',
       diagram: {
@@ -93,7 +93,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       use: ['Không mua đuổi lúc vừa phá. Đợi retest + nến xác nhận (pin bar, nhấn chìm).', 'Cắt lỗ dưới mức retest.'],
       why: 'Người lỡ tàu chờ giá quay lại để mua, người bán sai muốn thoát hoà vốn → tạo lực đẩy tại mức cũ.',
       origin: 'Đổi vai: phe từng thua ở mức đó giờ muốn thoát, phe thắng muốn vào thêm.',
-      example: 'Kháng cự 2030 bị phá, giá lên 2045 rồi về 2031, có pin bar tăng → mua, cắt lỗ 2025.',
+      example: 'Kháng cự [5130] bị phá, giá lên [5145] rồi về [5131], có pin bar tăng → mua, cắt lỗ [5125].',
       mistakes: ['Đuổi theo cây nến phá vỡ thay vì chờ retest.', 'Retest bằng nến thân dài đóng cửa ngược lại mà vẫn vào — phá vỡ đã thất bại.'],
       journalFactor: 'Retest',
       diagram: {
@@ -114,7 +114,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       use: ['Vào lệnh ngược hướng phá vỡ sau khi nến đóng cửa quay lại.', 'Cắt lỗ ngoài đầu râu.'],
       why: 'Những người mua đuổi bị kẹt, phải cắt lỗ → càng đẩy giá đi ngược mạnh hơn.',
       origin: 'Lệnh lớn dùng cú phá để lấy thanh khoản (cắt lỗ phía trên) rồi mới đi thật.',
-      example: 'Đỉnh cũ 2050. Giá lên 2056 rồi nến H1 đóng 2046 → phá giả. Bán, cắt lỗ 2058.',
+      example: 'Đỉnh cũ [5150]. Giá lên [5156] rồi nến H1 đóng [5146] → phá giả. Bán, cắt lỗ [5158].',
       mistakes: ['Vào ngược lại quá sớm khi giá còn chưa đóng cửa quay về trong vùng.', 'Coi mọi phá vỡ đều là giả — trong xu hướng mạnh, phá vỡ thật xảy ra thường xuyên.'],
       journalFactor: 'Fake breakout',
       diagram: {
@@ -134,7 +134,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       use: ['Mua khi giá chạm lại trendline tăng có tín hiệu nến.', 'Trendline bị phá + retest → có thể đảo chiều.'],
       why: 'Cho thấy nhịp độ xu hướng; người chơi nhìn thấy cùng một đường nên phản ứng giống nhau.',
       origin: 'Người mua sẵn sàng mua ở giá cao dần → đáy nâng dần đều.',
-      example: 'Các đáy vàng 1980, 1990, 2000 nối thành trendline. Giá về 2008 chạm đường → tìm mua.',
+      example: 'Các đáy vàng [5080], [5090], [5100] nối thành trendline. Giá về [5108] chạm đường → tìm mua.',
       mistakes: ['Cố vẽ cho vừa ý mình. Trendline đúng là đường ai nhìn cũng thấy.'],
       journalFactor: 'Trendline',
       diagram: {
@@ -159,7 +159,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       ],
       why: 'Phe mua thử hai lần đều thất bại → hết sức, phe bán chiếm quyền.',
       origin: 'Kháng cự mạnh chặn giá hai lần; người mua ở đỉnh bắt đầu cắt lỗ.',
-      example: 'Đỉnh 2070 hai lần, đường cổ 2050. Giá đóng dưới 2050 → bán, mục tiêu 2030.',
+      example: 'Đỉnh [5170] hai lần, đường cổ [5150]. Giá đóng dưới [5150] → bán, mục tiêu [5130].',
       mistakes: ['Bán trước khi giá phá đường cổ — mô hình chưa hoàn thành, có thể chỉ là vùng đi ngang.'],
       journalFactor: 'Hai đỉnh / Hai đáy',
       diagram: {
@@ -180,7 +180,7 @@ export const PRICE_ACTION_MODULE: CourseModule = {
       use: ['Bán khi giá đóng cửa dưới đường cổ.', 'Cắt lỗ trên vai phải. Mục tiêu: khoảng cách đầu → đường cổ.'],
       why: 'Vai phải thấp hơn đầu = phe mua không còn tạo được đỉnh cao hơn (cấu trúc bắt đầu gãy).',
       origin: 'Người mua cuối cùng mua ở đầu, sau đó không ai muốn mua giá cao nữa.',
-      example: 'Vàng: vai trái 2060, đầu 2080, vai phải 2062, đường cổ 2045. Phá 2045 → bán, mục tiêu 2010.',
+      example: 'Vàng: vai trái [5160], đầu [5180], vai phải [5162], đường cổ [5145]. Phá [5145] → bán, mục tiêu [5110].',
       mistakes: ['Bán khi vai phải chưa hình thành xong hoặc chưa phá đường cổ.', 'Nhận diện mô hình ở khung quá nhỏ, không có xu hướng tăng trước đó.'],
       journalFactor: 'Vai đầu vai',
       diagram: {

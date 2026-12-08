@@ -29,10 +29,10 @@ export const JOURNALING_MODULE: CourseModule = {
       example: 'Sau 40 lệnh, nhật ký cho thấy setup Quét → CHoCH thắng +18R, còn các lệnh vào trong phiên Á thua −12R. Chỉ cần bỏ giao dịch phiên Á là kết quả tăng gần gấp đôi.',
       mistakes: ['Chỉ ghi lệnh thắng.', 'Ghi qua loa, thiếu cắt lỗ và lý do vào lệnh.'],
       diagram: {
-        candles: buildCandles(2000, [2004, 2009, { c: 2014, h: 2015 }, 2010, 2006, { c: 2002, l: 2001 }, 2005, 2003, 2008], WICK),
+        candles: buildCandles(5100, [5104, 5109, { c: 5114, h: 5115 }, 5110, 5106, { c: 5102, l: 5101 }, 5105, 5103, 5108], WICK),
         annotations: [
-          { kind: 'mark', at: 3, price: 2015, label: 'Thắng +2R: nhớ mãi', tone: 'bull' },
-          { kind: 'mark', at: 5, price: 2001, label: 'Thua −1R: quên ngay', tone: 'bear', below: true },
+          { kind: 'mark', at: 3, price: 5115, label: 'Thắng +2R: nhớ mãi', tone: 'bull' },
+          { kind: 'mark', at: 5, price: 5101, label: 'Thua −1R: quên ngay', tone: 'bear', below: true },
         ],
         caption: 'Trí nhớ giữ lại lệnh thắng và xoá lệnh thua. Nhật ký giữ cả hai, nên bạn thấy được bức tranh thật.',
       },
@@ -61,15 +61,15 @@ export const JOURNALING_MODULE: CourseModule = {
       ],
       why: 'R loại bỏ khác biệt về khối lượng: lời 50$ với rủi ro 10$ (+5R) tốt hơn lời 100$ với rủi ro 100$ (+1R).',
       origin: 'Thống kê ở trang Phân tích của app đều tính theo R, nên ghi đúng cắt lỗ và kết quả R là điều kiện để các con số có ý nghĩa.',
-      example: 'XAU/USD · M15 · Mua 2000 · Cắt lỗ 1990 · Chốt lời 2020 (1:2) · Yếu tố: quét thanh khoản + CHoCH · Tâm lý: bình tĩnh · Kết quả: chạm chốt lời +2R · Bài học: chờ nến đóng cửa xác nhận giúp không vào sớm.',
+      example: 'XAU/USD · M15 · Mua [5100] · Cắt lỗ [5090] · Chốt lời [5120] (1:2) · Yếu tố: quét thanh khoản + CHoCH · Tâm lý: bình tĩnh · Kết quả: chạm chốt lời +2R · Bài học: chờ nến đóng cửa xác nhận giúp không vào sớm.',
       mistakes: ['Không ghi cắt lỗ nên không tính được R.', 'Bỏ trống mục tâm lý nên không thấy cảm xúc nào gây thua.'],
       diagram: {
-        candles: buildCandles(2004, [2001, { c: 1997, l: 1994 }, { c: 2001, h: 2002 }, 2004, 2003, 2008, 2013, 2017, { c: 2019, h: 2020.2 }], WICK),
+        candles: buildCandles(5104, [5101, { c: 5097, l: 5094 }, { c: 5101, h: 5102 }, 5104, 5103, 5108, 5113, 5117, { c: 5119, h: 5120.2 }], WICK),
         annotations: [
-          { kind: 'line', price: 2020, from: 2, label: 'Chốt lời 2020', tone: 'bull', dashed: true, labelSide: 'start' },
-          { kind: 'line', price: 2000, from: 2, label: 'Vào 2000', tone: 'accent' },
-          { kind: 'line', price: 1990, from: 2, label: 'Cắt lỗ 1990', tone: 'bear', dashed: true },
-          { kind: 'mark', at: 1, price: 1994, label: 'Quét', tone: 'bull', below: true },
+          { kind: 'line', price: 5120, from: 2, label: 'Chốt lời 5120', tone: 'bull', dashed: true, labelSide: 'start' },
+          { kind: 'line', price: 5100, from: 2, label: 'Vào 5100', tone: 'accent' },
+          { kind: 'line', price: 5090, from: 2, label: 'Cắt lỗ 5090', tone: 'bear', dashed: true },
+          { kind: 'mark', at: 1, price: 5094, label: 'Quét', tone: 'bull', below: true },
         ],
         caption: 'Ảnh chụp chart nên có đủ: lý do vào (quét thanh khoản), giá vào, cắt lỗ và chốt lời. Nhìn lại là hiểu ngay lệnh đó.',
       },
@@ -95,6 +95,7 @@ export const JOURNALING_MODULE: CourseModule = {
       example: 'Tuần này 10 lệnh: 4 thắng (+2R mỗi lệnh), 6 thua (−1R). Tổng +2R, kỳ vọng +0,2R mỗi lệnh. 4 trong 6 lệnh thua vào lúc 30 phút trước tin → luật tuần sau: không vào lệnh trong 30 phút trước tin đỏ.',
       mistakes: ['Đổi phương pháp sau 5–10 lệnh thua, khi mẫu còn quá nhỏ.', 'Review chỉ để tự trách, không rút ra luật cụ thể.'],
       diagram: {
+        unit: 'R',
         candles: buildCandles(0, [2, 1, 0, 2, 1, 3, 2, 1, 3, 2], 0.15),
         annotations: [
           { kind: 'line', price: 0, label: 'Đầu tuần 0R', tone: 'muted', dashed: true },
@@ -127,10 +128,10 @@ export const JOURNALING_MODULE: CourseModule = {
       example: 'Tháng 3: 8 lệnh FOMO tổng −9R, 3 lệnh gỡ lỗ −7R. Tháng 4 chỉ tập trung bỏ FOMO bằng luật "chỉ vào khi giá hồi về vùng" → còn 1 lệnh FOMO, kết quả tháng tăng từ +2R lên +10R.',
       mistakes: ['Cố sửa mọi lỗi cùng lúc.', 'Ghi sai sự thật (đánh dấu đã theo checklist dù không) nên số liệu vô nghĩa.'],
       diagram: {
-        candles: buildCandles(2000, [2006, 2012, { c: 2016, h: 2017 }, 2011, 2007, { c: 2004, l: 2003 }, 2009, 2014, 2019], WICK),
+        candles: buildCandles(5100, [5106, 5112, { c: 5116, h: 5117 }, 5111, 5107, { c: 5104, l: 5103 }, 5109, 5114, 5119], WICK),
         annotations: [
-          { kind: 'mark', at: 3, price: 2017, label: 'Lỗi FOMO: −1R', tone: 'bear' },
-          { kind: 'mark', at: 6, price: 2003, label: 'Đúng setup: +2R', tone: 'bull', below: true },
+          { kind: 'mark', at: 3, price: 5117, label: 'Lỗi FOMO: −1R', tone: 'bear' },
+          { kind: 'mark', at: 6, price: 5103, label: 'Đúng setup: +2R', tone: 'bull', below: true },
         ],
         caption: 'Cùng một nhịp giá: lệnh mua đuổi ở đỉnh được gắn nhãn "FOMO", lệnh chờ hồi về vùng là "đúng setup". Cuối tháng đếm xem mỗi nhãn tốn bao nhiêu R.',
       },

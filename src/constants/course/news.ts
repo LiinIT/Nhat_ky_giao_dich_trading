@@ -2,13 +2,13 @@ import type { CourseModule } from '../../types/course';
 import { buildCandles, type CandleStep } from '../../utils/candleBuilder';
 
 const CALENDAR_WICK = 0.6;
-const CALENDAR_BEFORE: CandleStep[] = [1988, 1991, 1990, 1994, 1997, 1999, 2000, 1999.5, 2000.5, 2000];
-const CALENDAR_SPIKE: CandleStep = { o: 2000, c: 2011, h: 2013, l: 1992 };
+const CALENDAR_BEFORE: CandleStep[] = [5088, 5091, 5090, 5094, 5097, 5099, 5100, 5099.5, 5100.5, 5100];
+const CALENDAR_SPIKE: CandleStep = { o: 5100, c: 5111, h: 5113, l: 5092 };
 /** 07:00 → 24:00 giờ VN, nến M30: phiên Á hẹp, London mở rộng, tin Mỹ và mở cửa chứng khoán lớn nhất. */
 const TRADING_DAY_M30: CandleStep[] = [
-  2000.6, 2000.2, 2001, 2000.5, 2001.2, 2000.7, 2001.4, 2000.9, 2001.5, 2001, 2001.6, 2001.1, 2001.5, 2001.2,
-  { c: 1997.5, l: 1996 }, 2000, 2004, 2003, 2007, 2006, 2009, 2008, 2010, 2009, 2010.5,
-  { c: 2018, h: 2020, l: 2006 }, 2014, { c: 2022, l: 2012 }, 2019, 2023, 2021, 2024, 2023, 2024.5,
+  5100.6, 5100.2, 5101, 5100.5, 5101.2, 5100.7, 5101.4, 5100.9, 5101.5, 5101, 5101.6, 5101.1, 5101.5, 5101.2,
+  { c: 5097.5, l: 5096 }, 5100, 5104, 5103, 5107, 5106, 5109, 5108, 5110, 5109, 5110.5,
+  { c: 5118, h: 5120, l: 5106 }, 5114, { c: 5122, l: 5112 }, 5119, 5123, 5121, 5124, 5123, 5124.5,
 ];
 
 export const NEWS_MODULE: CourseModule = {
@@ -63,43 +63,43 @@ export const NEWS_MODULE: CourseModule = {
       slides: [
         {
           title: '19:00 – Trước tin',
-          candles: buildCandles(1984, CALENDAR_BEFORE, CALENDAR_WICK),
+          candles: buildCandles(5084, CALENDAR_BEFORE, CALENDAR_WICK),
           annotations: [
-            { kind: 'line', price: 1990, from: 1, label: 'Vào 1990 → cắt lỗ mới', tone: 'accent' },
-            { kind: 'line', price: 1980, from: 1, label: 'Cắt lỗ cũ 1980', tone: 'bear', dashed: true },
-            { kind: 'mark', at: 7, price: 2001, label: '+1R', tone: 'bull' },
+            { kind: 'line', price: 5090, from: 1, label: 'Vào 5090 → cắt lỗ mới', tone: 'accent' },
+            { kind: 'line', price: 5080, from: 1, label: 'Cắt lỗ cũ 5080', tone: 'bear', dashed: true },
+            { kind: 'mark', at: 7, price: 5101, label: '+1R', tone: 'bull' },
           ],
-          caption: 'Còn 30 phút đến NFP, lệnh mua vàng đang lời 1R. Không mở lệnh mới; chốt một nửa và dời cắt lỗ từ 1980 lên hoà vốn 1990.',
+          caption: 'Còn 30 phút đến NFP, lệnh mua vàng đang lời 1R. Không mở lệnh mới; chốt một nửa và dời cắt lỗ từ [5080] lên hoà vốn [5090].',
         },
         {
           title: '19:30 – Tin ra',
-          candles: buildCandles(1984, [...CALENDAR_BEFORE, CALENDAR_SPIKE, 2009, 2012], CALENDAR_WICK),
+          candles: buildCandles(5084, [...CALENDAR_BEFORE, CALENDAR_SPIKE, 5109, 5112], CALENDAR_WICK),
           annotations: [
             { kind: 'divider', at: 10, label: 'NFP 19:30' },
-            { kind: 'line', price: 1990, from: 4, label: 'Cắt lỗ hoà vốn 1990', tone: 'accent', dashed: true, labelSide: 'start' },
-            { kind: 'callout', at: 10, price: 1992, label: 'Giật 1992', tone: 'bear', side: 'right' },
+            { kind: 'line', price: 5090, from: 4, label: 'Cắt lỗ hoà vốn 5090', tone: 'accent', dashed: true, labelSide: 'start' },
+            { kind: 'callout', at: 10, price: 5092, label: 'Giật 5092', tone: 'bear', side: 'right' },
           ],
-          caption: 'Nến tin giật xuống 1992 rồi bật lên 2013 chỉ trong vài phút. Cắt lỗ đã ở hoà vốn nên giá đi hướng nào bạn cũng không lỗ.',
+          caption: 'Nến tin giật xuống [5092] rồi bật lên [5113] chỉ trong vài phút. Cắt lỗ đã ở hoà vốn nên giá đi hướng nào bạn cũng không lỗ.',
         },
         {
           title: 'Sau tin – Chờ ổn định',
-          candles: buildCandles(1984, [...CALENDAR_BEFORE, CALENDAR_SPIKE, 2009, 2012, 2008, 2009.5, 2007.5, 2009, 2012, 2015, 2018], CALENDAR_WICK),
+          candles: buildCandles(5084, [...CALENDAR_BEFORE, CALENDAR_SPIKE, 5109, 5112, 5108, 5109.5, 5107.5, 5109, 5112, 5115, 5118], CALENDAR_WICK),
           annotations: [
             { kind: 'divider', at: 10, label: 'NFP' },
-            { kind: 'zone', from: 13, to: 16, top: 2012.6, bottom: 2006, label: 'Chờ 15–30 phút', tone: 'muted' },
-            { kind: 'mark', at: 17, price: 2008.4, label: 'Vào lại', tone: 'bull', below: true },
+            { kind: 'zone', from: 13, to: 16, top: 5112.6, bottom: 5106, label: 'Chờ 15–30 phút', tone: 'muted' },
+            { kind: 'mark', at: 17, price: 5108.4, label: 'Vào lại', tone: 'bull', below: true },
           ],
           caption: 'Sau 15–30 phút giá đi ngang lại, spread thu hẹp. Lúc này mới tìm điểm vào mới theo hướng số liệu.',
         },
         {
           title: 'Một ngày giao dịch',
-          candles: buildCandles(2000, TRADING_DAY_M30, CALENDAR_WICK),
+          candles: buildCandles(5100, TRADING_DAY_M30, CALENDAR_WICK),
           annotations: [
             { kind: 'divider', at: 0, label: 'Á 07:00' },
             { kind: 'divider', at: 14, label: 'London 14:00' },
             { kind: 'divider', at: 25, label: 'Tin Mỹ 19:30' },
-            { kind: 'zone', from: 0, to: 13, top: 2002.2, bottom: 1999.4, label: '', tone: 'muted' },
-            { kind: 'mark', at: 14, price: 1996, label: 'Quét đáy Á', tone: 'bear', below: true },
+            { kind: 'zone', from: 0, to: 13, top: 5102.2, bottom: 5099.4, label: '', tone: 'muted' },
+            { kind: 'mark', at: 14, price: 5096, label: 'Quét đáy Á', tone: 'bear', below: true },
           ],
           caption: 'Nến M30, giờ VN mùa hè: phiên Á đi ngang hẹp; London mở cửa quét đáy phiên Á rồi chạy; tin Mỹ 19:30 và mở cửa chứng khoán 20:30 cho những cây nến lớn nhất ngày.',
         },

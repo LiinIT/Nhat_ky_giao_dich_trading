@@ -3,29 +3,29 @@ import { buildCandles, type CandleStep } from '../../utils/candleBuilder';
 
 const TIMEFRAME_WICK = 1.5;
 const SWEEP_WICK = 0.6;
-const SWEEP_BEFORE: CandleStep[] = [1996, { c: 1991, l: 1990 }, 1995, 1998, 1994, { c: 1991, l: 1990 }];
-const SWEEP_CANDLE: CandleStep = { o: 1991, c: 1993, h: 1993.6, l: 1985 };
+const SWEEP_BEFORE: CandleStep[] = [5096, { c: 5091, l: 5090 }, 5095, 5098, 5094, { c: 5091, l: 5090 }];
+const SWEEP_CANDLE: CandleStep = { o: 5091, c: 5093, h: 5093.6, l: 5085 };
 const RISK_WICK = 0.6;
 const WEEK_WICK = 0.8;
 /** Một tuần vàng trên H4 (6 nến/ngày): T2 đi ngang, T3 quét đáy, T4–T5 chạy lên đỉnh tuần trước, T6 NFP. */
 const WEEK_H4: CandleStep[] = [
-  2002, 1998, { c: 2003, h: 2005 }, { c: 1996, l: 1995 }, 2001, 1999,
-  1994, { c: 1990, l: 1988 }, 1996, 1999, 2003, 2005,
-  2009, 2007, 2012, 2015, 2013, 2018,
-  2021, 2019, 2024, 2027, { c: 2029, h: 2031 }, 2026,
-  2027, 2028, 2025, { c: 2024, h: 2029, l: 2018 }, 2025, 2024,
+  5102, 5098, { c: 5103, h: 5105 }, { c: 5096, l: 5095 }, 5101, 5099,
+  5094, { c: 5090, l: 5088 }, 5096, 5099, 5103, 5105,
+  5109, 5107, 5112, 5115, 5113, 5118,
+  5121, 5119, 5124, 5127, { c: 5129, h: 5131 }, 5126,
+  5127, 5128, 5125, { c: 5124, h: 5129, l: 5118 }, 5125, 5124,
 ];
-const RISK_SETUP: CandleStep[] = [2009, 2011, 2007, 2004, 2006, 2002, { c: 2000, l: 1998.5 }];
+const RISK_SETUP: CandleStep[] = [5109, 5111, 5107, 5104, 5106, 5102, { c: 5100, l: 5098.5 }];
 const RISK_ENTRY = 6;
 
-/** Vào 2000, cắt lỗ 1990 (−1R), chốt lời 2020 (+2R), vẽ từ cây nến `fromIndex`. */
+/** Vào 5100, cắt lỗ 5090 (−1R), chốt lời 5120 (+2R), vẽ từ cây nến `fromIndex`. */
 function riskLevels(fromIndex: number, stopLabelSide: 'start' | 'end' = 'end'): Annotation[] {
   return [
-    { kind: 'zone', from: fromIndex, top: 2020, bottom: 2000, label: '', tone: 'bull' },
-    { kind: 'zone', from: fromIndex, top: 2000, bottom: 1990, label: '', tone: 'bear' },
-    { kind: 'line', price: 2020, from: fromIndex, label: 'Chốt lời 2020 (+2R)', tone: 'bull', dashed: true },
-    { kind: 'line', price: 2000, from: fromIndex, label: 'Vào 2000', tone: 'accent' },
-    { kind: 'line', price: 1990, from: fromIndex, label: 'Cắt lỗ 1990 (−1R)', tone: 'bear', dashed: true, labelSide: stopLabelSide },
+    { kind: 'zone', from: fromIndex, top: 5120, bottom: 5100, label: '', tone: 'bull' },
+    { kind: 'zone', from: fromIndex, top: 5100, bottom: 5090, label: '', tone: 'bear' },
+    { kind: 'line', price: 5120, from: fromIndex, label: 'Chốt lời 5120 (+2R)', tone: 'bull', dashed: true },
+    { kind: 'line', price: 5100, from: fromIndex, label: 'Vào 5100', tone: 'accent' },
+    { kind: 'line', price: 5090, from: fromIndex, label: 'Cắt lỗ 5090 (−1R)', tone: 'bear', dashed: true, labelSide: stopLabelSide },
   ];
 }
 
@@ -52,7 +52,7 @@ export const BASICS_MODULE: CourseModule = {
       ],
       why: 'Nến gói gọn trận "kéo co" giữa người mua và người bán vào một hình nhỏ, nhìn là biết bên nào mạnh hơn.',
       origin: 'Mỗi cây nến là bản tóm tắt một khoảng thời gian. Khi bắt đầu, giá ở mức mở cửa. Trong thời gian đó người mua đẩy giá lên, người bán ép giá xuống: mức xa nhất mỗi bên đẩy tới để lại hai đầu râu (cao nhất, thấp nhất). Hết giờ, giá dừng ở đâu thì đó là giá đóng cửa. Bên nào giữ được giá khi hết giờ thì nến mang màu bên đó: đóng trên mở là nến xanh (phe mua thắng), đóng dưới mở là nến đỏ (phe bán thắng). Cách vẽ này do thương nhân gạo Nhật Bản nghĩ ra từ thế kỷ 18.',
-      example: 'Nến 1 giờ của vàng mở 2000, lên 2010, xuống 1995, đóng 2008 → nến xanh, râu dưới dài: người bán đẩy xuống 1995 nhưng người mua kéo lên lại.',
+      example: 'Nến 1 giờ của vàng mở [5100], lên [5110], xuống [5095], đóng [5108] → nến xanh, râu dưới dài: người bán đẩy xuống [5095] nhưng người mua kéo lên lại.',
       mistakes: ['Kết luận khi nến chưa đóng cửa — râu dài có thể biến mất trong vài phút cuối.', 'Đọc một cây nến đơn lẻ mà không nhìn nó nằm ở đâu (gần hỗ trợ/kháng cự hay giữa vùng).'],
       slides: [
         {
@@ -77,22 +77,22 @@ export const BASICS_MODULE: CourseModule = {
         {
           title: 'Nến hình thành thế nào',
           candles: [
-            { open: 2000, close: 2004, high: 2006, low: 1999 },
-            { open: 2004, close: 1996, high: 2005, low: 1995 },
-            { open: 1996, close: 2003, high: 2004, low: 1995.5 },
-            { open: 2003, close: 2008, high: 2010, low: 2002 },
-            { open: 2000, close: 2008, high: 2010, low: 1995 },
+            { open: 5100, close: 5104, high: 5106, low: 5099 },
+            { open: 5104, close: 5096, high: 5105, low: 5095 },
+            { open: 5096, close: 5103, high: 5104, low: 5095.5 },
+            { open: 5103, close: 5108, high: 5110, low: 5102 },
+            { open: 5100, close: 5108, high: 5110, low: 5095 },
           ],
           annotations: [
             { kind: 'divider', at: 0, label: '4 nến M15' },
             { kind: 'divider', at: 4, label: '= 1 nến H1' },
-            { kind: 'mark', at: 1, price: 1995, label: 'Bán ép xuống', tone: 'bear', below: true },
-            { kind: 'callout', at: 4, price: 2010, label: 'Cao 2010', tone: 'muted', side: 'right' },
-            { kind: 'callout', at: 4, price: 2008, label: 'Đóng 2008', tone: 'bull', side: 'right' },
-            { kind: 'callout', at: 4, price: 2000, label: 'Mở 2000', tone: 'bull', side: 'right' },
-            { kind: 'callout', at: 4, price: 1995, label: 'Thấp 1995', tone: 'muted', side: 'right' },
+            { kind: 'mark', at: 1, price: 5095, label: 'Bán ép xuống', tone: 'bear', below: true },
+            { kind: 'callout', at: 4, price: 5110, label: 'Cao 5110', tone: 'muted', side: 'right' },
+            { kind: 'callout', at: 4, price: 5108, label: 'Đóng 5108', tone: 'bull', side: 'right' },
+            { kind: 'callout', at: 4, price: 5100, label: 'Mở 5100', tone: 'bull', side: 'right' },
+            { kind: 'callout', at: 4, price: 5095, label: 'Thấp 5095', tone: 'muted', side: 'right' },
           ],
-          caption: 'Vàng 1 giờ: mở 2000, bị ép xuống 1995, được kéo lên 2010, đóng 2008. Gộp 4 nến M15 lại thành đúng 1 nến H1 xanh có râu dưới dài.',
+          caption: 'Vàng 1 giờ: mở [5100], bị ép xuống [5095], được kéo lên [5110], đóng [5108]. Gộp 4 nến M15 lại thành đúng 1 nến H1 xanh có râu dưới dài.',
         },
         {
           title: 'Đọc thân và râu',
@@ -129,7 +129,7 @@ export const BASICS_MODULE: CourseModule = {
       ],
       why: 'Đi theo xu hướng giống bơi xuôi dòng: tỉ lệ thắng cao hơn bơi ngược.',
       origin: 'Giá đi lên khi người mua nhiều hơn; khi họ chốt lời, giá hồi lại một chút rồi đi tiếp → tạo hình răng cưa.',
-      example: 'Vàng: đáy 1980 → đỉnh 2000 → đáy 1990 (HL) → đỉnh 2015 (HH). Đây là xu hướng tăng, nên đợi giá hồi về gần đáy mới để mua.',
+      example: 'Vàng: đáy [5080] → đỉnh [5100] → đáy [5090] (HL) → đỉnh [5115] (HH). Đây là xu hướng tăng, nên đợi giá hồi về gần đáy mới để mua.',
       mistakes: ['Đánh dấu quá nhiều đỉnh đáy nhỏ → rối. Chỉ đánh dấu các đỉnh đáy rõ ràng.'],
       journalFactor: 'HH-HL / LH-LL',
       diagram: {
@@ -152,7 +152,7 @@ export const BASICS_MODULE: CourseModule = {
       identify: [
         'Tìm chỗ giá đã chạm và quay đầu ít nhất 2 lần.',
         'Vẽ thành VÙNG (một khoảng giá), không phải một đường mảnh.',
-        'Số tròn (2000, 1.1000) thường là hỗ trợ/kháng cự.',
+        'Số tròn ([5000], 1.1000) thường là hỗ trợ/kháng cự.',
       ],
       use: [
         'Mua gần hỗ trợ, đặt cắt lỗ ngay dưới hỗ trợ.',
@@ -190,7 +190,7 @@ export const BASICS_MODULE: CourseModule = {
       ],
       why: 'Quỹ lớn cần rất nhiều lệnh đối ứng để khớp lệnh to. Cắt lỗ của nhỏ lẻ chính là nguồn lệnh đối ứng đó.',
       origin: 'Người giao dịch thường đặt cắt lỗ ở cùng chỗ (ngay ngoài đỉnh/đáy) → lệnh dồn cục ở đó.',
-      example: 'Vàng có hai đỉnh 2050 và 2050.5. Rất nhiều người bán đặt cắt lỗ ở 2052. Giá thường vọt lên 2053 (quét) rồi mới giảm.',
+      example: 'Vàng có hai đỉnh [5150] và [5150.5]. Rất nhiều người bán đặt cắt lỗ ở [5152]. Giá thường vọt lên [5153] (quét) rồi mới giảm.',
       mistakes: ['Đặt cắt lỗ ngay sát đỉnh/đáy rõ ràng — đúng chỗ mọi người cùng đặt, dễ bị quét.', 'Nghĩ giá chạm đỉnh/đáy cũ là sẽ đảo chiều; nhiều khi giá lấy thanh khoản xong rồi chạy tiếp.'],
       journalFactor: 'Equal High / Equal Low',
       diagram: {
@@ -216,38 +216,38 @@ export const BASICS_MODULE: CourseModule = {
       ],
       why: 'Cắt lỗ của người khác là lệnh đối ứng tiền lớn cần để vào lệnh to. Lấy xong thì không còn lý do ở lại đó.',
       origin: 'Cắt lỗ dồn cục ngoài đỉnh/đáy → giá bị hút tới, khớp hết, rồi quay về.',
-      example: 'Hai đáy vàng 1990. Giá xuống 1985 (quét) rồi đóng nến 1993 → mua, cắt lỗ 1983.',
+      example: 'Hai đáy vàng [5090]. Giá xuống [5085] (quét) rồi đóng nến [5093] → mua, cắt lỗ [5083].',
       mistakes: ['Vào ngay khi giá vừa thủng đỉnh/đáy — chưa biết là quét hay phá thật.', 'Không chờ nến đóng cửa quay lại trong vùng hoặc CHoCH xác nhận.'],
       journalFactor: 'Liquidity sweep',
       slides: [
         {
           title: 'Trước quét',
-          candles: buildCandles(2001, SWEEP_BEFORE, SWEEP_WICK),
+          candles: buildCandles(5101, SWEEP_BEFORE, SWEEP_WICK),
           annotations: [
-            { kind: 'line', price: 1990, to: 4, label: 'Hai đáy 1990', tone: 'muted', dashed: true },
-            { kind: 'zone', from: 1, top: 1989.6, bottom: 1986, label: '', tone: 'bear' },
-            { kind: 'callout', at: 5, price: 1987.8, label: 'Cắt lỗ dồn ở đây', tone: 'bear', side: 'right' },
+            { kind: 'line', price: 5090, to: 4, label: 'Hai đáy 5090', tone: 'muted', dashed: true },
+            { kind: 'zone', from: 1, top: 5089.6, bottom: 5086, label: '', tone: 'bear' },
+            { kind: 'callout', at: 5, price: 5087.8, label: 'Cắt lỗ dồn ở đây', tone: 'bear', side: 'right' },
           ],
-          caption: 'Hai đáy bằng nhau ở 1990: ai mua ở đây cũng đặt cắt lỗ ngay dưới 1990. Đó là thanh khoản tiền lớn nhắm tới.',
+          caption: 'Hai đáy bằng nhau ở [5090]: ai mua ở đây cũng đặt cắt lỗ ngay dưới [5090]. Đó là thanh khoản tiền lớn nhắm tới.',
         },
         {
           title: 'Cú quét',
-          candles: buildCandles(2001, [...SWEEP_BEFORE, SWEEP_CANDLE], SWEEP_WICK),
+          candles: buildCandles(5101, [...SWEEP_BEFORE, SWEEP_CANDLE], SWEEP_WICK),
           annotations: [
-            { kind: 'line', price: 1990, to: 4, label: 'SSL', tone: 'muted', dashed: true },
-            { kind: 'mark', at: 6, price: 1985, label: 'Quét 1985', tone: 'bear', below: true },
-            { kind: 'callout', at: 6, price: 1993, label: 'Đóng 1993', tone: 'bull', side: 'right' },
+            { kind: 'line', price: 5090, to: 4, label: 'SSL', tone: 'muted', dashed: true },
+            { kind: 'mark', at: 6, price: 5085, label: 'Quét 5085', tone: 'bear', below: true },
+            { kind: 'callout', at: 6, price: 5093, label: 'Đóng 5093', tone: 'bull', side: 'right' },
           ],
-          caption: 'Râu chọc xuống 1985 kích hoạt hết cắt lỗ, nhưng nến đóng cửa quay lại trên 1990. Đây là quét, không phải phá thật.',
+          caption: 'Râu chọc xuống [5085] kích hoạt hết cắt lỗ, nhưng nến đóng cửa quay lại trên [5090]. Đây là quét, không phải phá thật.',
         },
         {
           title: 'Sau quét: vào lệnh',
-          candles: buildCandles(2001, [...SWEEP_BEFORE, SWEEP_CANDLE, 1997, 2001, 2005, 2009], SWEEP_WICK),
+          candles: buildCandles(5101, [...SWEEP_BEFORE, SWEEP_CANDLE, 5097, 5101, 5105, 5109], SWEEP_WICK),
           annotations: [
-            { kind: 'line', price: 1993, from: 6, label: 'Mua 1993', tone: 'bull' },
-            { kind: 'line', price: 1983, from: 6, label: 'Cắt lỗ 1983', tone: 'bear', dashed: true },
+            { kind: 'line', price: 5093, from: 6, label: 'Mua 5093', tone: 'bull' },
+            { kind: 'line', price: 5083, from: 6, label: 'Cắt lỗ 5083', tone: 'bear', dashed: true },
           ],
-          caption: 'Mua khi nến quét đóng cửa (1993), cắt lỗ ngoài đầu râu (1983). Giá rời vùng vì phía dưới đã hết thanh khoản.',
+          caption: 'Mua khi nến quét đóng cửa ([5093]), cắt lỗ ngoài đầu râu ([5083]). Giá rời vùng vì phía dưới đã hết thanh khoản.',
         },
       ],
     },
@@ -269,38 +269,38 @@ export const BASICS_MODULE: CourseModule = {
       ],
       why: 'Khung lớn có nhiều tiền đứng sau hơn nên mạnh hơn. Khung nhỏ giúp cắt lỗ ngắn → R:R lớn.',
       origin: 'Mỗi nhóm người chơi một khung khác nhau; khung lớn là của quỹ, khung nhỏ là của người lướt sóng.',
-      example: 'H4 vàng tăng, giá hồi về hỗ trợ 2000. Xuống M15 thấy CHoCH (thay đổi cấu trúc) tăng → mua, cắt lỗ dưới đáy M15 (ngắn), mục tiêu đỉnh H4 (xa).',
+      example: 'H4 vàng tăng, giá hồi về hỗ trợ [5100]. Xuống M15 thấy CHoCH (thay đổi cấu trúc) tăng → mua, cắt lỗ dưới đáy M15 (ngắn), mục tiêu đỉnh H4 (xa).',
       slides: [
         {
           title: 'H4: xu hướng & vùng',
-          candles: buildCandles(1966, [1976, 1986, { c: 1980, l: 1978 }, 1994, 2008, { c: 2002, l: 2000 }, 2018, 2032, { c: 2040, h: 2044 }, 2030, 2019, 2009, { c: 2003, l: 1999 }], TIMEFRAME_WICK),
+          candles: buildCandles(5066, [5076, 5086, { c: 5080, l: 5078 }, 5094, 5108, { c: 5102, l: 5100 }, 5118, 5132, { c: 5140, h: 5144 }, 5130, 5119, 5109, { c: 5103, l: 5099 }], TIMEFRAME_WICK),
           annotations: [
-            { kind: 'zone', from: 8, top: 2005, bottom: 1995, label: 'Vùng hỗ trợ H4', tone: 'accent' },
-            { kind: 'mark', at: 3, price: 1978, label: 'HL', tone: 'bull', below: true },
-            { kind: 'mark', at: 6, price: 2000, label: 'HL', tone: 'bull', below: true },
-            { kind: 'mark', at: 9, price: 2044, label: 'Đỉnh H4', tone: 'muted' },
+            { kind: 'zone', from: 8, top: 5105, bottom: 5095, label: 'Vùng hỗ trợ H4', tone: 'accent' },
+            { kind: 'mark', at: 3, price: 5078, label: 'HL', tone: 'bull', below: true },
+            { kind: 'mark', at: 6, price: 5100, label: 'HL', tone: 'bull', below: true },
+            { kind: 'mark', at: 9, price: 5144, label: 'Đỉnh H4', tone: 'muted' },
           ],
-          caption: 'Bước 1–2: H4 đang tăng (đáy sau cao hơn đáy trước). Vùng 1995–2005 là đỉnh cũ, nay thành hỗ trợ. Chỉ tìm lệnh MUA.',
+          caption: 'Bước 1–2: H4 đang tăng (đáy sau cao hơn đáy trước). Vùng [5095]–[5105] là đỉnh cũ, nay thành hỗ trợ. Chỉ tìm lệnh MUA.',
         },
         {
           title: 'H1: giá về vùng',
-          candles: buildCandles(2032, [2027, 2029, 2021, 2024, 2016, 2018, 2010, 2012, 2005, { c: 2001, l: 1998 }, 2002, 2000], TIMEFRAME_WICK),
+          candles: buildCandles(5132, [5127, 5129, 5121, 5124, 5116, 5118, 5110, 5112, 5105, { c: 5101, l: 5098 }, 5102, 5100], TIMEFRAME_WICK),
           annotations: [
-            { kind: 'zone', from: 9, top: 2005, bottom: 1995, label: 'Vùng H4', tone: 'accent' },
-            { kind: 'mark', at: 2, price: 2030, label: 'Nhịp hồi giảm', tone: 'bear' },
-            { kind: 'mark', at: 10, price: 1998, label: 'Chờ, chưa vào', tone: 'muted', below: true },
+            { kind: 'zone', from: 9, top: 5105, bottom: 5095, label: 'Vùng H4', tone: 'accent' },
+            { kind: 'mark', at: 2, price: 5130, label: 'Nhịp hồi giảm', tone: 'bear' },
+            { kind: 'mark', at: 10, price: 5098, label: 'Chờ, chưa vào', tone: 'muted', below: true },
           ],
           caption: 'H1: nhịp hồi giảm dần về đúng vùng H4. Đây là lúc chờ, chưa vào lệnh vì chưa có tín hiệu.',
         },
         {
           title: 'M15: tín hiệu vào',
-          candles: buildCandles(2004, [2001, { c: 2002.5, h: 2003 }, 1999.5, { c: 2000.5, h: 2001.2 }, 1998, { c: 1997.5, l: 1996.5 }, 1999, 2000.5, 2002.5, 2001.8, 2004, 2006], 0.4),
+          candles: buildCandles(5104, [5101, { c: 5102.5, h: 5103 }, 5099.5, { c: 5100.5, h: 5101.2 }, 5098, { c: 5097.5, l: 5096.5 }, 5099, 5100.5, 5102.5, 5101.8, 5104, 5106], 0.4),
           annotations: [
-            { kind: 'line', price: 2001.2, from: 3, to: 8, label: 'CHoCH', tone: 'bull', dashed: true },
-            { kind: 'line', price: 1996, from: 5, to: 11, label: 'Cắt lỗ dưới đáy M15', tone: 'bear', dashed: true },
-            { kind: 'mark', at: 9, price: 2003, label: 'Mua', tone: 'bull' },
+            { kind: 'line', price: 5101.2, from: 3, to: 8, label: 'CHoCH', tone: 'bull', dashed: true },
+            { kind: 'line', price: 5096, from: 5, to: 11, label: 'Cắt lỗ dưới đáy M15', tone: 'bear', dashed: true },
+            { kind: 'mark', at: 9, price: 5103, label: 'Mua', tone: 'bull' },
           ],
-          caption: 'Bước 3: trong vùng H4, M15 phá đỉnh gần nhất (CHoCH) → mua khi hồi nhẹ. Cắt lỗ dưới đáy M15 (ngắn), mục tiêu đỉnh H4 2044 (xa) → R:R lớn.',
+          caption: 'Bước 3: trong vùng H4, M15 phá đỉnh gần nhất (CHoCH) → mua khi hồi nhẹ. Cắt lỗ dưới đáy M15 (ngắn), mục tiêu đỉnh H4 [5144] (xa) → R:R lớn.',
         },
       ],
       mistakes: ['Vào lệnh theo tín hiệu khung nhỏ ngược hướng khung lớn.', 'Nhảy qua lại quá nhiều khung → mỗi khung một ý, không dám vào lệnh.', 'Dùng khung nhỏ quá (M1) khi mới học — nhiễu rất nhiều.'],
@@ -332,7 +332,7 @@ export const BASICS_MODULE: CourseModule = {
       ],
       why: 'Tổ chức lớn lên kế hoạch theo tuần và theo lịch tin. Đỉnh hoặc đáy của tuần thường hình thành sớm, khi giá quét thanh khoản ngược hướng trước khi chạy thật. Nắm nhịp này giúp bạn tránh mua đỉnh, bán đáy giữa tuần.',
       origin: 'Đầu tuần thanh khoản còn mỏng và tin quan trọng thường dồn vào giữa – cuối tuần. Thị trường dò đường trước, chọn hướng khi có số liệu, rồi thứ Sáu nhiều người chốt lời để tránh rủi ro cuối tuần.',
-      example: 'Nến W1 vàng tuần trước tăng, đỉnh 2030 → tuần này ưu tiên MUA. Giá mở cửa tuần 2000. Thứ Hai đi ngang 1995–2005. Thứ Ba quét xuống 1988 (dưới đáy thứ Hai) rồi đóng lại trên 1995 → mua 1996, cắt lỗ 1985. Thứ Tư – thứ Năm chạy lên chạm 2030 (đỉnh tuần trước) → chốt lời. Thứ Sáu có NFP → không mở lệnh mới.',
+      example: 'Nến W1 vàng tuần trước tăng, đỉnh [5130] → tuần này ưu tiên MUA. Giá mở cửa tuần [5100]. Thứ Hai đi ngang [5095]–[5105]. Thứ Ba quét xuống [5088] (dưới đáy thứ Hai) rồi đóng lại trên [5095] → mua [5096], cắt lỗ [5085]. Thứ Tư – thứ Năm chạy lên chạm [5130] (đỉnh tuần trước) → chốt lời. Thứ Sáu có NFP → không mở lệnh mới.',
       mistakes: [
         'Coi nhịp theo ngày là quy luật cứng. Đây chỉ là xu hướng thường gặp, luôn chờ tín hiệu trên chart.',
         'Vào lệnh lớn sáng thứ Hai khi biên độ còn hẹp, dễ bị quét.',
@@ -342,34 +342,34 @@ export const BASICS_MODULE: CourseModule = {
       slides: [
         {
           title: 'Một tuần tăng (H4)',
-          candles: buildCandles(2000, WEEK_H4, WEEK_WICK),
+          candles: buildCandles(5100, WEEK_H4, WEEK_WICK),
           annotations: [
             { kind: 'divider', at: 0, label: 'T2' },
             { kind: 'divider', at: 6, label: 'T3' },
             { kind: 'divider', at: 12, label: 'T4' },
             { kind: 'divider', at: 18, label: 'T5' },
             { kind: 'divider', at: 24, label: 'T6' },
-            { kind: 'line', price: 2000, label: 'Mở cửa tuần 2000', tone: 'accent', dashed: true },
-            { kind: 'line', price: 2030, to: 21, label: '', tone: 'muted', dashed: true },
-            { kind: 'callout', at: 22, price: 2030, label: 'Đỉnh tuần trước 2030', tone: 'muted', side: 'left' },
-            { kind: 'mark', at: 7, price: 1988, label: 'Đáy tuần', tone: 'bull', below: true },
-            { kind: 'mark', at: 27, price: 2018, label: 'NFP', tone: 'muted', below: true },
+            { kind: 'line', price: 5100, label: 'Mở cửa tuần 5100', tone: 'accent', dashed: true },
+            { kind: 'line', price: 5130, to: 21, label: '', tone: 'muted', dashed: true },
+            { kind: 'callout', at: 22, price: 5130, label: 'Đỉnh tuần trước 5130', tone: 'muted', side: 'left' },
+            { kind: 'mark', at: 7, price: 5088, label: 'Đáy tuần', tone: 'bull', below: true },
+            { kind: 'mark', at: 27, price: 5118, label: 'NFP', tone: 'muted', below: true },
           ],
-          caption: 'Thứ Hai đi ngang quanh giá mở cửa tuần. Thứ Ba quét xuống 1988 tạo đáy tuần rồi bật lên. Thứ Tư – thứ Năm chạy tới đỉnh tuần trước 2030. Thứ Sáu NFP giật hai chiều rồi chững lại.',
+          caption: 'Thứ Hai đi ngang quanh giá mở cửa tuần. Thứ Ba quét xuống [5088] tạo đáy tuần rồi bật lên. Thứ Tư – thứ Năm chạy tới đỉnh tuần trước [5130]. Thứ Sáu NFP giật hai chiều rồi chững lại.',
         },
         {
           title: 'Gộp lại: nến W1',
           candles: [
-            { open: 1950, close: 1972, high: 1978, low: 1946 },
-            { open: 1972, close: 1966, high: 1980, low: 1958 },
-            { open: 1966, close: 2000, high: 2030, low: 1962 },
-            { open: 2000, close: 2024, high: 2031, low: 1988 },
+            { open: 5050, close: 5072, high: 5078, low: 5046 },
+            { open: 5072, close: 5066, high: 5080, low: 5058 },
+            { open: 5066, close: 5100, high: 5130, low: 5062 },
+            { open: 5100, close: 5124, high: 5131, low: 5088 },
           ],
           annotations: [
-            { kind: 'mark', at: 2, price: 2030, label: 'Đỉnh tuần trước', tone: 'muted' },
-            { kind: 'callout', at: 3, price: 2031, label: 'Đỉnh: thứ Năm', tone: 'bull', side: 'right' },
-            { kind: 'callout', at: 3, price: 2000, label: 'Mở 2000', tone: 'accent', side: 'right' },
-            { kind: 'callout', at: 3, price: 1988, label: 'Đáy: thứ Ba', tone: 'bull', side: 'right' },
+            { kind: 'mark', at: 2, price: 5130, label: 'Đỉnh tuần trước', tone: 'muted' },
+            { kind: 'callout', at: 3, price: 5131, label: 'Đỉnh: thứ Năm', tone: 'bull', side: 'right' },
+            { kind: 'callout', at: 3, price: 5100, label: 'Mở 5100', tone: 'accent', side: 'right' },
+            { kind: 'callout', at: 3, price: 5088, label: 'Đáy: thứ Ba', tone: 'bull', side: 'right' },
           ],
           caption: 'Cả tuần đó chỉ là 1 nến W1 xanh có râu dưới: đáy tạo sớm (thứ Ba), đỉnh chạm mục tiêu tuần trước (thứ Năm). Tuần sau đọc nến này để chọn hướng.',
         },
@@ -396,19 +396,19 @@ export const BASICS_MODULE: CourseModule = {
       slides: [
         {
           title: 'Đặt lệnh',
-          candles: buildCandles(2006, RISK_SETUP, RISK_WICK),
+          candles: buildCandles(5106, RISK_SETUP, RISK_WICK),
           annotations: riskLevels(0),
           caption: 'Tài khoản 1.000$, rủi ro 1% = 10$ = 1R. Cắt lỗ cách 10 giá, chốt lời cách 20 giá → R:R 1:2. Biết trước mất bao nhiêu rồi mới vào.',
         },
         {
           title: 'Sai: mất 1R',
-          candles: buildCandles(2006, [...RISK_SETUP, 1997, 1993, { c: 1991, l: 1989.5 }], RISK_WICK),
-          annotations: [...riskLevels(RISK_ENTRY, 'start'), { kind: 'mark', at: 9, price: 1989.5, label: '−10$', tone: 'bear', below: true }],
+          candles: buildCandles(5106, [...RISK_SETUP, 5097, 5093, { c: 5091, l: 5089.5 }], RISK_WICK),
+          annotations: [...riskLevels(RISK_ENTRY, 'start'), { kind: 'mark', at: 9, price: 5089.5, label: '−10$', tone: 'bear', below: true }],
           caption: 'Giá chạy ngược, chạm cắt lỗ: mất đúng 10$ như đã định. Không dời cắt lỗ, không gồng.',
         },
         {
           title: 'Đúng: lời 2R',
-          candles: buildCandles(2006, [...RISK_SETUP, 2004, 2009, 2007, 2014, { c: 2018, h: 2020.2 }], RISK_WICK),
+          candles: buildCandles(5106, [...RISK_SETUP, 5104, 5109, 5107, 5114, { c: 5118, h: 5120.2 }], RISK_WICK),
           annotations: riskLevels(RISK_ENTRY),
           caption: 'Giá chạm chốt lời: lời 20$ = 2R. Thắng 4/10 lệnh: +80$ − 60$ vẫn lời 20$.',
         },

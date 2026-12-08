@@ -22,7 +22,7 @@ export const SMC_MODULE: CourseModule = {
       ],
       why: 'Mỗi lần phá đỉnh là bằng chứng phe mua vẫn còn đủ sức đẩy giá lên cao mới.',
       origin: 'Lệnh mua mới vào đủ lớn để vượt qua người bán ở đỉnh cũ.',
-      example: 'Vàng đỉnh gần nhất 2020. Nến H1 đóng cửa 2024 → BOS tăng. Chờ hồi về 2010 để mua.',
+      example: 'Vàng đỉnh gần nhất [5120]. Nến H1 đóng cửa [5124] → BOS tăng. Chờ hồi về [5110] để mua.',
       mistakes: ['Nhầm râu quét qua đỉnh là BOS — đó có thể là quét thanh khoản.'],
       journalFactor: 'BOS (phá cấu trúc)',
       diagram: {
@@ -48,7 +48,7 @@ export const SMC_MODULE: CourseModule = {
       ],
       why: 'Phe đang thắng không giữ được điểm quan trọng nhất của họ → quyền lực đang đổi chủ.',
       origin: 'Thường xảy ra sau khi giá quét thanh khoản và tiền lớn bắt đầu đảo vị thế.',
-      example: 'Vàng M15 đang giảm, đỉnh gần nhất 1995. Giá quét đáy 1980 rồi bật lên đóng cửa 1997 → CHoCH tăng.',
+      example: 'Vàng M15 đang giảm, đỉnh gần nhất [5095]. Giá quét đáy [5080] rồi bật lên đóng cửa [5097] → CHoCH tăng.',
       mistakes: ['CHoCH ngược hướng khung lớn thường chỉ là một nhịp hồi, dễ thua.'],
       journalFactor: 'CHoCH (đổi tính chất)',
       diagram: {
@@ -73,7 +73,7 @@ export const SMC_MODULE: CourseModule = {
       use: ['Lần đầu giá quay lại vùng là tốt nhất.', 'Vào ở mép vùng, cắt lỗ ngoài vùng.'],
       why: 'Giá rời đi quá nhanh nên còn lệnh mua/bán chưa khớp hết nằm chờ.',
       origin: 'Tiền lớn gom hàng trong lúc đi ngang (base) rồi đẩy giá đi.',
-      example: 'Vàng đi ngang 1995–2000 ba nến rồi tăng lên 2030. Vùng cầu 1995–2000. Lần đầu giá về 2000 → mua.',
+      example: 'Vàng đi ngang [5095]–[5100] ba nến rồi tăng lên [5130]. Vùng cầu [5095]–[5100]. Lần đầu giá về [5100] → mua.',
       mistakes: ['Dùng vùng đã bị giá quay lại nhiều lần — lệnh chờ đã khớp hết.', 'Vẽ vùng quá rộng → cắt lỗ xa, R:R kém.'],
       journalFactor: 'Supply / Demand zone',
       diagram: {
@@ -102,7 +102,7 @@ export const SMC_MODULE: CourseModule = {
       ],
       why: 'Tiền lớn không vào hết một lần. Phần lệnh chưa khớp vẫn nằm ở giá OB, nên khi giá quay về họ mua tiếp.',
       origin: 'Quỹ gom hàng ở nến đỏ đó (mua lúc người khác bán), sau đó đẩy giá đi mạnh.',
-      example: 'Vàng nến đỏ 2005→2000 rồi 3 nến xanh lên 2030 phá đỉnh. OB = 2000–2005. Giá hồi về 2003 → mua, cắt lỗ 1998.',
+      example: 'Vàng nến đỏ [5105]→[5100] rồi 3 nến xanh lên [5130] phá đỉnh. OB = [5100]–[5105]. Giá hồi về [5103] → mua, cắt lỗ [5098].',
       mistakes: ['Lấy nến bất kỳ làm OB. OB thật phải kèm cú chạy mạnh và phá cấu trúc.'],
       journalFactor: 'Order Block',
       diagram: {
@@ -132,7 +132,7 @@ export const SMC_MODULE: CourseModule = {
       ],
       why: 'Giá chạy quá nhanh nên chỉ một phe được khớp lệnh. Thị trường thích quay lại để "cân bằng" cho phe kia.',
       origin: 'Lệnh lớn đột ngột (tin tức, tiền lớn vào) làm giá nhảy, bỏ qua nhiều mức giá.',
-      example: 'Nến 1 đỉnh 2002, nến 2 tăng 2002→2015, nến 3 đáy 2008. FVG = 2002–2008, CE = 2005. Giá hồi về 2005 → mua.',
+      example: 'Nến 1 đỉnh [5102], nến 2 tăng [5102]→[5115], nến 3 đáy [5108]. FVG = [5102]–[5108], CE = [5105]. Giá hồi về [5105] → mua.',
       mistakes: ['Không phải FVG nào cũng được lấp hết; xu hướng mạnh có thể chỉ chạm mép rồi đi.'],
       journalFactor: 'FVG / Imbalance',
       diagram: {
@@ -158,7 +158,7 @@ export const SMC_MODULE: CourseModule = {
       use: ['Chờ giá hồi về Breaker để mua (Breaker tăng) hoặc bán (Breaker giảm).', 'Cắt lỗ ở phía bên kia của Breaker.'],
       why: 'Người bán ở vùng đó đã thua; khi giá quay lại họ muốn thoát hoà vốn (phải mua vào) → tạo lực đẩy cùng hướng mới.',
       origin: 'Tiền lớn quét thanh khoản ở đáy để gom hàng, rồi đẩy giá phá ngược qua vùng bán cũ.',
-      example: 'Nến xanh 2010→2015 trước khi giảm, giá xuống quét đáy 1995, rồi tăng lên 2025. Vùng 2010–2015 thành Breaker → mua khi giá về 2014.',
+      example: 'Nến xanh [5110]→[5115] trước khi giảm, giá xuống quét đáy [5095], rồi tăng lên [5125]. Vùng [5110]–[5115] thành Breaker → mua khi giá về [5114].',
       mistakes: ['Gọi mọi OB bị phá là Breaker — phải có cú quét đỉnh/đáy trước đó.', 'Vào khi Breaker đã bị giá chạm nhiều lần.'],
       journalFactor: 'Breaker Block',
       diagram: {
@@ -182,7 +182,7 @@ export const SMC_MODULE: CourseModule = {
       use: ['Mua khi giá hồi về vùng nến đó.', 'Yếu hơn Breaker một chút vì không có quét thanh khoản.'],
       why: 'Người mua kẹt ở nến xanh đó muốn thoát hoà vốn khi giá quay về, còn tiền lớn dùng lúc đó để vào thêm.',
       origin: 'Phe bán không đủ sức tạo đáy mới → yếu đi, phe mua quay lại.',
-      example: 'Vàng mua ở 2010–2015 bị kẹt, giá giảm về 2000 (đáy cũ 1995 không bị phá) rồi lên 2025. Khi về 2014 → vùng mua.',
+      example: 'Vàng mua ở [5110]–[5115] bị kẹt, giá giảm về [5100] (đáy cũ [5095] không bị phá) rồi lên [5125]. Khi về [5114] → vùng mua.',
       mistakes: ['Nhầm với Breaker: Mitigation không có cú quét nên kém tin cậy hơn, cần thêm xác nhận.', 'Vào lệnh ngược xu hướng khung lớn chỉ dựa vào Mitigation Block.'],
       journalFactor: 'Mitigation Block',
       diagram: {
@@ -206,7 +206,7 @@ export const SMC_MODULE: CourseModule = {
       use: ['Chỉ mua trong Discount, chỉ bán trong Premium.', 'OB/FVG nằm đúng vùng → ưu tiên.'],
       why: 'Mua rẻ bán đắt giúp cắt lỗ ngắn và mục tiêu xa → R:R tốt hơn.',
       origin: 'Tiền lớn muốn mua với giá tốt, nên họ chờ giá về vùng rẻ.',
-      example: 'Sóng từ 1980 lên 2020 → 50% = 2000. Muốn mua thì chỉ tìm OB/FVG dưới 2000.',
+      example: 'Sóng từ [5080] lên [5120] → 50% = [5100]. Muốn mua thì chỉ tìm OB/FVG dưới [5100].',
       mistakes: ['Mua ở vùng Premium chỉ vì thấy xu hướng tăng — giá đang đắt.', 'Kéo Fibonacci sai con sóng (sóng quá nhỏ hoặc chưa hoàn thành).'],
       journalFactor: 'Premium / Discount',
       diagram: {
@@ -233,7 +233,7 @@ export const SMC_MODULE: CourseModule = {
       ],
       why: 'Cắt lỗ của người mua sớm cung cấp thanh khoản để tiền lớn mua ở giá tốt hơn tại OB.',
       origin: 'Người giao dịch thích vào ở cấu trúc nhỏ gần nhất, nên lệnh dồn ở đó.',
-      example: 'Vàng phá đỉnh, hồi tạo đáy nhỏ 2010, OB thật ở 1998–2002. Giá thủng 2010 (quét IDM) rồi chạm 2001 → mua.',
+      example: 'Vàng phá đỉnh, hồi tạo đáy nhỏ [5110], OB thật ở [5098]–[5102]. Giá thủng [5110] (quét IDM) rồi chạm [5101] → mua.',
       mistakes: ['Vào lệnh ở OB đầu tiên gặp được — thường chính là mồi nhử.', 'Đặt cắt lỗ ngay dưới mồi nhử, nơi giá sắp quét.'],
       journalFactor: 'Inducement (IDM)',
       diagram: {
