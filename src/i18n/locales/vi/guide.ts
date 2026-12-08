@@ -135,6 +135,8 @@ export const guide = {
   moduleLocked: 'Chưa mở',
   comboNeedsLessons: 'Hoàn thành các bài sau để mở:',
   combosUnlocked: 'Đã mở {{open}}/{{count}} mô hình. Mô hình mở dần khi bạn hoàn thành các bài liên quan.',
+  combosOpenGroup: 'Đã mở ({{count}})',
+  combosLockedGroup: 'Sắp mở theo lộ trình ({{count}})',
   loadingProgress: 'Đang tải lộ trình học…',
   progress: 'Tiến độ',
   progressSyncFailed: 'Chưa lưu được tiến độ, kiểm tra kết nối rồi thử lại.',

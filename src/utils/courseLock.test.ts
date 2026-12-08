@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COMBOS, COURSE_MODULES } from '../constants/course';
-import { lessonOrder, lessonStatuses, missingRequirements, nextLessonId, previousLessonId } from './courseLock';
+import { comboUnlockIndex, lessonOrder, lessonStatuses, missingRequirements, nextLessonId, previousLessonId, sortCombosByUnlock } from './courseLock';
 
 const order = ['a', 'b', 'c'];
 const state = (completed: string[], quiz: string[]) => ({ completedIds: new Set(completed), passedQuizIds: new Set(quiz) });
@@ -43,5 +43,23 @@ describe('combo requirements', () => {
     const combo = COMBOS[0];
     expect(missingRequirements(combo, new Set())).toEqual(combo.requires);
     expect(missingRequirements(combo, new Set(combo.requires))).toEqual([]);
+  });
+});
+
+describe('sortCombosByUnlock', () => {
+  const order = ['a', 'b', 'c', 'd'];
+  const combo = (id: string, requires: string[]) => ({ ...COMBOS[0], id, requires });
+  const late = combo('late', ['a', 'd']);
+  const early = combo('early', ['b']);
+  const middle = combo('middle', ['a', 'c']);
+
+  it('orders locked combos by where they unlock on the path', () => {
+    expect(comboUnlockIndex(late, order)).toBe(3);
+    expect(sortCombosByUnlock([late, middle, early], order, new Set()).map((item) => item.id)).toEqual(['early', 'middle', 'late']);
+  });
+
+  it('puts unlocked combos first', () => {
+    const completed = new Set(['a', 'd']);
+    expect(sortCombosByUnlock([early, middle, late], order, completed).map((item) => item.id)).toEqual(['late', 'early', 'middle']);
   });
 });

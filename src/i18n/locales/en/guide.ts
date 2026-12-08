@@ -139,6 +139,8 @@ export const guide: Translation<typeof viGuide> = {
   moduleLocked: 'Locked',
   comboNeedsLessons: 'Complete these lessons to unlock:',
   combosUnlocked: '{{open}}/{{count}} setups unlocked. More open as you complete the related lessons.',
+  combosOpenGroup: 'Unlocked ({{count}})',
+  combosLockedGroup: 'Coming up on your path ({{count}})',
   loadingProgress: 'Loading your learning path…',
   progressSyncFailed: 'Couldn\'t save progress. Check your connection and try again.',
   clearSearch: 'Clear search',

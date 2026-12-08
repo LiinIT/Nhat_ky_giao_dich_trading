@@ -41,3 +41,16 @@ export function nextLessonId(order: string[], conceptId: string): string | null 
 export function missingRequirements(combo: Combo, completedIds: ReadonlySet<string>): string[] {
   return combo.requires.filter((conceptId) => !completedIds.has(conceptId));
 }
+
+/** Vị trí trên lộ trình mà combo được mở: chỉ số lớn nhất trong các bài nó cần. */
+export function comboUnlockIndex(combo: Combo, order: string[]): number {
+  return Math.max(-1, ...combo.requires.map((conceptId) => order.indexOf(conceptId)));
+}
+
+/** Combo đã mở lên trước, rồi theo thứ tự sẽ được mở trên lộ trình (giữ thứ tự gốc khi bằng nhau). */
+export function sortCombosByUnlock(combos: Combo[], order: string[], completedIds: ReadonlySet<string>): Combo[] {
+  return combos
+    .map((combo, index) => ({ combo, index, isLocked: missingRequirements(combo, completedIds).length > 0, unlockAt: comboUnlockIndex(combo, order) }))
+    .sort((a, b) => Number(a.isLocked) - Number(b.isLocked) || a.unlockAt - b.unlockAt || a.index - b.index)
+    .map(({ combo }) => combo);
+}

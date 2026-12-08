@@ -149,7 +149,7 @@ export function CoursePage() {
         />
       )}
       {!path.isLoading && tab === 'combos' && (
-        <CombosView combos={COMBOS} completedIds={path.completedIds} lessonName={(id) => CONCEPT_BY_ID.get(id)?.name ?? id} onOpenLesson={openConcept} />
+        <CombosView combos={COMBOS} lessonOrder={LESSON_IDS} completedIds={path.completedIds} lessonName={(id) => CONCEPT_BY_ID.get(id)?.name ?? id} onOpenLesson={openConcept} />
       )}
       {tab === 'process' && <ProcessSteps />}
       {tab === 'glossary' && <GlossaryList terms={glossaryTerms} onOpenConcept={openConcept} />}
