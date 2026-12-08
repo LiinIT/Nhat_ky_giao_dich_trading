@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COMBOS, COURSE_MODULES } from '../constants/course';
-import { comboUnlockIndex, lessonOrder, lessonStatuses, missingRequirements, nextLessonId, previousLessonId, sortCombosByUnlock } from './courseLock';
+import { comboUnlockIndex, isFullPassCode, withFullPass, lessonOrder, lessonStatuses, missingRequirements, nextLessonId, previousLessonId, sortCombosByUnlock } from './courseLock';
 
 const order = ['a', 'b', 'c'];
 const state = (completed: string[], quiz: string[]) => ({ completedIds: new Set(completed), passedQuizIds: new Set(quiz) });
@@ -61,5 +61,19 @@ describe('sortCombosByUnlock', () => {
   it('puts unlocked combos first', () => {
     const completed = new Set(['a', 'd']);
     expect(sortCombosByUnlock([early, middle, late], order, completed).map((item) => item.id)).toEqual(['late', 'early', 'middle']);
+  });
+});
+
+describe('full pass', () => {
+  it('accepts only the exact code, ignoring surrounding spaces', () => {
+    expect(isFullPassCode(' Liin ')).toBe(true);
+    expect(isFullPassCode('liin')).toBe(false);
+    expect(isFullPassCode('')).toBe(false);
+  });
+
+  it('opens locked and quiz lessons but keeps finished ones', () => {
+    expect(withFullPass('locked')).toBe('open');
+    expect(withFullPass('quiz')).toBe('open');
+    expect(withFullPass('done')).toBe('done');
   });
 });

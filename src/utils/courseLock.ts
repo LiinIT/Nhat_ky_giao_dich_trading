@@ -54,3 +54,14 @@ export function sortCombosByUnlock(combos: Combo[], order: string[], completedId
     .sort((a, b) => Number(a.isLocked) - Number(b.isLocked) || a.unlockAt - b.unlockAt || a.index - b.index)
     .map(({ combo }) => combo);
 }
+
+const FULL_PASS_CODE = 'Liin';
+
+export function isFullPassCode(code: string): boolean {
+  return code.trim() === FULL_PASS_CODE;
+}
+
+/** Full pass: bài đang khoá hoặc chờ bài tập đều được mở; bài đã xong giữ nguyên. */
+export function withFullPass(status: LessonStatus): LessonStatus {
+  return status === 'done' ? 'done' : 'open';
+}

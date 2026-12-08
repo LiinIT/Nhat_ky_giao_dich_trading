@@ -12,6 +12,7 @@ import { findConceptModule, searchConcepts, searchGlossary } from '../../utils/c
 import { CombosView } from './components/CombosView';
 import { CourseProgress } from './components/CourseProgress';
 import { CourseSearchBox } from './components/CourseSearchBox';
+import { FullPassForm } from './components/FullPassForm';
 import { GlossaryList } from './components/GlossaryList';
 import { ProcessSteps } from './components/ProcessSteps';
 import { QuizOverlay } from './components/QuizOverlay';
@@ -149,7 +150,7 @@ export function CoursePage() {
         />
       )}
       {!path.isLoading && tab === 'combos' && (
-        <CombosView combos={COMBOS} lessonOrder={LESSON_IDS} completedIds={path.completedIds} lessonName={(id) => CONCEPT_BY_ID.get(id)?.name ?? id} onOpenLesson={openConcept} />
+        <CombosView combos={COMBOS} lessonOrder={LESSON_IDS} completedIds={path.unlockedIds} lessonName={(id) => CONCEPT_BY_ID.get(id)?.name ?? id} onOpenLesson={openConcept} />
       )}
       {tab === 'process' && <ProcessSteps />}
       {tab === 'glossary' && <GlossaryList terms={glossaryTerms} onOpenConcept={openConcept} />}
@@ -164,6 +165,7 @@ export function CoursePage() {
           />
         )}
       </AnimatePresence>
+      <FullPassForm hasFullPass={path.hasFullPass} onRedeem={path.redeem} onRevoke={path.revoke} />
       <p className="mt-6 text-center text-xs text-muted">{i18n.t('guide.educationalMaterialNotInvestment')}</p>
     </div>
   );
