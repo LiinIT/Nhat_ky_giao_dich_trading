@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COURSE_MODULES } from '../constants/course';
-import { buildLessonQuiz, isOrderCorrect, isTypedAnswerCorrect, maskLessonName, shuffledOrder, splitIntoPieces } from './courseQuiz';
+import { buildLessonQuiz, isOrderCorrect, isTypedAnswerCorrect, lessonNameTokens, maskLessonName, maskedLessonDiagram, shuffledOrder, splitIntoPieces } from './courseQuiz';
 
 const prompts = { typeLesson: (summary: string) => `Q1 ${summary}`, orderSign: (name: string) => `Q2 ${name}`, orderUse: (name: string) => `Q3 ${name}` };
 const concepts = COURSE_MODULES.flatMap((module) => module.concepts);
@@ -31,6 +31,20 @@ describe('buildLessonQuiz', () => {
     expect(new Set(attempts).size).toBeGreaterThan(1);
   });
 
+  it('shows every lesson chart in the typing question without leaking the name', () => {
+    for (const concept of concepts) {
+      const diagram = maskedLessonDiagram(concept);
+      expect(diagram, concept.id).toBeDefined();
+      const text = [...(diagram?.annotations.map((annotation) => annotation.label) ?? []), diagram?.caption ?? ''].join(' | ').toLowerCase();
+      for (const token of lessonNameTokens(concept)) expect(text.includes(token.toLowerCase()), `${concept.id}: ${token}`).toBe(false);
+    }
+  });
+
+  it('masks whole words only', () => {
+    const concept = { ...concepts[0], name: 'LL', short: undefined, summary: 'LL nằm dưới pullback.' };
+    expect(maskLessonName(concept.summary, concept)).toBe('___ nằm dưới pullback.');
+  });
+
   it('hides the lesson name inside the summary', () => {
     const concept = { ...concepts[0], name: 'Order Block', short: 'OB', summary: 'Order Block (OB) là vùng nến cuối.' };
     expect(maskLessonName(concept.summary, concept)).not.toMatch(/Order Block|OB/);
@@ -45,6 +59,9 @@ describe('answer checks', () => {
     expect(isTypedAnswerCorrect('nen nhat', ['Nến Nhật'])).toBe(true);
     expect(isTypedAnswerCorrect('fvg', answers)).toBe(false);
     expect(isTypedAnswerCorrect('   ', answers)).toBe(false);
+    expect(isTypedAnswerCorrect('ORDERBLOCK', answers)).toBe(true);
+    expect(isTypedAnswerCorrect('Order-Block', answers)).toBe(true);
+    expect(isTypedAnswerCorrect('ınducement', ['Inducement'])).toBe(true);
   });
 
   it('splits sentences into at most 7 pieces without losing words', () => {

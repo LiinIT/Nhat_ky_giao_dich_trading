@@ -1,9 +1,9 @@
-import type { Concept } from '../types/course';
+import type { Concept, Diagram } from '../types/course';
 import { normalizeText } from './courseSearch';
 
 /** type: gõ tên bài/thuật ngữ · order: ghép các cụm từ thành câu đúng. */
 export type QuizQuestion =
-  | { id: string; kind: 'type'; prompt: string; answers: string[]; hint: { firstLetter: string; length: number } }
+  | { id: string; kind: 'type'; prompt: string; answers: string[]; hint: { firstLetter: string; length: number }; diagram?: Diagram }
   | { id: string; kind: 'order'; prompt: string; pieces: string[]; shuffled: number[] };
 
 export interface QuizPrompts {
@@ -46,16 +46,30 @@ export function lessonNameTokens(concept: Concept): string[] {
 
 /** Che tên bài trong phần tóm tắt để câu hỏi không lộ đáp án. */
 export function maskLessonName(summary: string, concept: Concept): string {
-  return lessonNameTokens(concept).reduce((text, token) => text.replace(new RegExp(escapeRegExp(token), 'gi'), MASK), summary);
+  return lessonNameTokens(concept).reduce((text, token) => text.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(token)}(?![\\p{L}\\p{N}])`, 'giu'), MASK), summary);
 }
 
+/** Bỏ dấu, hoa/thường, khoảng trắng và ký tự đặc biệt: "Kill Zone" = "killzone" = "KILL-ZONE". */
 function normalizeAnswer(text: string): string {
-  return normalizeText(text).replace(/[^a-z0-9]+/g, ' ').trim();
+  return normalizeText(text).replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '');
 }
 
 export function isTypedAnswerCorrect(input: string, answers: string[]): boolean {
   const typed = normalizeAnswer(input);
   return typed.length > 0 && answers.some((answer) => normalizeAnswer(answer) === typed);
+}
+
+/** Hình minh hoạ của bài với tên bài trong nhãn, tiêu đề và chú thích đã bị che. */
+export function maskedLessonDiagram(concept: Concept): Diagram | undefined {
+  const source = concept.slides?.[0] ?? concept.diagram;
+  if (!source) return undefined;
+  const mask = (text: string) => maskLessonName(text, concept);
+  return {
+    candles: source.candles,
+    unit: source.unit,
+    annotations: source.annotations.map((annotation) => ({ ...annotation, label: mask(annotation.label) })),
+    caption: source.caption && mask(source.caption),
+  };
 }
 
 /** Hoán vị ngẫu nhiên, luôn khác thứ tự đúng (nếu có hơn 1 phần tử). */
@@ -105,6 +119,7 @@ export function buildLessonQuiz(concept: Concept, prompts: QuizPrompts, attempt 
     prompt: prompts.typeLesson(maskLessonName(concept.summary, concept)),
     answers,
     hint: { firstLetter: mainName.charAt(0), length: mainName.length },
+    diagram: maskedLessonDiagram(concept),
   };
   return [
     typeQuestion,

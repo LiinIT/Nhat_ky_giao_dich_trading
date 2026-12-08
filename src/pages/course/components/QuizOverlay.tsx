@@ -22,8 +22,10 @@ const PROMPTS: QuizPrompts = {
   orderUse: (name) => i18n.t('guide.quizOrderUse', { name }),
 };
 
+const MAX_SHOWN_ANSWERS = 3;
+
 function correctAnswerOf(question: QuizQuestion): string {
-  return question.kind === 'type' ? question.answers[0] : question.pieces.join(' ');
+  return question.kind === 'type' ? question.answers.slice(0, MAX_SHOWN_ANSWERS).join(' / ') : question.pieces.join(' ');
 }
 
 export function QuizOverlay({ concept, onPass, onReview, onClose }: QuizOverlayProps) {
@@ -94,7 +96,7 @@ export function QuizOverlay({ concept, onPass, onReview, onClose }: QuizOverlayP
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={`${step}-${retry}`} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.2 }}>
             {question.kind === 'type' ? (
-              <QuizTypeSlide prompt={question.prompt} hint={question.hint} value={typed} isChecked={isChecked} onChange={setTyped} onSubmit={check} />
+              <QuizTypeSlide prompt={question.prompt} hint={question.hint} diagram={question.diagram} value={typed} isChecked={isChecked} onChange={setTyped} onSubmit={check} />
             ) : (
               <QuizOrderSlide
                 prompt={question.prompt}
