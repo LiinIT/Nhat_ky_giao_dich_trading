@@ -1,5 +1,7 @@
 import { parseCsv } from './csv';
 import { decodeReportBuffer, parseHtmlRows, parsePositionsFromRows } from './mt5Report';
+import { readXlsxLenient } from './xlsxLenient';
+import { log } from '../lib/logger';
 import { i18n } from '../i18n';
 
 export type ImportFormat = 'mt5' | 'journal';
@@ -29,9 +31,14 @@ export function cellToText(value: CellValue): string {
 }
 
 async function readExcelRows(file: File): Promise<string[][]> {
-  const { readSheet } = await import('read-excel-file/browser');
-  const rows = await readSheet(file);
-  return rows.map((row) => row.map((cell) => cellToText(cell)));
+  try {
+    const { readSheet } = await import('read-excel-file/browser');
+    const rows = await readSheet(file);
+    return rows.map((row) => row.map((cell) => cellToText(cell)));
+  } catch (error) {
+    log.w(`[importFile] strict xlsx reader failed, using lenient reader file=${file.name}`, error);
+    return readXlsxLenient(await file.arrayBuffer());
+  }
 }
 
 export function detectFormat(rows: string[][]): ImportFormat {
