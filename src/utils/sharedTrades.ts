@@ -10,7 +10,6 @@ export function sharedToTrade(shared: SharedTrade): Trade {
     mae_r: null,
     mfe_r: null,
     pnl: null,
-    note: null,
     external_ticket: null,
     created_at: shared.traded_at,
     updated_at: shared.traded_at,

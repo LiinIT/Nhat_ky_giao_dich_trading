@@ -71,6 +71,7 @@ export function FriendJournalModal({ friend, onClose }: { friend: FriendshipRow;
                           {trade.exit_price !== null && i18n.t('social.exit', { exitPrice: formatPrice(trade.exit_price) })}
                           {trade.psychology && i18n.t('social.psychology', { psychology: displayValue(trade.psychology) })}
                         </p>
+                        {trade.note && <p className="whitespace-pre-wrap break-words rounded-xl bg-surface-2/60 px-3 py-2 text-sm">{trade.note}</p>}
                         {trade.screenshot_path && <TradeScreenshot path={trade.screenshot_path} />}
                       </div>
                     )}

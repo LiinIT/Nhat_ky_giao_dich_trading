@@ -4,9 +4,9 @@ import { makeTrade } from '../test/tradeFactory';
 
 describe('sharedTrades', () => {
   it('fills private fields with nulls so stats utilities work', () => {
-    const { pnl: _pnl, note: _note, account_id: _account, ...shared } = makeTrade({ rr_achieved: 2 });
+    const { pnl: _pnl, account_id: _account, ...shared } = makeTrade({ rr_achieved: 2, note: 'Chờ retest' });
     const trade = sharedToTrade(shared);
-    expect(trade).toMatchObject({ pnl: null, note: null, account_id: null, rr_achieved: 2 });
+    expect(trade).toMatchObject({ pnl: null, account_id: null, note: 'Chờ retest', rr_achieved: 2 });
   });
 
   it('labels people by display name then username', () => {

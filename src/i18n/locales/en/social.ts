@@ -79,7 +79,7 @@ export const social: Translation<typeof viSocial> = {
   noSharedTradesYet: 'No shared trades yet.',
   exit: ' · Exit {{exitPrice}}',
   psychology: ' · Psychology: {{psychology}}',
-  readOnlyAmountsCapital: 'Read-only. Amounts, capital, accounts and notes of friends are never shown.',
+  readOnlyAmountsCapital: 'Read-only. Amounts, capital and accounts of friends are never shown.',
   friends2: 'Friends ({{count}})',
   noFriendsYetSearch: 'No friends yet. Search by @username in the Search tab.',
   journal: 'Journal',

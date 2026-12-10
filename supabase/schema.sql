@@ -577,7 +577,7 @@ language sql stable security definer set search_path = public as $$
   order by f.created_at desc
 $$;
 
--- Lệnh chia sẻ cho bạn bè: KHÔNG gồm PnL, tài khoản, ghi chú, ticket (có ảnh chart)
+-- Lệnh chia sẻ cho bạn bè: KHÔNG gồm PnL, tài khoản, ticket (có ảnh chart, ghi chú)
 drop function if exists public.shared_trades(uuid[], timestamptz, int);
 create function public.shared_trades(p_owners uuid[], p_from timestamptz, p_limit int default 500)
 returns table (
@@ -586,7 +586,7 @@ returns table (
   trend_small_tf text, trend_small text, trend_large_tf text, trend_large text, volatility_pattern text, psychology text,
   is_standard_setup boolean, entry_factors text[], hit_2r boolean, hit_3r boolean, moved_entry_at_1_5r boolean,
   risk_reward numeric, rr_achieved numeric, rules_followed text[], rules_total smallint, is_news_trade boolean, needs_review boolean,
-  screenshot_path text
+  screenshot_path text, note text
 )
 language sql stable security definer set search_path = public as $$
   select t.id, t.user_id, t.asset, t.traded_at, t.closed_at, t.side, t.timeframe, t.result,
@@ -594,7 +594,7 @@ language sql stable security definer set search_path = public as $$
     t.trend_small_tf, t.trend_small, t.trend_large_tf, t.trend_large, t.volatility_pattern, t.psychology,
     t.is_standard_setup, t.entry_factors, t.hit_2r, t.hit_3r, t.moved_entry_at_1_5r,
     t.risk_reward, t.rr_achieved, t.rules_followed, t.rules_total, t.is_news_trade, t.needs_review,
-    t.screenshot_path
+    t.screenshot_path, t.note
   from public.trades t
   join public.profiles p on p.id = t.user_id
   where t.user_id = any (p_owners)

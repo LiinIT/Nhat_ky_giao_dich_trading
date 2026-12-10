@@ -76,7 +76,7 @@ export const social = {
   noSharedTradesYet: 'Chưa có lệnh nào được chia sẻ.',
   exit: ' · Thoát {{exitPrice}}',
   psychology: ' · Tâm lý: {{psychology}}',
-  readOnlyAmountsCapital: 'Chỉ đọc. Không hiển thị số tiền, vốn, tài khoản và ghi chú của bạn bè.',
+  readOnlyAmountsCapital: 'Chỉ đọc. Không hiển thị số tiền, vốn và tài khoản của bạn bè.',
   friends2: 'Bạn bè ({{count}})',
   noFriendsYetSearch: 'Chưa có bạn bè. Tìm theo @username ở tab Tìm kiếm.',
   journal: 'Nhật ký',

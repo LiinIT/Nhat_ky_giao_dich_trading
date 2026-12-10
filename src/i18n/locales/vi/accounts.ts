@@ -35,7 +35,7 @@ export const accounts = {
   letOthersFindMe: 'Cho phép người khác tìm thấy tôi',
   usernameDisplayNameEmail: 'Theo @username hoặc tên hiển thị. Email không bao giờ hiển thị.',
   shareStatsTradesFriends: 'Chia sẻ thống kê & lệnh với bạn bè',
-  friendsCanSeeTrades: 'Bạn bè xem được lệnh (chỉ đọc), lý do vào lệnh và ảnh chart — không có số tiền, vốn, tài khoản hay ghi chú.',
+  friendsCanSeeTrades: 'Bạn bè xem được lệnh (chỉ đọc), lý do vào lệnh, ghi chú và ảnh chart — không có số tiền, vốn hay tài khoản.',
   displayNameSaved: 'Đã lưu tên hiển thị',
   passwordChanged: 'Đã đổi mật khẩu',
   passwordChangeFailed: 'Đổi mật khẩu thất bại',
