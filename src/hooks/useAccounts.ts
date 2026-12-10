@@ -32,7 +32,7 @@ export function useSaveAccount() {
   return useMutation({
     mutationFn: async ({ id, input }: { id?: string; input: TradingAccountInput }) => {
       await saveAccount(input, id);
-      if (input.amount_per_r !== undefined) await syncTradesRSafely();
+      await syncTradesRSafely();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ACCOUNTS_KEY });

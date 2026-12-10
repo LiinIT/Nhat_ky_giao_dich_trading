@@ -54,6 +54,7 @@ export const accounts = {
   saveLimits: 'Lưu giới hạn',
   saved: 'Đã lưu',
   syncedTradesR: 'Đã cập nhật R cho {{count}} lệnh',
+  syncTradesRFailed: 'Không cập nhật được R: {{message}}',
   deposit: 'Nạp',
   withdrawal: 'Rút',
   createAccountBeforeRecording: 'Tạo tài khoản trước khi ghi nạp/rút.',

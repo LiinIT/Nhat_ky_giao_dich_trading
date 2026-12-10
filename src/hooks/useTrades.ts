@@ -23,8 +23,12 @@ export async function syncTradesRSafely(): Promise<number> {
 export function useSyncTradesR() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: syncTradesRSafely,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: TRADES_KEY }),
+    mutationFn: syncTradesR,
+    onSuccess: (count) => {
+      log.i(`[useSyncTradesR] synced R for ${count} trades`);
+      queryClient.invalidateQueries({ queryKey: TRADES_KEY });
+    },
+    onError: (error) => log.e('[useSyncTradesR] failed', error),
   });
 }
 

@@ -53,7 +53,7 @@ export function RiskLimitsCard() {
       {
         onSuccess: () => {
           setIsSaved(true);
-          if (riskLimits.amountPerR !== (limits.amountPerR ?? null)) syncTradesR.mutate();
+          syncTradesR.mutate();
         },
       },
     );
@@ -80,7 +80,8 @@ export function RiskLimitsCard() {
         <div className="flex items-center gap-3">
           <button className="btn-primary" disabled={updateProfile.isPending}>{i18n.t('accounts.saveLimits')}</button>
           {isSaved && <span className="inline-flex items-center gap-1 text-xs text-profit"><Check className="h-3.5 w-3.5" /> {i18n.t('accounts.saved')}</span>}
-          {isSaved && syncTradesR.data ? <span className="text-xs text-muted">{i18n.t('accounts.syncedTradesR', { count: syncTradesR.data })}</span> : null}
+          {isSaved && syncTradesR.isSuccess && <span className="text-xs text-muted">{i18n.t('accounts.syncedTradesR', { count: syncTradesR.data })}</span>}
+          {syncTradesR.error && <span className="text-xs text-loss">{i18n.t('accounts.syncTradesRFailed', { message: syncTradesR.error.message })}</span>}
         </div>
       </form>
     </Card>

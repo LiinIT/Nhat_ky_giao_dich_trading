@@ -57,6 +57,7 @@ export const accounts: Translation<typeof viAccounts> = {
   saveLimits: 'Save limits',
   saved: 'Saved',
   syncedTradesR: 'Updated R for {{count}} trades',
+  syncTradesRFailed: 'Could not update R: {{message}}',
   deposit: 'Deposit',
   withdrawal: 'Withdrawal',
   createAccountBeforeRecording: 'Create an account before recording deposits/withdrawals.',
