@@ -52,6 +52,13 @@ export async function updateTrade(id: string, input: TradeInput): Promise<Trade>
   return data as Trade;
 }
 
+export async function deleteAccountTrades(accountId: string): Promise<string[]> {
+  log.i(`[tradeService] deleteAccountTrades accountId=${accountId}`);
+  const { data, error } = await supabase.from('trades').delete().eq('account_id', accountId).select('screenshot_path');
+  if (error) throw error;
+  return (data ?? []).flatMap((row) => (row.screenshot_path ? [row.screenshot_path as string] : []));
+}
+
 export async function deleteTrades(ids: string[]): Promise<void> {
   log.i(`[tradeService] deleteTrades count=${ids.length}`);
   const { error } = await supabase.from('trades').delete().in('id', ids);

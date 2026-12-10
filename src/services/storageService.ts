@@ -23,6 +23,13 @@ export async function getScreenshotUrl(path: string): Promise<string> {
   return data.signedUrl;
 }
 
+export async function deleteScreenshots(paths: string[]): Promise<void> {
+  if (!paths.length) return;
+  log.d(`[storageService] deleteScreenshots count=${paths.length}`);
+  const { error } = await supabase.storage.from(SCREENSHOT_BUCKET).remove(paths);
+  if (error) throw error;
+}
+
 export async function deleteScreenshot(path: string): Promise<void> {
   log.d(`[storageService] deleteScreenshot path=${path}`);
   const { error } = await supabase.storage.from(SCREENSHOT_BUCKET).remove([path]);

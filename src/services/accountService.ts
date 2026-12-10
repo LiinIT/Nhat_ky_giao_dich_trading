@@ -50,6 +50,12 @@ export async function deleteTransaction(id: string): Promise<void> {
   if (error) throw error;
 }
 
+export async function deleteAccountTransactions(accountId: string): Promise<void> {
+  log.i(`[accountService] deleteAccountTransactions accountId=${accountId}`);
+  const { error } = await supabase.from('account_transactions').delete().eq('account_id', accountId);
+  if (error) throw error;
+}
+
 export async function updateInitialBalance(id: string, initialBalance: number): Promise<void> {
   log.i(`[accountService] updateInitialBalance id=${id} amount=${initialBalance}`);
   const { error } = await supabase.from('trading_accounts').update({ initial_balance: initialBalance }).eq('id', id);

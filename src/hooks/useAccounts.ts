@@ -4,11 +4,14 @@ import {
   createTransactions,
   updateInitialBalance,
   deleteAccount,
+  deleteAccountTransactions,
   deleteTransaction,
   fetchAccounts,
   fetchTransactions,
   saveAccount,
 } from '../services/accountService';
+import { deleteAccountTrades } from '../services/tradeService';
+import { deleteScreenshots } from '../services/storageService';
 import { log } from '../lib/logger';
 import { syncTradesRSafely, TRADES_KEY } from './useTrades';
 import type { AccountTransactionInput, TradingAccountInput } from '../types/account';
@@ -52,6 +55,25 @@ export function useDeleteAccount() {
       queryClient.invalidateQueries({ queryKey: ['trades'] });
     },
     onError: (error) => log.e('[useDeleteAccount] failed', error),
+  });
+}
+
+export function useResetAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (accountId: string) => {
+      const screenshotPaths = await deleteAccountTrades(accountId);
+      await deleteScreenshots(screenshotPaths).catch((error) => log.w('[useResetAccount] screenshot cleanup failed', error));
+      await deleteAccountTransactions(accountId);
+      await updateInitialBalance(accountId, 0);
+      log.i(`[useResetAccount] reset accountId=${accountId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ACCOUNTS_KEY });
+      queryClient.invalidateQueries({ queryKey: TRANSACTIONS_KEY });
+      queryClient.invalidateQueries({ queryKey: TRADES_KEY });
+    },
+    onError: (error) => log.e('[useResetAccount] failed', error),
   });
 }
 

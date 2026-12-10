@@ -9,6 +9,7 @@ import { MARKET_TYPES } from '../../../constants/options';
 import { marketTypeLabel } from '../../../i18n/labels';
 import { parseDecimal } from '../../../utils/number';
 import { i18n } from '../../../i18n';
+import { ResetAccountSection } from './ResetAccountSection';
 
 interface FormValues {
   name: string;
@@ -112,6 +113,7 @@ export function AccountFormModal({ account, onClose }: AccountFormModalProps) {
         <label className="col-span-2 flex items-center gap-2 text-sm">
           <input type="checkbox" className="checkbox" {...register('is_active')} /> {i18n.t('accounts.active')}
         </label>
+        {account && <ResetAccountSection account={account} onDone={onClose} />}
         {mutationError && <p className="col-span-2 text-sm text-loss">{mutationError.message}</p>}
       </form>
     </Modal>
