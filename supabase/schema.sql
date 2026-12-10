@@ -132,6 +132,28 @@ create trigger trades_touch_updated_at
   before update on public.trades
   for each row execute function public.touch_updated_at();
 
+-- Đồng bộ R = PnL / 1R cho mọi lệnh có PnL của user hiện tại.
+-- 1R lấy theo tài khoản (trading_accounts.amount_per_r), không có thì lấy mặc định trong hồ sơ.
+create or replace function public.sync_trades_r()
+returns integer language sql security invoker set search_path = public as $$
+  with targets as (
+    select t.id, round(t.pnl / coalesce(a.amount_per_r, (p.settings #>> '{riskLimits,amountPerR}')::numeric), 2) as r
+    from public.trades t
+    join public.profiles p on p.id = t.user_id
+    left join public.trading_accounts a on a.id = t.account_id
+    where t.user_id = auth.uid()
+      and t.pnl is not null
+      and coalesce(a.amount_per_r, (p.settings #>> '{riskLimits,amountPerR}')::numeric) > 0
+  ), updated as (
+    update public.trades t set rr_achieved = targets.r
+    from targets
+    where t.id = targets.id and t.rr_achieved is distinct from targets.r
+    returning 1
+  )
+  select count(*)::int from updated
+$$;
+revoke execute on function public.sync_trades_r() from anon;
+
 -- ---------- PAGE 3: RULES + REVIEWS ----------
 create table if not exists public.trading_rules (
   id uuid primary key default gen_random_uuid(),

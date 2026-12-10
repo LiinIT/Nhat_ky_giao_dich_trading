@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Check } from 'lucide-react';
 import type { RiskLimits } from '../../../types/profile';
 import { useProfile, useRiskLimits, useUpdateProfile } from '../../../hooks/useProfile';
+import { useSyncTradesR } from '../../../hooks/useTrades';
 import { Card } from '../../../components/Card';
 import { FormField } from '../../../components/form/FormField';
 import { parseDecimal } from '../../../utils/number';
@@ -22,6 +23,7 @@ export function RiskLimitsCard() {
   const limits = useRiskLimits();
   const { data: profile } = useProfile();
   const updateProfile = useUpdateProfile();
+  const syncTradesR = useSyncTradesR();
   const [draft, setDraft] = useState<Draft>({ amountPerR: '', dailyLossLimitR: '', maxTradesPerDay: '', maxConsecutiveLosses: '' });
   const [isSaved, setIsSaved] = useState(false);
 
@@ -48,7 +50,12 @@ export function RiskLimitsCard() {
     };
     updateProfile.mutate(
       { settings: { ...profile?.settings, riskLimits } },
-      { onSuccess: () => setIsSaved(true) },
+      {
+        onSuccess: () => {
+          setIsSaved(true);
+          if (riskLimits.amountPerR !== (limits.amountPerR ?? null)) syncTradesR.mutate();
+        },
+      },
     );
   };
 
@@ -73,6 +80,7 @@ export function RiskLimitsCard() {
         <div className="flex items-center gap-3">
           <button className="btn-primary" disabled={updateProfile.isPending}>{i18n.t('accounts.saveLimits')}</button>
           {isSaved && <span className="inline-flex items-center gap-1 text-xs text-profit"><Check className="h-3.5 w-3.5" /> {i18n.t('accounts.saved')}</span>}
+          {isSaved && syncTradesR.data ? <span className="text-xs text-muted">{i18n.t('accounts.syncedTradesR', { count: syncTradesR.data })}</span> : null}
         </div>
       </form>
     </Card>

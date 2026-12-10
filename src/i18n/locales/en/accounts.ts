@@ -56,6 +56,7 @@ export const accounts: Translation<typeof viAccounts> = {
   exceedingLimitShowsWarning: 'Exceeding a limit shows a warning on Overview and the Trade journal. Leave empty = no limit.',
   saveLimits: 'Save limits',
   saved: 'Saved',
+  syncedTradesR: 'Updated R for {{count}} trades',
   deposit: 'Deposit',
   withdrawal: 'Withdrawal',
   createAccountBeforeRecording: 'Create an account before recording deposits/withdrawals.',

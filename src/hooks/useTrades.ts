@@ -1,13 +1,32 @@
 import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createTrade, createTrades, deleteTrade, deleteTrades, fetchTrades, updateTrade, upsertImportedTrades } from '../services/tradeService';
+import { createTrade, createTrades, deleteTrade, deleteTrades, fetchTrades, syncTradesR, updateTrade, upsertImportedTrades } from '../services/tradeService';
 import { deleteScreenshot } from '../services/storageService';
 import { useAccountFilter } from './accountFilter';
 import { ALL_ACCOUNTS } from '../constants/options';
 import { log } from '../lib/logger';
 import type { Trade, TradeInput } from '../types/trade';
 
-const TRADES_KEY = ['trades'];
+export const TRADES_KEY = ['trades'];
+
+export async function syncTradesRSafely(): Promise<number> {
+  try {
+    const count = await syncTradesR();
+    log.i(`[syncTradesR] synced R for ${count} trades`);
+    return count;
+  } catch (error) {
+    log.w('[syncTradesR] failed', error);
+    return 0;
+  }
+}
+
+export function useSyncTradesR() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: syncTradesRSafely,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: TRADES_KEY }),
+  });
+}
 
 export function useAllTrades() {
   return useQuery({ queryKey: TRADES_KEY, queryFn: fetchTrades });
@@ -27,8 +46,11 @@ export function useFilteredTrades() {
 export function useSaveTrade() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, input }: { id?: string; input: TradeInput }) =>
-      id ? updateTrade(id, input) : createTrade(input),
+    mutationFn: async ({ id, input }: { id?: string; input: TradeInput }) => {
+      const trade = id ? await updateTrade(id, input) : await createTrade(input);
+      if (input.pnl !== null) await syncTradesRSafely();
+      return trade;
+    },
     onSuccess: (trade) => {
       log.i(`[useSaveTrade] saved trade id=${trade.id}`);
       queryClient.invalidateQueries({ queryKey: TRADES_KEY });
@@ -56,8 +78,11 @@ export function useDeleteTrade() {
 export function useImportTrades() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ inputs, skipDuplicates }: { inputs: TradeInput[]; skipDuplicates: boolean }) =>
-      skipDuplicates ? upsertImportedTrades(inputs).then(() => inputs.length) : createTrades(inputs),
+    mutationFn: async ({ inputs, skipDuplicates }: { inputs: TradeInput[]; skipDuplicates: boolean }) => {
+      const count = skipDuplicates ? await upsertImportedTrades(inputs).then(() => inputs.length) : await createTrades(inputs);
+      await syncTradesRSafely();
+      return count;
+    },
     onSuccess: (count) => {
       log.i(`[useImportTrades] imported ${count} trades`);
       queryClient.invalidateQueries({ queryKey: TRADES_KEY });

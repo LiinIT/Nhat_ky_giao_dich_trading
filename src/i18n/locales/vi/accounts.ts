@@ -53,6 +53,7 @@ export const accounts = {
   exceedingLimitShowsWarning: 'Vượt giới hạn sẽ hiện cảnh báo ở Tổng quan và Nhật ký lệnh. Để trống = không giới hạn.',
   saveLimits: 'Lưu giới hạn',
   saved: 'Đã lưu',
+  syncedTradesR: 'Đã cập nhật R cho {{count}} lệnh',
   deposit: 'Nạp',
   withdrawal: 'Rút',
   createAccountBeforeRecording: 'Tạo tài khoản trước khi ghi nạp/rút.',

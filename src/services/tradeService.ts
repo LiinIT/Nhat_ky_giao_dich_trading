@@ -30,6 +30,13 @@ export async function createTrades(inputs: TradeInput[]): Promise<number> {
   return count ?? inputs.length;
 }
 
+export async function syncTradesR(): Promise<number> {
+  log.d('[tradeService] syncTradesR');
+  const { data, error } = await supabase.rpc('sync_trades_r');
+  if (error) throw error;
+  return data as number;
+}
+
 export async function upsertImportedTrades(inputs: TradeInput[]): Promise<void> {
   log.d(`[tradeService] upsertImportedTrades count=${inputs.length}`);
   const { error } = await supabase

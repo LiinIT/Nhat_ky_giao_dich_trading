@@ -10,6 +10,7 @@ import {
   saveAccount,
 } from '../services/accountService';
 import { log } from '../lib/logger';
+import { syncTradesRSafely, TRADES_KEY } from './useTrades';
 import type { AccountTransactionInput, TradingAccountInput } from '../types/account';
 import type { AccountFundingPlan } from '../utils/mt5Report';
 import { fundingChanges } from '../utils/accountFunding';
@@ -29,8 +30,14 @@ export function useTransactions() {
 export function useSaveAccount() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, input }: { id?: string; input: TradingAccountInput }) => saveAccount(input, id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ACCOUNTS_KEY }),
+    mutationFn: async ({ id, input }: { id?: string; input: TradingAccountInput }) => {
+      await saveAccount(input, id);
+      if (input.amount_per_r !== undefined) await syncTradesRSafely();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ACCOUNTS_KEY });
+      queryClient.invalidateQueries({ queryKey: TRADES_KEY });
+    },
     onError: (error) => log.e('[useSaveAccount] failed', error),
   });
 }
