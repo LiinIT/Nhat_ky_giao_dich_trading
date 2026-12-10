@@ -4,6 +4,7 @@ import type { FriendshipRow } from '../../../types/friends';
 import { Modal } from '../../../components/Modal';
 import { ExitTypeBadge, ResultBadge, SideBadge } from '../../../components/Badges';
 import { EntryReasons } from '../../../components/EntryReasons';
+import { TradeScreenshot } from '../../../components/TradeScreenshot';
 import { ErrorState, LoadingState, EmptyState } from '../../../components/StateViews';
 import { useSharedTrades } from '../../../hooks/useFriends';
 import { computeStats } from '../../../utils/stats';
@@ -70,6 +71,7 @@ export function FriendJournalModal({ friend, onClose }: { friend: FriendshipRow;
                           {trade.exit_price !== null && i18n.t('social.exit', { exitPrice: formatPrice(trade.exit_price) })}
                           {trade.psychology && i18n.t('social.psychology', { psychology: displayValue(trade.psychology) })}
                         </p>
+                        {trade.screenshot_path && <TradeScreenshot path={trade.screenshot_path} />}
                       </div>
                     )}
                   </li>

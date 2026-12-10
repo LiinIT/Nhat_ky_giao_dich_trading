@@ -577,21 +577,24 @@ language sql stable security definer set search_path = public as $$
   order by f.created_at desc
 $$;
 
--- Lệnh chia sẻ cho bạn bè: KHÔNG gồm PnL, tài khoản, ghi chú, ảnh, ticket
-create or replace function public.shared_trades(p_owners uuid[], p_from timestamptz, p_limit int default 500)
+-- Lệnh chia sẻ cho bạn bè: KHÔNG gồm PnL, tài khoản, ghi chú, ticket (có ảnh chart)
+drop function if exists public.shared_trades(uuid[], timestamptz, int);
+create function public.shared_trades(p_owners uuid[], p_from timestamptz, p_limit int default 500)
 returns table (
   id uuid, user_id uuid, asset text, traded_at timestamptz, closed_at timestamptz, side text, timeframe text, result text,
   entry numeric, stop_loss numeric, take_profit numeric, exit_price numeric, exit_type text,
   trend_small_tf text, trend_small text, trend_large_tf text, trend_large text, volatility_pattern text, psychology text,
   is_standard_setup boolean, entry_factors text[], hit_2r boolean, hit_3r boolean, moved_entry_at_1_5r boolean,
-  risk_reward numeric, rr_achieved numeric, rules_followed text[], rules_total smallint, is_news_trade boolean, needs_review boolean
+  risk_reward numeric, rr_achieved numeric, rules_followed text[], rules_total smallint, is_news_trade boolean, needs_review boolean,
+  screenshot_path text
 )
 language sql stable security definer set search_path = public as $$
   select t.id, t.user_id, t.asset, t.traded_at, t.closed_at, t.side, t.timeframe, t.result,
     t.entry, t.stop_loss, t.take_profit, t.exit_price, t.exit_type,
     t.trend_small_tf, t.trend_small, t.trend_large_tf, t.trend_large, t.volatility_pattern, t.psychology,
     t.is_standard_setup, t.entry_factors, t.hit_2r, t.hit_3r, t.moved_entry_at_1_5r,
-    t.risk_reward, t.rr_achieved, t.rules_followed, t.rules_total, t.is_news_trade, t.needs_review
+    t.risk_reward, t.rr_achieved, t.rules_followed, t.rules_total, t.is_news_trade, t.needs_review,
+    t.screenshot_path
   from public.trades t
   join public.profiles p on p.id = t.user_id
   where t.user_id = any (p_owners)
@@ -608,6 +611,19 @@ revoke execute on function public.remove_friendship(uuid) from anon;
 revoke execute on function public.block_person(uuid) from anon;
 revoke execute on function public.my_friendships() from anon;
 revoke execute on function public.shared_trades(uuid[], timestamptz, int) from anon;
+
+drop policy if exists "friend screenshots" on storage.objects;
+create policy "friend screenshots" on storage.objects
+  for select to authenticated
+  using (
+    bucket_id = 'trade-screenshots'
+    and exists (
+      select 1 from public.profiles p
+      where p.id::text = (storage.foldername(name))[1]
+        and p.share_with_friends
+        and public.are_friends(auth.uid(), p.id)
+    )
+  );
 
 alter table public.friendships enable row level security;
 drop policy if exists "own friendships" on public.friendships;

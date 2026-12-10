@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { ExternalLink, X, ZoomIn, ZoomOut } from 'lucide-react';
-import { i18n } from '../../../i18n';
+import { i18n } from '../i18n';
 
 interface TradeScreenshotLightboxProps {
   url: string;

@@ -38,7 +38,7 @@ export const accounts: Translation<typeof viAccounts> = {
   letOthersFindMe: 'Let others find me',
   usernameDisplayNameEmail: 'By @username or display name. Your email is never shown.',
   shareStatsTradesFriends: 'Share stats & trades with friends',
-  friendsCanSeeTrades: 'Friends can see your trades (read-only) and entry reasons — no amounts, capital, accounts, notes or images.',
+  friendsCanSeeTrades: 'Friends can see your trades (read-only), entry reasons and chart images — no amounts, capital, accounts or notes.',
   displayNameSaved: 'Display name saved',
   passwordChanged: 'Password changed',
   passwordChangeFailed: 'Password change failed',

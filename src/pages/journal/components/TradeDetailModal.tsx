@@ -9,7 +9,7 @@ import { useDeleteTrade } from '../../../hooks/useTrades';
 import { formatDateTime, formatSigned, valueTone } from '../../../utils/format';
 import { buildTradeDetailFields } from './tradeDetailFields';
 import { TradeDetailItem } from './TradeDetailItem';
-import { TradeScreenshot } from './TradeScreenshot';
+import { TradeScreenshot } from '../../../components/TradeScreenshot';
 import { i18n } from '../../../i18n';
 
 interface TradeDetailModalProps {

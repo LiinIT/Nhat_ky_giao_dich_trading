@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Maximize2 } from 'lucide-react';
-import { useScreenshotUrl } from '../../../hooks/useScreenshotUrl';
-import { ErrorState } from '../../../components/StateViews';
-import { log } from '../../../lib/logger';
+import { useScreenshotUrl } from '../hooks/useScreenshotUrl';
+import { ErrorState } from './StateViews';
+import { log } from '../lib/logger';
 import { TradeScreenshotLightbox } from './TradeScreenshotLightbox';
-import { i18n } from '../../../i18n';
+import { i18n } from '../i18n';
 
 export function TradeScreenshot({ path }: { path: string }) {
   const { data: url, isLoading, error } = useScreenshotUrl(path);
