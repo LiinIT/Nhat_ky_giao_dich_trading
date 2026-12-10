@@ -10,6 +10,7 @@ import { i18n } from '../../../i18n';
 type Draft = Record<keyof RiskLimits, string>;
 
 const FIELDS: { key: keyof RiskLimits; label: string; placeholder: string }[] = [
+  { key: 'amountPerR', label: i18n.t('accounts.amountPerR'), placeholder: 'vd 100' },
   { key: 'dailyLossLimitR', label: i18n.t('accounts.maxDailyLossR'), placeholder: 'vd 3' },
   { key: 'maxTradesPerDay', label: i18n.t('accounts.maxTradesPerDay'), placeholder: 'vd 5' },
   { key: 'maxConsecutiveLosses', label: i18n.t('accounts.stopAfterNConsecutive'), placeholder: 'vd 3' },
@@ -21,16 +22,17 @@ export function RiskLimitsCard() {
   const limits = useRiskLimits();
   const { data: profile } = useProfile();
   const updateProfile = useUpdateProfile();
-  const [draft, setDraft] = useState<Draft>({ dailyLossLimitR: '', maxTradesPerDay: '', maxConsecutiveLosses: '' });
+  const [draft, setDraft] = useState<Draft>({ amountPerR: '', dailyLossLimitR: '', maxTradesPerDay: '', maxConsecutiveLosses: '' });
   const [isSaved, setIsSaved] = useState(false);
 
   useEffect(() => {
     setDraft({
+      amountPerR: toText(limits.amountPerR),
       dailyLossLimitR: toText(limits.dailyLossLimitR),
       maxTradesPerDay: toText(limits.maxTradesPerDay),
       maxConsecutiveLosses: toText(limits.maxConsecutiveLosses),
     });
-  }, [limits.dailyLossLimitR, limits.maxTradesPerDay, limits.maxConsecutiveLosses]);
+  }, [limits.amountPerR, limits.dailyLossLimitR, limits.maxTradesPerDay, limits.maxConsecutiveLosses]);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -39,6 +41,7 @@ export function RiskLimitsCard() {
       return value && value > 0 ? Math.abs(value) : null;
     };
     const riskLimits: RiskLimits = {
+      amountPerR: toLimit(draft.amountPerR),
       dailyLossLimitR: toLimit(draft.dailyLossLimitR),
       maxTradesPerDay: toLimit(draft.maxTradesPerDay),
       maxConsecutiveLosses: toLimit(draft.maxConsecutiveLosses),

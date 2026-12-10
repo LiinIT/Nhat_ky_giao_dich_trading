@@ -52,6 +52,12 @@ export function computeRiskReward(entryText: string, stopText: string, targetTex
   return Math.round((Math.abs(target - entry) / Math.abs(entry - stop)) * 100) / 100;
 }
 
+export function computeRFromPnl(pnlText: string, amountPerR: number | null | undefined): number | null {
+  const pnl = parseDecimal(pnlText);
+  if (pnl === null || !amountPerR || amountPerR <= 0) return null;
+  return Math.round((pnl / amountPerR) * 100) / 100;
+}
+
 export function toFormValues(trade: Trade | null, defaultAccountId: string): TradeFormValues {
   return {
     account_id: trade?.account_id ?? defaultAccountId,

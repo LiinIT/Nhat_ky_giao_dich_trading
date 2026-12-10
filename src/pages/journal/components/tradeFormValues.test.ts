@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { computeRiskReward, isValidDecimal, toDuplicateFormValues } from './tradeFormValues';
+import { computeRFromPnl, computeRiskReward, isValidDecimal, toDuplicateFormValues } from './tradeFormValues';
 import { makeTrade } from '../../../test/tradeFactory';
+
+describe('computeRFromPnl', () => {
+  it('divides PnL by the amount of 1R', () => {
+    expect(computeRFromPnl('150', 100)).toBe(1.5);
+    expect(computeRFromPnl('-80', 100)).toBe(-0.8);
+    expect(computeRFromPnl('33,333', 100)).toBe(0.33);
+  });
+
+  it('returns null without PnL or a valid 1R amount', () => {
+    expect(computeRFromPnl('', 100)).toBeNull();
+    expect(computeRFromPnl('150', null)).toBeNull();
+    expect(computeRFromPnl('150', 0)).toBeNull();
+  });
+});
 
 describe('computeRiskReward', () => {
   it('works for both long and short', () => {

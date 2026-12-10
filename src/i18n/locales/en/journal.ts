@@ -140,6 +140,7 @@ export const journal: Translation<typeof viJournal> = {
   rRAchievedNeeds: 'R:R achieved (needs review)',
   rRAchieved2: 'R:R achieved',
   pnlMoney: 'PnL (money)',
+  fromPnl: 'From PnL: {{r}} (1R = {{amountPerR}})',
   exitType2: 'Exit type',
   auto: 'Auto: {{suggestedExit}}',
   detectedOnceThereExit: 'Detected once there is an exit price',

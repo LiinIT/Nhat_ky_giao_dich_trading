@@ -43,6 +43,7 @@ export const accounts = {
   displayName: 'Tên hiển thị',
   newPassword: 'Mật khẩu mới',
   change: 'Đổi',
+  amountPerR: '1R = ? tiền (tự tính R từ PnL mỗi lệnh)',
   maxDailyLossR: 'Lỗ tối đa mỗi ngày (R)',
   maxTradesPerDay: 'Số lệnh tối đa mỗi ngày',
   stopAfterNConsecutive: 'Dừng sau N lệnh thua liên tiếp',

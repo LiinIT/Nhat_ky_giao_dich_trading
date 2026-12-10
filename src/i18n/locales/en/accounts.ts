@@ -46,6 +46,7 @@ export const accounts: Translation<typeof viAccounts> = {
   displayName: 'Display name',
   newPassword: 'New password',
   change: 'Change',
+  amountPerR: '1R = ? money (auto-calculates R from each trade\'s PnL)',
   maxDailyLossR: 'Max daily loss (R)',
   maxTradesPerDay: 'Max trades per day',
   stopAfterNConsecutive: 'Stop after N consecutive losses',

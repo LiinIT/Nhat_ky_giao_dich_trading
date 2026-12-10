@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
-import { AUTO_R_BY_RESULT, computeRiskReward, isValidDecimal, suggestExitType, type TradeFormValues } from './tradeFormValues';
+import { AUTO_R_BY_RESULT, computeRFromPnl, computeRiskReward, isValidDecimal, suggestExitType, type TradeFormValues } from './tradeFormValues';
 import type { OptionLists } from '../../../types/profile';
 import type { Trade } from '../../../types/trade';
 import { ResultFacts } from './ResultFacts';
@@ -8,7 +8,8 @@ import { EXIT_TYPES, TRADE_RESULTS } from '../../../constants/options';
 import { exitTypeLabel, resultLabel } from '../../../i18n/labels';
 import { FormField } from '../../../components/form/FormField';
 import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
-import { useAddOption } from '../../../hooks/useProfile';
+import { useAddOption, useRiskLimits } from '../../../hooks/useProfile';
+import { log } from '../../../lib/logger';
 import { formatSigned } from '../../../utils/format';
 import { i18n } from '../../../i18n';
 
@@ -29,6 +30,7 @@ export function TradeResultSection({ form, options, importedTrade }: SectionProp
   const { register, control, watch, setValue, getValues, formState: { errors } } = form;
   const result = watch('result');
   const addOption = useAddOption();
+  const { amountPerR } = useRiskLimits();
   const decimal = { validate: (v: string) => isValidDecimal(v) || INVALID_NUMBER };
   const requiredWhenClosed = {
     validate: (v: string) => {
@@ -45,6 +47,19 @@ export function TradeResultSection({ form, options, importedTrade }: SectionProp
     }
   }, [result, getValues, setValue]);
 
+  useEffect(() => {
+    if (!amountPerR) return;
+    const subscription = watch((values, { name }) => {
+      if (name !== 'pnl') return;
+      const r = computeRFromPnl(values.pnl ?? '', amountPerR);
+      if (r === null) return;
+      log.d(`[TradeResultSection] R from PnL pnl=${values.pnl} amountPerR=${amountPerR} r=${r}`);
+      setValue('rr_achieved', String(r), { shouldDirty: true, shouldValidate: true });
+    });
+    return () => subscription.unsubscribe();
+  }, [amountPerR, watch, setValue]);
+
+  const suggestedRFromPnl = computeRFromPnl(watch('pnl'), amountPerR);
   const suggestedExit = suggestExitType({
     side: watch('side'),
     entry: watch('entry'),
@@ -94,6 +109,15 @@ export function TradeResultSection({ form, options, importedTrade }: SectionProp
             onCreate={(value) => addOption('rrResults', value)}
             rules={requiredWhenClosed}
           />
+          {suggestedRFromPnl !== null && String(suggestedRFromPnl) !== watch('rr_achieved').trim() && (
+            <button
+              type="button"
+              className="mt-1 text-xs text-accent hover:underline"
+              onClick={() => setValue('rr_achieved', String(suggestedRFromPnl), { shouldDirty: true, shouldValidate: true })}
+            >
+              {i18n.t('journal.fromPnl', { r: formatSigned(suggestedRFromPnl, 'R'), amountPerR })}
+            </button>
+          )}
         </FormField>
       )}
       {!isLocked && (

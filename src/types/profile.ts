@@ -10,6 +10,7 @@ export interface OptionLists {
 }
 
 export interface RiskLimits {
+  amountPerR: number | null;
   dailyLossLimitR: number | null;
   maxTradesPerDay: number | null;
   maxConsecutiveLosses: number | null;
