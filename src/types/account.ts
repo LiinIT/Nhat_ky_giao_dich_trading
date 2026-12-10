@@ -5,6 +5,7 @@ export interface TradingAccount {
   market_type: string;
   currency: string;
   initial_balance: number;
+  amount_per_r?: number | null;
   is_active: boolean;
   created_at: string;
 }

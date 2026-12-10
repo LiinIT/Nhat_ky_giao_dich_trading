@@ -16,6 +16,7 @@ interface FormValues {
   market_type: string;
   currency: string;
   initial_balance: string;
+  amount_per_r: string;
   is_active: boolean;
 }
 
@@ -35,11 +36,15 @@ export function AccountFormModal({ account, onClose }: AccountFormModalProps) {
       market_type: account?.market_type ?? MARKET_TYPES[0],
       currency: account?.currency ?? 'USD',
       initial_balance: String(account?.initial_balance ?? 0),
+      amount_per_r: account?.amount_per_r ? String(account.amount_per_r) : '',
       is_active: account?.is_active ?? true,
     },
   });
 
   const onSubmit = handleSubmit((values) => {
+    const parsedAmountPerR = parseDecimal(values.amount_per_r);
+    const amountPerR = parsedAmountPerR && parsedAmountPerR > 0 ? parsedAmountPerR : null;
+    const isAmountPerRChanged = amountPerR !== (account?.amount_per_r ?? null);
     saveAccount.mutate(
       {
         id: account?.id,
@@ -50,6 +55,7 @@ export function AccountFormModal({ account, onClose }: AccountFormModalProps) {
           currency: values.currency.trim().toUpperCase(),
           initial_balance: parseDecimal(values.initial_balance) ?? 0,
           is_active: values.is_active,
+          ...(isAmountPerRChanged && { amount_per_r: amountPerR }),
         },
       },
       { onSuccess: onClose },
@@ -99,6 +105,9 @@ export function AccountFormModal({ account, onClose }: AccountFormModalProps) {
         </FormField>
         <FormField label={i18n.t('accounts.initialCapitalLeaveEmpty')} htmlFor="acc-balance">
           <input id="acc-balance" inputMode="decimal" className="input" {...register('initial_balance')} />
+        </FormField>
+        <FormField label={i18n.t('accounts.accountAmountPerR')} htmlFor="acc-amount-per-r" className="col-span-2">
+          <input id="acc-amount-per-r" inputMode="decimal" placeholder={i18n.t('accounts.useProfileDefault')} className="input" {...register('amount_per_r')} />
         </FormField>
         <label className="col-span-2 flex items-center gap-2 text-sm">
           <input type="checkbox" className="checkbox" {...register('is_active')} /> {i18n.t('accounts.active')}

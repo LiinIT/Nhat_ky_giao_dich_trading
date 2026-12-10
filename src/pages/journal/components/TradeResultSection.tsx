@@ -8,7 +8,8 @@ import { EXIT_TYPES, TRADE_RESULTS } from '../../../constants/options';
 import { exitTypeLabel, resultLabel } from '../../../i18n/labels';
 import { FormField } from '../../../components/form/FormField';
 import { ControlledCombobox } from '../../../components/form/ControlledCombobox';
-import { useAddOption, useRiskLimits } from '../../../hooks/useProfile';
+import { useAddOption } from '../../../hooks/useProfile';
+import { useAmountPerR } from '../../../hooks/useAmountPerR';
 import { log } from '../../../lib/logger';
 import { formatSigned } from '../../../utils/format';
 import { i18n } from '../../../i18n';
@@ -30,7 +31,7 @@ export function TradeResultSection({ form, options, importedTrade }: SectionProp
   const { register, control, watch, setValue, getValues, formState: { errors } } = form;
   const result = watch('result');
   const addOption = useAddOption();
-  const { amountPerR } = useRiskLimits();
+  const resolveAmountPerR = useAmountPerR();
   const decimal = { validate: (v: string) => isValidDecimal(v) || INVALID_NUMBER };
   const requiredWhenClosed = {
     validate: (v: string) => {
@@ -48,17 +49,18 @@ export function TradeResultSection({ form, options, importedTrade }: SectionProp
   }, [result, getValues, setValue]);
 
   useEffect(() => {
-    if (!amountPerR) return;
     const subscription = watch((values, { name }) => {
-      if (name !== 'pnl') return;
+      if (name !== 'pnl' && name !== 'account_id') return;
+      const amountPerR = resolveAmountPerR(values.account_id ?? '');
       const r = computeRFromPnl(values.pnl ?? '', amountPerR);
       if (r === null) return;
       log.d(`[TradeResultSection] R from PnL pnl=${values.pnl} amountPerR=${amountPerR} r=${r}`);
       setValue('rr_achieved', String(r), { shouldDirty: true, shouldValidate: true });
     });
     return () => subscription.unsubscribe();
-  }, [amountPerR, watch, setValue]);
+  }, [resolveAmountPerR, watch, setValue]);
 
+  const amountPerR = resolveAmountPerR(watch('account_id'));
   const suggestedRFromPnl = computeRFromPnl(watch('pnl'), amountPerR);
   const suggestedExit = suggestExitType({
     side: watch('side'),

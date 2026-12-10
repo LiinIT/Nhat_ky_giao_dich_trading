@@ -40,6 +40,9 @@ create table if not exists public.trading_accounts (
   created_at timestamptz not null default now()
 );
 
+-- 1R = ? tiền của tài khoản; null = dùng giá trị mặc định trong hồ sơ (settings.riskLimits.amountPerR)
+alter table public.trading_accounts add column if not exists amount_per_r numeric(18, 2) check (amount_per_r is null or amount_per_r > 0);
+
 create table if not exists public.account_transactions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
