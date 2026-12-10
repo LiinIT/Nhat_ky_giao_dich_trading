@@ -137,7 +137,7 @@ export const journal = {
   rRAchievedNeeds: 'R:R đạt được (cần bổ sung)',
   rRAchieved2: 'R:R đạt được',
   pnlMoney: 'PnL (tiền)',
-  fromPnl: 'Tính từ PnL: {{r}} (1R = {{amountPerR}})',
+  fromPnl: 'Tính từ PnL: {{r}} (1R = ${{amountPerR}})',
   exitType2: 'Kiểu thoát lệnh',
   auto: 'Tự động: {{suggestedExit}}',
   detectedOnceThereExit: 'Tự xác định khi có giá thoát',

@@ -10,7 +10,7 @@ import { i18n } from '../../../i18n';
 type Draft = Record<keyof RiskLimits, string>;
 
 const FIELDS: { key: keyof RiskLimits; label: string; placeholder: string }[] = [
-  { key: 'amountPerR', label: i18n.t('accounts.amountPerR'), placeholder: 'vd 100' },
+  { key: 'amountPerR', label: i18n.t('accounts.amountPerR'), placeholder: '100' },
   { key: 'dailyLossLimitR', label: i18n.t('accounts.maxDailyLossR'), placeholder: 'vd 3' },
   { key: 'maxTradesPerDay', label: i18n.t('accounts.maxTradesPerDay'), placeholder: 'vd 5' },
   { key: 'maxConsecutiveLosses', label: i18n.t('accounts.stopAfterNConsecutive'), placeholder: 'vd 3' },
